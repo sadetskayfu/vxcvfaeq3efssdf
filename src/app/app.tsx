@@ -1,18 +1,18 @@
 import { useAtom } from 'jotai';
 import { cn } from 'tailwind-variants';
-import { Board, historyStore, nodeManagerStore, nodeSelectionStore } from '@/features/board';
+import {
+	Canvas,
+	CanvasMainToolbar,
+	nodeManagerStore,
+	nodeSelectionStore,
+} from '@/features/canvas-practice';
 import { useInitTemplates } from '@/features/templates-practice';
 import { Header } from '@/widgets/header';
 import './styles/index.css';
-import { Canvas, CanvasMainToolbar } from '@/features/canvas-practice';
 
 export function App() {
-	const [isCreationRect] = useAtom(nodeManagerStore.isCreationRectAtom);
-	const [isSelectionRect] = useAtom(nodeSelectionStore.isSelectionRectAtom);
-	const [nodes] = useAtom(nodeManagerStore.nodesAtom);
-	const [history] = useAtom(historyStore.historyAtom);
-
-	//console.log(history)
+	const [isCreationRect] = useAtom(nodeManagerStore.isCreationAtom);
+	const [isSelectionRect] = useAtom(nodeSelectionStore.isSelectionAtom);
 
 	useInitTemplates();
 
@@ -22,7 +22,7 @@ export function App() {
 				'select-none': isCreationRect || isSelectionRect,
 			})}
 		>
-			<Canvas/>
+			<Canvas />
 			<Header />
 			<CanvasMainToolbar />
 		</div>

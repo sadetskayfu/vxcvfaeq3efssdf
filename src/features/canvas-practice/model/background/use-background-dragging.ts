@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { animate, useMotionValue } from 'framer-motion';
 import { useAtom, useSetAtom } from 'jotai';
-import { hasMinDragDistance } from '@/features/board/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { boardStore } from '../board';
 import { nodeDraggingStore } from '../node-dragging';
@@ -11,6 +10,7 @@ import { backgroundStore } from './store';
 import type { Position } from '../../types';
 import type { AnimationPlaybackControls } from 'framer-motion';
 import type Konva from 'konva';
+import { hasMinDragDistance } from '../../helpers/has-min-drage-distance';
 
 export function useBackgroundDragging() {
 	const [isDragging, setIsDragging] = React.useState<boolean>(false);

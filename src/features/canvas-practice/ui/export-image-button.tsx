@@ -1,7 +1,7 @@
 import { useAtom } from 'jotai';
-import { templateStore } from '@/features/templates';
 import { Button } from '@/shared/ui/button';
 import { useCanvasContext } from '../canvas-context';
+import { templateStore } from '@/features/templates-practice';
 
 function downloadURI(url: string, name: string) {
 	var link = document.createElement('a');

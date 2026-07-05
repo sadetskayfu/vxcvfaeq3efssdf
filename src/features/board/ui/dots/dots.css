@@ -1,7 +1,0 @@
-.dots {
-	background-image: radial-gradient(
-		var(--color-neutral-700) var(--dot-size),
-		transparent var(--dot-size)
-	);
-	background-size: var(--grid-size) var(--grid-size);
-}
