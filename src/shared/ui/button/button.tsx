@@ -13,7 +13,7 @@ export const Button = React.forwardRef(function Button(
 	const context = useButtonContext();
 
 	const finalVariants: Omit<ButtonContext, 'className'> = {
-		variant: variant ?? context?.variant ?? 'ghost',
+		variant: variant ?? context?.variant ?? 'filled',
 		color: color ?? context?.color ?? 'accent',
 		size: size ?? context?.size ?? '3',
 		radius: radius ?? context?.radius ?? undefined,
@@ -63,9 +63,9 @@ const buttonVariants = tv({
 			'4': 'h-14 px-5',
 		},
 		radius: {
-			'1': 'rounded-sm',
-			'2': 'rounded-md',
-			'3': 'rounded-lg',
+			'1': '',
+			'2': '',
+			'3': '',
 			circular: 'rounded-full',
 			none: 'rounded-none',
 		},
@@ -87,17 +87,16 @@ const buttonVariants = tv({
 			variant: 'filled',
 			color: 'accent',
 			class: `
-                text-gray-50 bg-green-500 
-                hover:not-data-disabled:bg-green-700 
-                active:not-data-disabled:bg-green-800`,
+                text-neutral-950 bg-white 
+                hover:not-data-disabled:bg-neutral-200 
+                active:not-data-disabled:bg-neutral-300`,
 		},
 		{
 			variant: 'ghost',
 			color: 'accent',
 			class: `
-                text-green-600 bg-green-500/15 
-                hover:not-data-disabled:bg-green-500/25 
-                active:not-data-disabled:bg-green-500/15`,
+                text-white bg-white/15 
+				hover:not-data-disabled:outline-1 hover:not-data-disabled:outline-white hover:not-data-disabled:-outline-offset-1`,
 		},
 		{
 			variant: 'ghost',
@@ -111,9 +110,8 @@ const buttonVariants = tv({
 			variant: 'clear',
 			color: 'secondary',
 			class: `
-            text-neutral-950 bg-transparent 
-            hover:not-data-disabled:bg-gray-900/5 
-            active:not-data-disabled:bg-gray-900/10`,
+            text-neutral-300 bg-transparent 
+            hover:not-data-disabled:outline-1 hover:not-data-disabled:outline-white hover:not-data-disabled:-outline-offset-1`,
 		},
 	],
 });

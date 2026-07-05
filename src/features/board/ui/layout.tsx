@@ -5,7 +5,7 @@ export function Layout({ children, ref, ...otherProps }: React.ComponentProps<'d
 
 	return (
 		<div
-			className="relative grow bg-gray-100 outline-none"
+			className="relative grow bg-neutral-900 outline-none"
 			ref={ref}
 			tabIndex={0}
 			onKeyDown={handleHotkeys}

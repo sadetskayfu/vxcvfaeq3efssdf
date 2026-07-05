@@ -1,27 +1,32 @@
-import { useAtom } from 'jotai';
-import { nodeSelectionStore } from '../../model/node-selection';
-import { windowStore } from '../../model/window';
+import { useAtomValue } from 'jotai';
+import { nodeManagerStore } from '../../model/node-manager';
+import { templateStore } from '@/features/templates';
+import { NODE_BORDER_ID } from '../../model/node-customization';
 
-export function NodeBorder() {
-	const [candidateNodes] = useAtom(nodeSelectionStore.candidateDomNodes);
-	const [zoom] = useAtom(windowStore.zoomAtom);
+export function NodeBorder({nodeId}: {nodeId: string}) {
+	const node = useAtomValue(nodeManagerStore.nodeById(nodeId));
+	const borderColor = useAtomValue(
+		templateStore.colorHexByColorValue(node ? node.customization.border.color : null)
+	);
+
+	if (!node) {
+		return null
+	}
+
+	const border = node.customization.border
+
 
 	return (
-		<div aria-hidden>
-			{candidateNodes.map(node => (
-				<div
-					key={node.dataset['id']}
-					className="absolute pointer-events-none outline outline-green-600"
-					style={{
-						width: node.style.width,
-						height: node.style.height,
-						left: 0,
-						top: 0,
-						transform: node.style.transform,
-						outlineWidth: `${1 / zoom}px`,
-					}}
-				/>
-			))}
-		</div>
+		<div
+			data-id={NODE_BORDER_ID}
+			className="w-full h-full top-0 left-0 absolute"
+			style={{
+				borderColor: borderColor ?? 'transparent',
+				borderStyle: border.style,
+				borderWidth: border.thickness,
+				borderRadius: 'inherit',
+				opacity: border.opacity + '%',
+			}}
+		/>
 	);
 }

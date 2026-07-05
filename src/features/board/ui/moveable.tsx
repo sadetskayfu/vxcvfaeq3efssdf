@@ -60,26 +60,15 @@ const DimensionViewable = {
 	render(moveable: MoveableManagerInterface) {
 		const rect = moveable.getRect();
 		const zoom = moveable.props.zoom ?? 1;
-		// Add key (required)
-		// Add class prefix moveable-(required)
-		console.log(`moveable props: ${moveable.props.zoom}`);
+
 		return (
 			<div
 				key="dimension-viewer"
-				className=""
+				className="absolute origin-top px-2 py-1 bg-neutral-950 border border-neutral-700 text-nowrap"
 				style={{
-					position: 'absolute',
 					left: `${rect.width / 2}px`,
 					top: `${rect.height + 20}px`,
-					background: '#4af',
-					borderRadius: '2px',
-					padding: '2px 4px',
-					color: 'white',
-					whiteSpace: 'nowrap',
-					fontWeight: 'bold',
-					willChange: 'transform',
 					transform: `translate(-50%, 0px) scale(${1 * zoom})`,
-					transformOrigin: 'top',
 				}}
 			>
 				{Math.round(rect.offsetWidth)} x {Math.round(rect.offsetHeight)}

@@ -11,8 +11,8 @@ export function MainToolbar() {
 	const toggleMode = useSetAtom(boardStore.toggleMode);
 
 	return (
-		<div className="my-shadow-paper flex flex-col gap-y-1 rounded-md bg-white p-1">
-			<ButtonProvider radius="2" iconButton>
+		<div className="flex flex-col bg-neutral-950 border border-neutral-700 p-1">
+			<ButtonProvider iconButton>
 				<TooltipGroup>
 					<Tooltip
 						className="flex items-center gap-x-1 pr-1"

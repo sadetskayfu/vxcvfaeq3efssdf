@@ -17,17 +17,22 @@ export const isOnlyOneSelected = atomFamily((nodeId: string) =>
 	})
 );
 
+export const selectedNodes = atom(get => {
+	const nodes = get(nodeManagerStore.nodesAtom);
+	const selectedNodeIds = get(selectedNodeIdsAtom);
+
+	return nodes.filter(node => selectedNodeIds.has(node.id));
+});
+
 export const selectedDomNodes = atom(get => {
 	const nodes = get(nodeManagerStore.domNodesAtom);
 	const selectedNodeIds = get(selectedNodeIdsAtom);
 
 	const selectedNodes: HTMLElement[] = [];
 
-	selectedNodeIds.forEach(id => {
-		const node = nodes[id];
-
-		if (node) {
-			selectedNodes.push(node);
+	Object.keys(nodes).forEach(nodeId => {
+		if (selectedNodeIds.has(nodeId)) {
+			selectedNodes.push(nodes[nodeId]);
 		}
 	});
 
@@ -40,11 +45,9 @@ export const candidateDomNodes = atom(get => {
 
 	const candidateNodes: HTMLElement[] = [];
 
-	candidateNodeIds.forEach(id => {
-		const node = nodes[id];
-
-		if (node) {
-			candidateNodes.push(node);
+	Object.keys(nodes).forEach(nodeId => {
+		if (candidateNodeIds.has(nodeId)) {
+			candidateNodes.push(nodes[nodeId]);
 		}
 	});
 
@@ -55,7 +58,13 @@ export const unselectedDomNodes = atom(get => {
 	const nodes = get(nodeManagerStore.domNodesAtom);
 	const selectedNodeIds = get(selectedNodeIdsAtom);
 
-	return Object.keys(nodes)
-		.filter(key => !selectedNodeIds.has(key))
-		.map(key => nodes[key]);
+	const unselectedNodes: HTMLElement[] = [];
+
+	Object.keys(nodes).forEach(nodeId => {
+		if (!selectedNodeIds.has(nodeId)) {
+			unselectedNodes.push(nodes[nodeId]);
+		}
+	});
+
+	return unselectedNodes;
 });

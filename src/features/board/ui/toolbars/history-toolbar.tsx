@@ -12,8 +12,8 @@ export function HistoryToolbar() {
 	const redo = useSetAtom(historyStore.redo);
 
 	return (
-		<div className="my-shadow-paper flex flex-col gap-y-1 rounded-md bg-white p-1">
-			<ButtonProvider radius="2" variant="clear" iconButton>
+		<div className="flex flex-col gap-y-1 bg-neutral-950 border border-neutral-700 p-1">
+			<ButtonProvider radius="2" variant="clear" color='secondary' iconButton>
 				<TooltipGroup>
 					<Tooltip
 						className="flex items-center gap-x-1 pr-1"

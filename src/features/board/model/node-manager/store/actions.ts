@@ -2,7 +2,11 @@ import { atom } from 'jotai';
 import { v4 } from 'uuid';
 import { templateStore, updateStoredNodes } from '@/features/templates';
 import { historyStore } from '../../history';
-import { nodeCustomizationStore } from '../../node-customization';
+import {
+	DEFAULT_BACKGROUND,
+	DEFAULT_BORDER,
+	nodeCustomizationStore,
+} from '../../node-customization';
 import { nodeSelectionStore } from '../../node-selection';
 import { MIN_SHAPE_NODE_SIZE } from '../constants';
 import { copiedNodesAtom, creationRectAtom, nodesAtom } from './state';
@@ -10,14 +14,22 @@ import type { Node, Position, ShapeNode } from '../../types';
 
 export const updateNodes = atom(
 	null,
-	(get, set, nodes: Node[] | ((nodes: Node[]) => Node[]), historyPush: boolean = true) => {
+	(
+		get,
+		set,
+		nodes: Node[] | ((nodes: Node[]) => Node[]),
+		historyPush: boolean = true,
+		updateLocalStorage: boolean = true
+	) => {
 		set(nodesAtom, prevNodes => {
 			const resolveNodes = typeof nodes === 'function' ? nodes(prevNodes) : nodes;
+			console.log('update-nodes')
+			if (updateLocalStorage) {
+				const templateId = get(templateStore.activeTemplateIdAtom);
 
-			const templateId = get(templateStore.activeTemplateIdAtom);
-
-			if (templateId) {
-				updateStoredNodes(templateId, resolveNodes);
+				if (templateId) {
+					updateStoredNodes(templateId, resolveNodes);
+				}
 			}
 
 			if (historyPush) {
@@ -25,8 +37,9 @@ export const updateNodes = atom(
 				const historyIndex = get(historyStore.historyIndexAtom);
 
 				const croppedHistory = history.slice(0, historyIndex + 1);
+				
 				const newHistory = [...croppedHistory, resolveNodes];
-
+				
 				set(historyStore.historyAtom, newHistory);
 				set(historyStore.historyIndexAtom, historyIndex + 1);
 			}
@@ -127,15 +140,11 @@ export const addShapeNode = atom(null, (get, set, cursorPosition: Position) => {
 				: MIN_SHAPE_NODE_SIZE,
 		},
 		rotate: 0,
-		border: {
-			width: 1,
-			color: 1,
-			opacity: 1,
-			radius: 0,
-		},
-		backgroundColor: 1,
-		opacity: 1,
 		content: [{ type: 'paragraph', children: [{ text: '', fontColor: 1, backgroundColor: 1 }] }],
+		customization: {
+			border: DEFAULT_BORDER,
+			background: DEFAULT_BACKGROUND,
+		},
 	};
 
 	set(updateNodes, prev => [...prev, newNode]);

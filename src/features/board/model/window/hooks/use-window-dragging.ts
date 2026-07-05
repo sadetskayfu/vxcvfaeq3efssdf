@@ -25,6 +25,8 @@ export function useWindowDragging(canvasRect: ElementRect | null) {
 	const startWindowPositionRef = React.useRef<Position | null>(null);
 
 	const handlePointerDown = useStableCallback((event: React.PointerEvent) => {
+		console.log(isSelectionRect, isNodesDragging)
+		
 		if (
 			!canvasRect ||
 			isNodesDragging ||
@@ -35,7 +37,7 @@ export function useWindowDragging(canvasRect: ElementRect | null) {
 		) {
 			return;
 		}
-
+		
 		startCursorPositionRef.current = { x: event.clientX, y: event.clientY };
 		startWindowPositionRef.current = { ...windowPosition };
 		setIsDragging(true);

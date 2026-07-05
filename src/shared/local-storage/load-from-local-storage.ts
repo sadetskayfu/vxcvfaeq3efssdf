@@ -17,8 +17,6 @@ export function loadFromLocalStorage<T>(
 			return parsed;
 		}
 
-		console.log(parsed);
-
 		const result = zodSchema.safeParse(parsed);
 
 		if (result.success) {

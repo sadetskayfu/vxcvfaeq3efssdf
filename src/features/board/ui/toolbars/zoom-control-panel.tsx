@@ -15,8 +15,8 @@ export function ZoomControlPanel() {
 	const zoomLabel = getZoomLabel(zoom);
 
 	return (
-		<div className="my-shadow-paper fixed right-2 bottom-2 flex gap-x-1 rounded-md bg-white p-1">
-			<ButtonProvider radius="2">
+		<div className="fixed right-2 bottom-2 flex gap-x-1 bg-neutral-950 border border-neutral-700 p-1">
+			<ButtonProvider color='secondary' variant='clear'>
 				<TooltipGroup>
 					<Tooltip content="Zoom out">
 						<Button

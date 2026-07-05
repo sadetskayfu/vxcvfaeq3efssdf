@@ -9,5 +9,16 @@
 	"Align to the width": "Выровнять по ширине",
 	"Bulleted list": "Маркированный список",
 	"Numbered list": "Нумированный список",
-	"Color": "Цвет"
+	"Color": "Цвет",
+	"No color": "Без цвета",
+	"Set color and opacity": "Установить цвет и прозрачность",
+	"Opacity": "Прозрачность",
+	"Colors": "Цвета",
+	"Border style, opacity, corners and color": "Стиль, прозраночсть, углы и цвет границы",
+	"Rounded corners": "Закругленные углы",
+	"Thickness": "Толщина",
+	"Solid line": "Сплошная линия",
+	"Dashed line": "Штриховая линия",
+	"Dotted line": "Точечная линия",
+	"Double line": "Двойная линия"
 }

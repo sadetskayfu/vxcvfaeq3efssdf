@@ -13,6 +13,7 @@ export function Editable({
 	ref,
 	className,
 	initialValue,
+	onChange,
 	fontColors,
 	backgroundColors,
 	readonly,
@@ -30,7 +31,7 @@ export function Editable({
 	);
 
 	return (
-		<Slate editor={editor} initialValue={initialValue}>
+		<Slate editor={editor} initialValue={initialValue} onChange={onChange}>
 			<EditableContext.Provider value={contextValue}>
 				{children}
 				<SlateEditable
@@ -57,5 +58,6 @@ export namespace Editable {
 		backgroundColors: (string | undefined)[];
 		readonly?: boolean;
 		initialValue: Descendant[];
+		onChange?: ((value: Descendant[]) => void) | undefined;
 	};
 }

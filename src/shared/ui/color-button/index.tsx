@@ -13,29 +13,26 @@ export const ColorButton = React.forwardRef(function ColorButton(
 			aria-pressed={active ? 'true' : 'false'}
 			style={{ backgroundColor: color }}
 			className={cn(
-				'group relative flex h-8 w-8 items-center justify-center rounded-full border border-neutral-600 bg-white outline-none',
+				'group relative flex h-8 w-8 items-center justify-center border border-white my-focus-outline',
 				className
 			)}
+			data-active={active || undefined}
 			{...otherProps}
 		>
 			{!color && !active && (
-				<div className="absolute h-px w-full -rotate-45 bg-neutral-600 group-hover:bg-transparent group-focus-visible:bg-transparent group-data-active:bg-transparent" />
+				<div className="absolute h-px w-full -rotate-45 bg-white group-hover:bg-transparent group-focus-visible:bg-transparent" />
 			)}
+
 			<svg
 				aria-hidden
-				className={cn(
-					'h-6 w-6 opacity-0 group-hover:opacity-30 group-focus-visible:opacity-30 group-data-active:opacity-100',
-					{
-						'rounded-full bg-white': !color,
-					}
-				)}
+				className="h-6 w-6 opacity-0 group-hover:opacity-50 group-focus-visible:opacity-50 group-data-active:opacity-100"
 				viewBox="0 0 24 24"
 			>
 				<polyline
 					points="4 12 9 17 20 6"
 					fill="none"
 					stroke="white"
-					stroke-width="3"
+					stroke-width="4"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 				/>
@@ -43,7 +40,7 @@ export const ColorButton = React.forwardRef(function ColorButton(
 					points="4 12 9 17 20 6"
 					fill="none"
 					stroke="black"
-					stroke-width="1.5"
+					stroke-width="2"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 				/>
@@ -54,7 +51,7 @@ export const ColorButton = React.forwardRef(function ColorButton(
 
 export namespace ColorButton {
 	export type Props = React.ComponentProps<'button'> & {
-		color: string | undefined;
+		color?: string;
 		active: boolean;
 	};
 }

@@ -8,7 +8,7 @@ export function Rect({ rect }: { rect: Rect }) {
 
 	return (
 		<div
-			className="pointer-events-none absolute bg-green-600/10 outline-1 -outline-offset-1 outline-green-600"
+			className="pointer-events-none absolute bg-white/10 outline-1 -outline-offset-1 outline-white"
 			style={{
 				transform: `translate(
 					${(rect.position.x - windowPosition.x) * zoom}px, 

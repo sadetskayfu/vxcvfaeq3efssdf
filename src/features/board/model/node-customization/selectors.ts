@@ -1,8 +1,8 @@
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
-import { nodeIdInEditAtom } from './state';
-import { nodeManagerStore } from '../node-manager';
 import { nodeSelectionStore } from '../node-selection';
+import { nodeIdInEditAtom } from './state';
+import { type BackgroundKeys, type BorderKeys } from './types';
 
 export const isNodeInEditMode = atomFamily((nodeId: string) =>
 	atom(get => {
@@ -11,7 +11,25 @@ export const isNodeInEditMode = atomFamily((nodeId: string) =>
 	})
 );
 
-export const activeBackgroundColor = atom(get => {
-    const nodes = get(nodeManagerStore.nodesAtom)
-    const selectedNodeIds = get(nodeSelectionStore.selectedNodeIdsAtom)
+export const activeBorder = atom(get => {
+	const selectedNodes = get(nodeSelectionStore.selectedNodes);
+	
+	if (selectedNodes.length > 0) {
+		return selectedNodes[0].customization.border
+	}
+
+	return null
 })
+
+export const activeBackground = atomFamily((key: BackgroundKeys) => atom(get => {
+	const selectedNodes = get(nodeSelectionStore.selectedNodes);
+
+		if (selectedNodes.length > 0) {
+		const background = selectedNodes[0].customization.background
+		
+		return background[key]
+	}
+
+	return null
+})) 
+

@@ -1,6 +1,6 @@
 @layer base {
 	body {
-		@apply text-neutral-950;
+		@apply text-white;
 		@apply font-mono;
 		@apply font-medium;
 	}
