@@ -31,7 +31,7 @@ export function Canvas() {
 	const clearSelectedNodes = useSetAtom(nodeSelectionStore.clearSelectedNodes);
 
 	const { elementRef } = useElementFocus(true);
-	useHotkeys()
+	const { handleHotkeys } = useHotkeys()
 	const { handleZoomWheel } = useZoom(stageRef);
 	const { handleBackgroundDraggingPointerDown } = useBackgroundDragging();
 	const { windowSize } = useWindowSize();
@@ -57,7 +57,7 @@ export function Canvas() {
 	);
 
 	return (
-		<div ref={elementRef as React.RefObject<HTMLDivElement>} className='outline-none' tabIndex={0}>
+		<div ref={elementRef as React.RefObject<HTMLDivElement>} className='outline-none' tabIndex={0} onKeyDown={handleHotkeys}>
 			<Dots />
 			<CanvasContext.Provider value={contextValue}>
 				<Stage

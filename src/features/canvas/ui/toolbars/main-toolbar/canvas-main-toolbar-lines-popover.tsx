@@ -43,7 +43,7 @@ export function CanvasMainToolbarLinesPopover() {
                     <Icon.MoveUpRight />
                 </Popover.Trigger>
             </Tooltip>
-            <Popover.Popup className="w-50 p-2" side="bottom" animation='from-right' sideOffset={10}>
+            <Popover.Popup className="w-50 p-2" side="bottom" animation='from-right' sideOffset={10} initialFocus={false}>
                 <CanvasMainToolbarMenuButton
                     hotkey="1"
                     pressed={mode === 'line-creation'}

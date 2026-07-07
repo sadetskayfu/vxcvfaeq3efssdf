@@ -19,7 +19,7 @@ export function useHotkeys() {
 	const [linesPopoverOpen, setLinesPopoverOpen] = useAtom(boardStore.linesPopoverOpen);
 	const [shapesPopoverOpen, setShapesPopoverOpen] = useAtom(boardStore.shapesPopoverOpen);
 
-	const handleHotkeys = useStableCallback((event: KeyboardEvent) => {
+	const handleHotkeys = useStableCallback((event: React.KeyboardEvent) => {
 		if (isNodeDragging) {
 			return;
 		}
@@ -69,11 +69,5 @@ export function useHotkeys() {
 		}
 	});
 
-	React.useEffect(() => {
-		document.addEventListener('keydown', handleHotkeys);
-
-		return () => {
-			document.removeEventListener('keydown', handleHotkeys);
-		};
-	}, [handleHotkeys]);
+    return { handleHotkeys }
 }

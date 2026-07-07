@@ -9,7 +9,6 @@ export const Input = React.forwardRef(function Input(
 	return (
 		<BaseInput
 			className={cn(inputVariants({ size }), className)}
-			onKeyDown={event => event.stopPropagation()}
 			{...otherProps}
 			ref={forwardedRef}
 		/>
