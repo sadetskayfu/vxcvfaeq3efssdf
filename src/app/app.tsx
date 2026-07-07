@@ -1,7 +1,6 @@
 import { cn } from 'tailwind-variants';
 import {
 	Canvas,
-	CanvasMainToolbar,
 } from '@/features/canvas';
 import { useInitTemplates } from '@/features/templates';
 import { Header } from '@/widgets/header';
@@ -19,7 +18,6 @@ export function App() {
 			<CursorTrail />
 			<Canvas />
 			<Header />
-			<CanvasMainToolbar />
 		</div>
 	);
 }

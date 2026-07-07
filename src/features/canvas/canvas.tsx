@@ -21,6 +21,7 @@ import { Transformer } from './ui/transformer';
 import type Konva from 'konva';
 import { useElementFocus } from '@/shared/hooks/use-element-focus';
 import { useHotkeys } from './hotkeys/use-hotkeys';
+import { CanvasMainToolbar } from './ui/toolbars/main-toolbar/canvas-main-toolbar';
 
 export function Canvas() {
 	const stageRef = React.useRef<Konva.Stage>(null);
@@ -90,7 +91,7 @@ export function Canvas() {
 					x={backgroundPosition.x}
 					y={backgroundPosition.y}
 				>
-					<Layer listening={mode === 'idle' ? false : true}>
+					<Layer listening={mode === 'selection' ? true : false}>
 						<NodeList />
 					</Layer>
 					<Layer listening={mode === 'idle' ? false : true}>
@@ -109,6 +110,7 @@ export function Canvas() {
 						<SelectionRect />
 					</Layer>
 				</Stage>
+				<CanvasMainToolbar />
 			</CanvasContext.Provider>
 		</div>
 	);
