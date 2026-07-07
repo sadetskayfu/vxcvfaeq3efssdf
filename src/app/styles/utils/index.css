@@ -2,7 +2,7 @@
 @import './moveable.css';
 
 ::selection {
-	background-color: var(--color-green-200);
+	background-color: rgba(129, 140, 248, 0.2);
 }
 
 @layer utilities {

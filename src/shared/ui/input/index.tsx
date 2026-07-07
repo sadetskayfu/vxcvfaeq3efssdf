@@ -24,10 +24,10 @@ export namespace Input {
 }
 
 const inputVariants = tv({
-	base: `border border-neutral-950
-        text-ellipsis text-neutral-950 placeholder-neutral-500
+	base: `border border-neutral-700
+        text-ellipsis text-white placeholder-neutral-500
         data-disabled:opacity-35 data-disabled:cursor-not-allowed
-        focus:outline-2 focus:-outline-offset-1 focus:outline-green-600`,
+        focus:outline-2 focus:-outline-offset-1 focus:outline-indigo-400`,
 	variants: {
 		size: {
 			'2': 'h-8 px-2',

@@ -19,7 +19,7 @@ export const ListItem = React.forwardRef(function ListItem(
                     w-full gap-x-3 px-3 py-1 
                     outline-hidden select-none
                     data-disabled:cursor-not-allowed data-disabled:opacity-50 
-                    not-data-disabled:data-highlighted:bg-green-500/15`,
+                    not-data-disabled:data-highlighted:bg-indigo-500/50`,
 					className
 				),
 			},

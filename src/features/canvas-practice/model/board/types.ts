@@ -1,1 +1,0 @@
-export type Mode = 'idle' | 'selection' | 'add-shape-node'

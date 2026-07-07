@@ -23,6 +23,7 @@ export function PopoverPopup(props: PopoverPopup.Props) {
 		anchorWidth,
 		minAnchorWidth,
 		portalTarget,
+		animation = 'scale',
 		...otherProps
 	} = props;
 
@@ -44,9 +45,17 @@ export function PopoverPopup(props: PopoverPopup.Props) {
 			>
 				<BasePopover.Popup
 					className={cn(
-						`origin-(--transform-origin) bg-neutral-950 border border-neutral-700 outline-hidden transition-[transform,scale,opacity] data-ending-style:scale-90 data-ending-style:opacity-0 data-instant:transition-none data-starting-style:scale-90 data-starting-style:opacity-0`,
-						{ 'w-(--anchor-width)': anchorWidth },
-						{ 'min-w-(--anchor-width)': minAnchorWidth },
+						`
+						bg-neutral-950 border border-neutral-700 outline-hidden 
+						origin-(--transform-origin) transition-[transform,scale,opacity,translate] data-instant:transition-none`,
+						{
+							'w-(--anchor-width)': anchorWidth,
+							'min-w-(--anchor-width)': minAnchorWidth,
+							'data-starting-style:scale-90 data-starting-style:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0':
+								animation === 'scale',
+							'data-starting-style:opacity-0 data-starting-style:translate-x-10 data-ending-style:opacity-0 data-ending-style:translate-x-10':
+								animation === 'from-right',
+						},
 						className
 					)}
 					{...otherProps}
@@ -67,5 +76,6 @@ export namespace PopoverPopup {
 			anchorWidth?: boolean;
 			minAnchorWidth?: boolean;
 			portalTarget?: BasePopover.Portal.Props['container'];
+			animation?: 'scale' | 'from-right';
 		};
 }
