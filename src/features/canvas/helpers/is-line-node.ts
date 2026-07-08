@@ -1,7 +1,9 @@
-import type { NodeType } from '../model/node-manager';
+import Konva from 'konva';
 
-export function isLineNode(nodeType: NodeType): nodeType is 'line' | 'arrow' {
-	if (nodeType === 'arrow' || nodeType === 'line') {
+export function isLineNode(node: Konva.Node): node is Konva.Line | Konva.Arrow {
+	const nodeType = node.name();
+
+	if (nodeType === 'Arrow' || nodeType === 'Line') {
 		return true;
 	}
 

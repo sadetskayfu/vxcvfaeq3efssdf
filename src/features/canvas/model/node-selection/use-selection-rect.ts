@@ -44,7 +44,7 @@ export function useSelectionRect(nodeRefs: React.RefObject<Map<string, Konva.Nod
 		if (!isSelectionRef.current || !selectionRect) {
 			return;
 		}
-
+		
 		const position = event.target.getStage()?.getPointerPosition();
 
 		if (!position) {

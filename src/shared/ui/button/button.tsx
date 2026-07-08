@@ -12,7 +12,6 @@ export const Button = React.forwardRef(function Button(
 		props;
 
 	const [isHovered, setIsHovered] = React.useState<boolean>(false);
-	const [isFocused, setIsFocused] = React.useState<boolean>(false);
 
 	const context = useButtonContext();
 
@@ -29,8 +28,6 @@ export const Button = React.forwardRef(function Button(
 		{
 			onMouseEnter: () => setIsHovered(true),
 			onMouseLeave: () => setIsHovered(false),
-			onFocus: () => setIsFocused(true),
-			onBlur: () => setIsFocused(false),
 		},
 		otherProps
 	);
@@ -58,7 +55,7 @@ export const Button = React.forwardRef(function Button(
 						? 'white'
 						: 'indigo'
 				}
-				active={(isHovered || isFocused) && !finalVariants.disabled}
+				active={(isHovered) && !finalVariants.disabled}
 			/>
 			{children}
 		</BaseButton>

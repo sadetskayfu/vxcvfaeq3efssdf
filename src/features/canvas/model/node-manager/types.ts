@@ -1,10 +1,10 @@
 import z from 'zod';
 
 export const NodeType = {
-	Rectangle: 'rectangle',
-	Ellipse: 'ellipse',
-	Line: 'line',
-	Arrow: 'arrow',
+	Rectangle: 'Rectangle',
+	Ellipse: 'Ellipse',
+	Line: 'Line',
+	Arrow: 'Arrow',
 } as const;
 
 const NodeTypeSchema = z.enum([

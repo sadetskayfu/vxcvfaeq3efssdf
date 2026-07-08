@@ -17,6 +17,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 			{nodes.map(node => {
 				const commonProps = {
 					id: node.id,
+					name: node.type,
 					strokeWidth: 2,
 					stroke: 'rgba(129, 140, 248, 1)',
 					strokeScaleEnabled: false,
@@ -24,7 +25,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 				};
 
 				switch (node.type) {
-					case 'rectangle':
+					case 'Rectangle':
 						return (
 							<Rect
 								key={node.id}
@@ -41,7 +42,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								skewY={node.skewY}
 							/>
 						);
-					case 'ellipse':
+					case 'Ellipse':
 						return (
 							<Ellipse
 								key={node.id}
@@ -59,7 +60,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 							/>
 						);
 
-					case 'line':
+					case 'Line':
 						return (
 							<Line
 								key={node.id}
@@ -70,7 +71,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								points={node.points}
 							/>
 						);
-					case 'arrow':
+					case 'Arrow':
 						return (
 							<Arrow
 								key={node.id}

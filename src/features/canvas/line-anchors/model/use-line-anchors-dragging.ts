@@ -22,27 +22,32 @@ export function useLineAnchorsDragging() {
 	const { stageRef, nodeRefs, lineAnchorsRefs, selectionOverlayRefs } = useCanvasContext();
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (
-			selectedNodes.length === 1 &&
-			(selectedNodes[0].type === 'arrow' || selectedNodes[0].type === 'line')
-		) {
-			const lineId = selectedNodes[0].id;
-			const line = nodeRefs.current.get(lineId);
-			const anchorRefs = lineAnchorsRefs.current.get(lineId);
-			const anchorName = event.target.name() as LineAnchorName;
-			const selectionOverlay = selectionOverlayRefs.current.get(lineId);
+		if (selectedNodes.length !== 1) {
+			return;
+		}
 
-			if (lineRef && anchorRefs && anchorName && selectionOverlay) {
-				const targetAnchor = anchorRefs[anchorName === 'start' ? 0 : 1];
+		const node = selectedNodes[0];
 
-				if (targetAnchor) {
-					anchorRef.current = targetAnchor;
-					anchorNameRef.current = anchorName;
-					lineRef.current = line as Konva.Line;
-					lineIdRef.current = lineId;
-					selectionOverlayRef.current = selectionOverlay as Konva.Line;
-					setIsDragging(true);
-				}
+		if (node.type !== 'Arrow' && node.type !== 'Line') {
+			return;
+		}
+
+		const lineId = node.id;
+		const line = nodeRefs.current.get(lineId);
+		const anchorRefs = lineAnchorsRefs.current.get(lineId);
+		const anchorName = event.target.name() as LineAnchorName;
+		const selectionOverlay = selectionOverlayRefs.current.get(lineId);
+
+		if (lineRef && anchorRefs && anchorName && selectionOverlay) {
+			const targetAnchor = anchorRefs[anchorName === 'start' ? 0 : 1];
+
+			if (targetAnchor) {
+				anchorRef.current = targetAnchor;
+				anchorNameRef.current = anchorName;
+				lineRef.current = line as Konva.Line;
+				lineIdRef.current = lineId;
+				selectionOverlayRef.current = selectionOverlay as Konva.Line;
+				setIsDragging(true);
 			}
 		}
 	});
@@ -94,7 +99,7 @@ export function useLineAnchorsDragging() {
 
 		updateNodes(prev =>
 			prev.map(node => {
-				if (node.id === lineId && (node.type === 'arrow' || node.type === 'line')) {
+				if (node.id === lineId && (node.type === 'Arrow' || node.type === 'Line')) {
 					return { ...node, points: points };
 				}
 

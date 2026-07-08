@@ -95,7 +95,7 @@ export const createRectangle = atom(
 		const id = v4();
 		const newNode: RectangleNode = {
 			id,
-			type: 'rectangle',
+			type: 'Rectangle',
 			x: x,
 			y: y,
 			width: width,
@@ -118,7 +118,7 @@ export const createEllipse = atom(
 		const id = v4();
 		const newNode: EllipseNode = {
 			id,
-			type: 'ellipse',
+			type: 'Ellipse',
 			x,
 			y,
 			radiusX,
@@ -140,7 +140,7 @@ export const createLine = atom(
 		const id = v4();
 		const newNode: LineNode = {
 			id: id,
-			type: 'line',
+			type: 'Line',
 			points: points,
 		};
 
@@ -156,7 +156,7 @@ export const createArrow = atom(
 		const id = v4();
 		const newNode: ArrowNode = {
 			id: id,
-			type: 'arrow',
+			type: 'Arrow',
 			points: points,
 		};
 

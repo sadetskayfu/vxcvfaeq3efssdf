@@ -2,13 +2,11 @@ import * as React from 'react';
 import { useAtom } from 'jotai';
 import { Circle } from 'react-konva';
 import { useCanvasContext } from '../../canvas-context';
-import { isLineNode } from '../../helpers/is-line-node';
 import { backgroundStore } from '../../model/background';
 import { nodeDraggingStore } from '../../model/node-dragging';
 import { nodeSelectionStore } from '../../model/node-selection';
 import { LINE_ANCHOR_NAMES } from '../model/types';
 import { useLineAnchorsDragging } from '../model/use-line-anchors-dragging';
-import type { LineNode } from '../../model/node-manager';
 
 export const LineAnchors = React.memo(function LineAnchors() {
 	const [zoom] = useAtom(backgroundStore.zoomAtom);
@@ -18,38 +16,42 @@ export const LineAnchors = React.memo(function LineAnchors() {
 	const { setLineAnchorsRef } = useCanvasContext();
 	const { handleLineAnchorsPointerDown } = useLineAnchorsDragging();
 
-	if (!isNodeDragging && selectedNodes.length === 1 && isLineNode(selectedNodes[0].type)) {
-		const lineNode = selectedNodes[0] as LineNode;
-
-		return (
-			<React.Fragment>
-				<Circle
-					ref={ref => setLineAnchorsRef(lineNode.id, ref)}
-					name={LINE_ANCHOR_NAMES.Start}
-					radius={6 / zoom}
-					x={lineNode.points[0]}
-					y={lineNode.points[1]}
-					fill="#262626"
-					stroke="rgba(129, 140, 248, 1)"
-					strokeScaleEnabled={false}
-					strokeWidth={2}
-					onPointerDown={handleLineAnchorsPointerDown}
-				/>
-				<Circle
-					ref={ref => setLineAnchorsRef(lineNode.id, ref)}
-					name={LINE_ANCHOR_NAMES.End}
-					radius={6 / zoom}
-					x={lineNode.points[2]}
-					y={lineNode.points[3]}
-					fill="#262626"
-					stroke="rgba(129, 140, 248, 1)"
-					strokeScaleEnabled={false}
-					strokeWidth={2}
-					onPointerDown={handleLineAnchorsPointerDown}
-				/>
-			</React.Fragment>
-		);
+	if (isNodeDragging || selectedNodes.length !== 1) {
+		return null;
 	}
 
-	return null;
+	const node = selectedNodes[0];
+
+	if (node.type !== 'Line' && node.type !== 'Arrow') {
+		return null;
+	}
+
+	return (
+		<React.Fragment>
+			<Circle
+				ref={ref => setLineAnchorsRef(node.id, ref)}
+				name={LINE_ANCHOR_NAMES.Start}
+				radius={6 / zoom}
+				x={node.points[0]}
+				y={node.points[1]}
+				fill="#262626"
+				stroke="rgba(129, 140, 248, 1)"
+				strokeScaleEnabled={false}
+				strokeWidth={2}
+				onPointerDown={handleLineAnchorsPointerDown}
+			/>
+			<Circle
+				ref={ref => setLineAnchorsRef(node.id, ref)}
+				name={LINE_ANCHOR_NAMES.End}
+				radius={6 / zoom}
+				x={node.points[2]}
+				y={node.points[3]}
+				fill="#262626"
+				stroke="rgba(129, 140, 248, 1)"
+				strokeScaleEnabled={false}
+				strokeWidth={2}
+				onPointerDown={handleLineAnchorsPointerDown}
+			/>
+		</React.Fragment>
+	);
 });

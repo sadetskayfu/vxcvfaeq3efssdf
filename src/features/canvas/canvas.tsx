@@ -62,7 +62,7 @@ export function Canvas() {
 			<Dots />
 			<CanvasContext.Provider value={contextValue}>
 				<Stage
-					className="bg-neutral-800"
+					className="bg-neutral-800 touch-none"
 					ref={stageRef}
 					width={windowSize.width}
 					height={windowSize.height}
@@ -85,6 +85,7 @@ export function Canvas() {
 						handleSelectionRectPointerMove(event);
 						handleNodeCreationPointerMove(event);
 					}}
+					
 					onContextMenu={event => event.evt.preventDefault()}
 					scaleX={zoom}
 					scaleY={zoom}
