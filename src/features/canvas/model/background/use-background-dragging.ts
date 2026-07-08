@@ -2,6 +2,7 @@ import * as React from 'react';
 import { animate, useMotionValue } from 'framer-motion';
 import { useAtom, useSetAtom } from 'jotai';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
+import { hasMinDragDistance } from '../../helpers/has-min-drage-distance';
 import { boardStore } from '../board';
 import { nodeDraggingStore } from '../node-dragging';
 import { nodeManagerStore } from '../node-manager';
@@ -10,7 +11,6 @@ import { backgroundStore } from './store';
 import type { Position } from '../../types';
 import type { AnimationPlaybackControls } from 'framer-motion';
 import type Konva from 'konva';
-import { hasMinDragDistance } from '../../helpers/has-min-drage-distance';
 
 export function useBackgroundDragging() {
 	const [isDragging, setIsDragging] = React.useState<boolean>(false);
@@ -30,6 +30,11 @@ export function useBackgroundDragging() {
 
 	const motionX = useMotionValue(backgroundPosition.x);
 	const motionY = useMotionValue(backgroundPosition.y);
+
+	const stopAnimation = React.useCallback(() => {
+		animationControl.current.forEach(anim => anim.stop());
+		animationControl.current = [];
+	}, []);
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (
@@ -59,11 +64,10 @@ export function useBackgroundDragging() {
 		if (!isRealDragging) {
 			if (hasMinDragDistance(startCursorPos, currentCursorPos)) {
 				startCursorPositionRef.current = { x: currentCursorPos.x, y: currentCursorPos.y };
-				animationControl.current.forEach(anim => anim.stop());
-				animationControl.current = [];
 				startBackgroundPositionRef.current = { x: backgroundPosition.x, y: backgroundPosition.y };
 				setIsRealDragging(true);
 				setHasBackgroundDragged(true);
+				stopAnimation();
 			}
 
 			return;
@@ -127,5 +131,8 @@ export function useBackgroundDragging() {
 		}
 	}, [handlePointerMove, handlePointerUp, isDragging]);
 
-	return { handleBackgroundDraggingPointerDown: handlePointerDown };
+	return {
+		handleBackgroundDraggingPointerDown: handlePointerDown,
+		stopBackgroundDraggingAnimate: stopAnimation,
+	};
 }

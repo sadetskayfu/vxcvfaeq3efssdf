@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { useAtom, useSetAtom } from 'jotai';
+import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { nodeDraggingStore } from '../node-dragging';
 import { nodeManagerStore } from '../node-manager';
 import { nodeSelectionStore } from '../node-selection';
@@ -8,7 +8,7 @@ import { backgroundStore } from './store';
 import type { Position, StageRefType } from '../../types';
 import type Konva from 'konva';
 
-export function useZoom(stageRef: StageRefType) {
+export function useZoom(stageRef: StageRefType, onZoomChange?: () => void) {
 	const setZoom = useSetAtom(backgroundStore.zoomAtom);
 	const setBackgroundPosition = useSetAtom(backgroundStore.backgroundPositionAtom);
 	const [isNodesDragging] = useAtom(nodeDraggingStore.isNodesDraggingAtom);
@@ -16,43 +16,47 @@ export function useZoom(stageRef: StageRefType) {
 	const [isCreatingFromSelection] = useAtom(nodeManagerStore.isCreatingFromSelectionAtom);
 	const [isSelection] = useAtom(nodeSelectionStore.isSelectionAtom);
 
-	const handleWheel = React.useCallback(
-		(event: Konva.KonvaEventObject<WheelEvent>) => {
-			const stage = stageRef.current;
+	const handleWheel = useStableCallback((event: Konva.KonvaEventObject<WheelEvent>) => {
+		const stage = stageRef.current;
 
-			if (!stage || isNodesDragging || isBackgroundDragging || isCreatingFromSelection || isSelection) {
-				return;
-			}
+		if (
+			!stage ||
+			isNodesDragging ||
+			isBackgroundDragging ||
+			isCreatingFromSelection ||
+			isSelection
+		) {
+			return;
+		}
 
-			event.evt.preventDefault();
+		event.evt.preventDefault();
 
-			const pointer = stage.getPointerPosition();
+		const pointer = stage.getPointerPosition();
 
-			if (!pointer) {
-				return;
-			}
+		if (!pointer) {
+			return;
+		}
 
-			const oldScale = stage.scaleX();
+		const oldScale = stage.scaleX();
 
-			const mousePointTo = {
-				x: (pointer.x - stage.x()) / oldScale,
-				y: (pointer.y - stage.y()) / oldScale,
-			};
-			const direction = event.evt.deltaY > 0 ? -1 : 1;
+		const mousePointTo = {
+			x: (pointer.x - stage.x()) / oldScale,
+			y: (pointer.y - stage.y()) / oldScale,
+		};
+		const direction = event.evt.deltaY > 0 ? -1 : 1;
 
-			let newScale = direction > 0 ? oldScale * ZOOM_FACTOR : oldScale / ZOOM_FACTOR;
-			newScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newScale));
+		let newScale = direction > 0 ? oldScale * ZOOM_FACTOR : oldScale / ZOOM_FACTOR;
+		newScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newScale));
 
-			const backgroundPosition: Position = {
-				x: pointer.x - mousePointTo.x * newScale,
-				y: pointer.y - mousePointTo.y * newScale,
-			};
+		const backgroundPosition: Position = {
+			x: pointer.x - mousePointTo.x * newScale,
+			y: pointer.y - mousePointTo.y * newScale,
+		};
 
-			setZoom(newScale);
-			setBackgroundPosition(backgroundPosition);
-		},
-		[stageRef, isNodesDragging, isBackgroundDragging, isCreatingFromSelection, isSelection]
-	);
+		setZoom(newScale);
+		setBackgroundPosition(backgroundPosition);
+		onZoomChange?.();
+	});
 
 	return { handleZoomWheel: handleWheel };
 }

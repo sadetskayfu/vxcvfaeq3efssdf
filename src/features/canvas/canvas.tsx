@@ -33,8 +33,8 @@ export function Canvas() {
 
 	const { elementRef } = useElementFocus(true);
 	const { handleHotkeys } = useHotkeys()
-	const { handleZoomWheel } = useZoom(stageRef);
-	const { handleBackgroundDraggingPointerDown } = useBackgroundDragging();
+	const { handleBackgroundDraggingPointerDown, stopBackgroundDraggingAnimate } = useBackgroundDragging();
+	const { handleZoomWheel } = useZoom(stageRef, stopBackgroundDraggingAnimate);
 	const { windowSize } = useWindowSize();
 	const { nodeRefs, setNodeRef } = useNodeRefs();
 	const { selectionOverlayRefs, setSelectionOverlayRef } = useSelectionOverlayRefs();
