@@ -61,7 +61,7 @@ export const Transformer = React.memo(() => {
 			node.skewX(0);
 			node.skewY(0);
 			node.rotation(0);
-			node.points(newPoints)
+			node.points(newPoints);
 
 			if (overlay && isLineNode(overlay)) {
 				overlay.x(0);
@@ -71,44 +71,44 @@ export const Transformer = React.memo(() => {
 				overlay.skewX(0);
 				overlay.skewY(0);
 				overlay.rotation(0);
-				overlay.points(newPoints)
+				overlay.points(newPoints);
 			}
 
 			return { id, points: newPoints };
 		}
 
 		if (isEllipseNode(node)) {
-			node.radiusX(width / 2)	
-			node.radiusY(height / 2)
+			node.radiusX(width / 2);
+			node.radiusY(height / 2);
 			node.scaleX(1);
 			node.scaleY(1);
 
 			if (overlay && isEllipseNode(overlay)) {
 				overlay.x(x);
 				overlay.y(y);
-				overlay.radiusX(width / 2)	
-				overlay.radiusY(height / 2)
-				overlay.scaleX(1)
-				overlay.scaleY(1)
+				overlay.radiusX(width / 2);
+				overlay.radiusY(height / 2);
+				overlay.scaleX(1);
+				overlay.scaleY(1);
 				overlay.skewX(skewX);
 				overlay.skewY(skewY);
 				overlay.rotation(rotation);
 			}
-					
+
 			return { id, x, y, rotation, skewX, skewY, radiusX: width / 2, radiusY: height / 2 };
 		} else {
-			node.width(width)
-			node.height(height)
-			node.scaleX(1)
-			node.scaleY(1)
+			node.width(width);
+			node.height(height);
+			node.scaleX(1);
+			node.scaleY(1);
 
 			if (overlay) {
-				overlay.width(width)
-				overlay.height(height)
+				overlay.width(width);
+				overlay.height(height);
 				overlay.x(x);
 				overlay.y(y);
-				overlay.scaleX(1)
-				overlay.scaleY(1)
+				overlay.scaleX(1);
+				overlay.scaleY(1);
 				overlay.skewX(skewX);
 				overlay.skewY(skewY);
 				overlay.rotation(rotation);
@@ -134,12 +134,6 @@ export const Transformer = React.memo(() => {
 			return;
 		}
 
-		if (selectedNodeIds.size === 1 && !event.evt.ctrlKey && !event.evt.shiftKey) {
-			return;
-		}
-
-		console.log('Transform select nodes');
-
 		const allIntersections = stage.getAllIntersections(pos);
 
 		let nodeId: string | null = null;
@@ -153,9 +147,17 @@ export const Transformer = React.memo(() => {
 			});
 		});
 
-		if (nodeId) {
-			selectNodes([nodeId], event.evt.ctrlKey || event.evt.shiftKey ? 'toggle' : 'replace');
+		if (!nodeId) {
+			return
 		}
+
+		if (selectedNodeIds.size === 1 && selectedNodeIds.has(nodeId) && !event.evt.ctrlKey && !event.evt.shiftKey) {
+			return;
+		}
+
+		console.log('Transform select nodes');
+
+		selectNodes([nodeId], event.evt.ctrlKey || event.evt.shiftKey ? 'toggle' : 'replace');
 	});
 
 	const handleDragStart = useStableCallback(() => {
