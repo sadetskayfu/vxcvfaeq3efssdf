@@ -3,23 +3,31 @@ import { useAtom, useSetAtom } from 'jotai';
 import Konva from 'konva';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useCanvasContext } from '../../canvas-context';
-import { nodeManagerStore } from '../../model/node-manager';
-import { nodeSelectionStore } from '../../model/node-selection';
+import { useGuidelines } from '../../guidlines';
+import { nodeSelectionStore } from '../../node-selection';
+import { nodesStore } from '../../nodes';
+import { useSnappable } from '../../snappable';
 import type { LineAnchorName } from './types';
+import { areEqualWithTolerance } from '@/shared/helpers';
 
 export function useLineAnchorsDragging() {
 	const [selectedNodes] = useAtom(nodeSelectionStore.selectedNodes);
-	const updateNodes = useSetAtom(nodeManagerStore.updateNodes);
+	const updateNodes = useSetAtom(nodesStore.updateNodes);
+	const setTransformativeNodeIds = useSetAtom(nodesStore.transformativeNodeIdsAtom);
+	const setIsNodeTransformating = useSetAtom(nodesStore.isNodesTransformatingAtom)
 
 	const [isDragging, setIsDragging] = React.useState<boolean>(false);
 	const lineRef = React.useRef<Konva.Line | null>(null);
 	const lineIdRef = React.useRef<string | null>(null);
-	const anchorRef = React.useRef<Konva.Node | null>(null);
+	const anchorRefs = React.useRef<Konva.Node[] | null>(null);
 	const anchorNameRef = React.useRef<LineAnchorName | null>(null);
 	const selectionOverlayRef = React.useRef<Konva.Line | null>(null);
 	const newPointsRef = React.useRef<number[]>([]);
 
-	const { stageRef, nodeRefs, lineAnchorsRefs, selectionOverlayRefs } = useCanvasContext();
+	const { stageRef, nodeRefs, lineAnchorsRefs, selectionOverlayRefs, invertPointToStage } =
+		useCanvasContext();
+	const { applyPointSnap } = useSnappable();
+	const { updateGuidelines, clearGuidelines } = useGuidelines();
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (selectedNodes.length !== 1) {
@@ -33,22 +41,21 @@ export function useLineAnchorsDragging() {
 		}
 
 		const lineId = node.id;
-		const line = nodeRefs.current.get(lineId);
-		const anchorRefs = lineAnchorsRefs.current.get(lineId);
+		const line = nodeRefs.current.get(lineId) as Konva.Line;
+		const anchors = lineAnchorsRefs.current.get(lineId);
 		const anchorName = event.target.name() as LineAnchorName;
 		const selectionOverlay = selectionOverlayRefs.current.get(lineId);
 
-		if (lineRef && anchorRefs && anchorName && selectionOverlay) {
-			const targetAnchor = anchorRefs[anchorName === 'start' ? 0 : 1];
-
-			if (targetAnchor) {
-				anchorRef.current = targetAnchor;
+		if (lineRef && anchors && anchorName && selectionOverlay) {
+				anchorRefs.current = anchors;
 				anchorNameRef.current = anchorName;
 				lineRef.current = line as Konva.Line;
 				lineIdRef.current = lineId;
 				selectionOverlayRef.current = selectionOverlay as Konva.Line;
+				newPointsRef.current = line.points();
 				setIsDragging(true);
-			}
+				setIsNodeTransformating(true)
+				setTransformativeNodeIds(new Set([node.id]));
 		}
 	});
 
@@ -56,37 +63,69 @@ export function useLineAnchorsDragging() {
 		const stage = stageRef.current;
 		const line = lineRef.current;
 		const lineId = lineIdRef.current;
-		const anchor = anchorRef.current;
+		const anchors = anchorRefs.current;
 		const anchorName = anchorNameRef.current;
 		const selectionOverlay = selectionOverlayRef.current;
 
-		if (!isDragging || !anchor || !anchorName || !line || !lineId || !stage || !selectionOverlay) {
+		if (!isDragging || !anchors || !anchorName || !line || !lineId || !stage || !selectionOverlay) {
 			return;
 		}
 
-		const position = stage.getRelativePointerPosition();
+		const absolutePosition = stage.getPointerPosition();
 
-		if (!position) {
+		if (!absolutePosition) {
 			return;
 		}
 
-		const points = [...line.points()];
+		const snappedViewportPos = applyPointSnap(absolutePosition);
+		const position = invertPointToStage(snappedViewportPos);
+
+		const points = line.points();
+		const newPoints = [...points]
+
+		const startAnchor = anchors[0]
+		const centerAnchor = anchors[1]
+		const endAnchor = anchors[2]
 
 		if (anchorName === 'start') {
-			points[0] = position.x;
-			points[1] = position.y;
+			newPoints[0] = position.x;
+			newPoints[1] = position.y;
+			startAnchor.x(position.x)
+			startAnchor.y(position.y)
+		}
+		if (anchorName === 'center') {
+			newPoints[2] = position.x;
+			newPoints[3] = position.y;
+			centerAnchor.x(position.x)
+			centerAnchor.y(position.y)
 		}
 		if (anchorName === 'end') {
-			points[2] = position.x;
-			points[3] = position.y;
+			newPoints[4] = position.x;
+			newPoints[5] = position.y;
+			endAnchor.x(position.x)
+			endAnchor.y(position.y)
 		}
 
-		line.points(points);
-		selectionOverlay.points(points);
-		anchor.x(position.x);
-		anchor.y(position.y);
+		if (anchorName !== 'center') {
+			const centerX = (points[0] + points[4]) / 2
+			const centerY = (points[1] + points[5]) / 2
 
-		newPointsRef.current = points;
+			if (areEqualWithTolerance(centerX, points[2], 5) && areEqualWithTolerance(centerY, points[3], 5)) {
+				const newCenterX = (newPoints[0] + newPoints[4]) / 2
+				const newCenterY = (newPoints[1] + newPoints[5]) / 2
+				newPoints[2] = newCenterX
+				newPoints[3] = newCenterY
+				centerAnchor.x(newCenterX)
+				centerAnchor.y(newCenterY)
+			}
+		} 
+
+		line.points(newPoints);
+		selectionOverlay.points(newPoints);
+
+		newPointsRef.current = newPoints;
+
+		updateGuidelines({ clientPoint: snappedViewportPos });
 	});
 
 	const handlePointerUp = useStableCallback(() => {
@@ -107,13 +146,16 @@ export function useLineAnchorsDragging() {
 			})
 		);
 
-		anchorRef.current = null;
+		anchorRefs.current = null;
 		anchorNameRef.current = null;
 		lineRef.current = null;
 		lineIdRef.current = null;
 		selectionOverlayRef.current = null;
 		newPointsRef.current = [];
 
+		clearGuidelines();
+		setIsNodeTransformating(false)
+		setTransformativeNodeIds(new Set());
 		setIsDragging(false);
 	});
 

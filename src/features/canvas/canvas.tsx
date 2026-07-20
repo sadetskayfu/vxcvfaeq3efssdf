@@ -1,107 +1,92 @@
 import * as React from 'react';
-import { useAtom, useSetAtom } from 'jotai';
 import { Layer, Stage } from 'react-konva';
+import { useElementFocus } from '@/shared/hooks/use-element-focus';
+import { Dots } from './background';
+import { BoardToolbar } from './board';
 import { CanvasContext } from './canvas-context';
 import { useWindowSize } from './hooks/use-window-size';
-import { LineAnchors, useLineAnchorsRefs } from './line-anchors';
-import { backgroundStore, useBackgroundDragging, useZoom } from './model/background';
-import { boardStore } from './model/board';
-import { useNodeCreation, useNodeRefs } from './model/node-manager';
-import {
-	nodeSelectionStore,
-	useSelectionOverlayRefs,
-	useSelectionRect,
-} from './model/node-selection';
-import { Dots } from './ui/background/dots';
-import { CreationRect } from './ui/creation-rect';
-import { NodeList } from './ui/node-list';
-import { SelectionOverlay } from './ui/selection-overlay';
-import { SelectionRect } from './ui/selection-rect';
-import { Transformer } from './ui/transformer';
-import type Konva from 'konva';
-import { useElementFocus } from '@/shared/hooks/use-element-focus';
 import { useHotkeys } from './hotkeys/use-hotkeys';
-import { CanvasMainToolbar } from './ui/toolbars/main-toolbar/canvas-main-toolbar';
+import { useLineAnchorsRefs } from './line-anchors';
+import { MainStage } from './main-stage';
+import { SelectionRect, useSelectionOverlayRefs } from './node-selection';
+import { useNodeRefs } from './nodes';
+import type { Position, Rect } from './types';
+import type Konva from 'konva';
 
 export function Canvas() {
 	const stageRef = React.useRef<Konva.Stage>(null);
-
-	const [mode] = useAtom(boardStore.modeAtom);
-	const [zoom] = useAtom(backgroundStore.zoomAtom);
-	const [backgroundPosition] = useAtom(backgroundStore.backgroundPositionAtom);
-	const clearSelectedNodes = useSetAtom(nodeSelectionStore.clearSelectedNodes);
+	const transformerRef = React.useRef<Konva.Transformer>(null);
 
 	const { elementRef } = useElementFocus(true);
-	const { handleHotkeys } = useHotkeys()
-	const { handleBackgroundDraggingPointerDown, stopBackgroundDraggingAnimate } = useBackgroundDragging();
-	const { handleZoomWheel } = useZoom(stageRef, stopBackgroundDraggingAnimate);
+	const { handleHotkeys } = useHotkeys();
 	const { windowSize } = useWindowSize();
 	const { nodeRefs, setNodeRef } = useNodeRefs();
 	const { selectionOverlayRefs, setSelectionOverlayRef } = useSelectionOverlayRefs();
 	const { lineAnchorsRefs, setLineAnchorsRef } = useLineAnchorsRefs();
 
-	const { handleSelectionRectPointerDown, handleSelectionRectPointerMove } =
-		useSelectionRect(nodeRefs);
-	const { handleNodeCreationPointerDown, handleNodeCreationPointerMove } = useNodeCreation();
+	const invertPointToStage = React.useCallback(
+		(point: Position) => {
+			const invertedPoint = stageRef.current?.getAbsoluteTransform().copy().invert().point(point);
+
+			return invertedPoint || point;
+		},
+		[stageRef]
+	);
+
+	const invertPointToViewport = React.useCallback(
+		(point: Position) => {
+			const invertedPoint = stageRef.current?.getAbsoluteTransform().copy().point(point);
+
+			return invertedPoint || point;
+		},
+		[stageRef]
+	);
+
+	const getAbsoluteRect = React.useCallback(
+		(clientRect: Rect) => {
+			const topLeft = invertPointToStage({ x: clientRect.x, y: clientRect.y });
+			const bottomRight = invertPointToStage({
+				x: clientRect.x + clientRect.width,
+				y: clientRect.y + clientRect.height,
+			});
+
+			return {
+				x: topLeft.x,
+				y: topLeft.y,
+				width: bottomRight.x - topLeft.x,
+				height: bottomRight.y - topLeft.y,
+			};
+		},
+		[invertPointToStage]
+	);
 
 	const contextValue: CanvasContext = React.useMemo(
 		() => ({
 			stageRef,
+			transformerRef,
 			selectionOverlayRefs,
 			nodeRefs,
 			setSelectionOverlayRef,
 			setNodeRef,
 			lineAnchorsRefs,
 			setLineAnchorsRef,
+			invertPointToStage,
+			invertPointToViewport,
+			getAbsoluteRect,
 		}),
-		[stageRef, selectionOverlayRefs]
+		[]
 	);
 
 	return (
-		<div ref={elementRef as React.RefObject<HTMLDivElement>} className='outline-none' tabIndex={0} onKeyDown={handleHotkeys}>
+		<div
+			ref={elementRef as React.RefObject<HTMLDivElement>}
+			className="outline-none"
+			tabIndex={0}
+			onKeyDown={handleHotkeys}
+		>
 			<Dots />
 			<CanvasContext.Provider value={contextValue}>
-				<Stage
-					className="bg-neutral-800 touch-none"
-					ref={stageRef}
-					width={windowSize.width}
-					height={windowSize.height}
-					onWheel={handleZoomWheel}
-					onPointerDown={event => {
-						handleBackgroundDraggingPointerDown(event);
-						handleSelectionRectPointerDown(event);
-						handleNodeCreationPointerDown(event);
-
-						if (
-							event.evt.button === 0 &&
-							event.target === event.target.getStage() &&
-							!event.evt.shiftKey &&
-							!event.evt.ctrlKey
-						) {
-							clearSelectedNodes();
-						}
-					}}
-					onPointerMove={event => {
-						handleSelectionRectPointerMove(event);
-						handleNodeCreationPointerMove(event);
-					}}
-					
-					onContextMenu={event => event.evt.preventDefault()}
-					scaleX={zoom}
-					scaleY={zoom}
-					x={backgroundPosition.x}
-					y={backgroundPosition.y}
-				>
-					<Layer listening={mode === 'selection' ? true : false}>
-						<NodeList />
-					</Layer>
-					<Layer listening={mode === 'idle' ? false : true}>
-						<SelectionOverlay />
-						<LineAnchors />
-						<Transformer />
-						<CreationRect />
-					</Layer>
-				</Stage>
+				<MainStage />
 				<Stage
 					width={windowSize.width}
 					height={windowSize.height}
@@ -111,7 +96,7 @@ export function Canvas() {
 						<SelectionRect />
 					</Layer>
 				</Stage>
-				<CanvasMainToolbar />
+				<BoardToolbar />
 			</CanvasContext.Provider>
 		</div>
 	);

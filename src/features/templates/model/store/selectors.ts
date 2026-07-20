@@ -1,8 +1,7 @@
 import { atom } from 'jotai';
-import { atomFamily } from 'jotai-family';
 import { DEFAULT_TEMPLATE } from '../default-template';
 import { activeTemplateIdAtom, templatesAtom } from './state';
-import type { Template, TemplateColorValue } from '../types';
+import type { Template } from '../types';
 
 export const templatesArrayReverse = atom(get => {
 	const templates = get(templatesAtom);
@@ -41,18 +40,6 @@ export const templateColorsArray = atom(get => {
 
 	return Object.values(colors);
 });
-
-export const colorHexByColorValue = atomFamily((colorValue: TemplateColorValue) =>
-	atom(get => {
-		if (colorValue === null) {
-			return undefined;
-		}
-
-		const colors = get(templateColors);
-
-		return colors[colorValue].hex;
-	})
-);
 
 export const activeTemplateName = atom(get => {
 	const template = get(activeTemplate);

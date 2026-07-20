@@ -7,39 +7,39 @@ export const DEFAULT_TEMPLATE: Template = {
 	colors: {
 		1: {
 			value: 1,
-			hex: '#1E90FF',
+			rgb: 'rgb(112, 122, 125)',
 		},
 		2: {
 			value: 2,
-			hex: '#000080',
+			rgb: 'rgb(112, 122, 125)',
 		},
 		3: {
 			value: 3,
-			hex: '#8A2BE2',
+			rgb: 'rgb(112, 122, 125)',
 		},
 		4: {
 			value: 4,
-			hex: '#8A2BE2',
+			rgb: 'rgb(112, 122, 125)',
 		},
 		5: {
 			value: 5,
-			hex: '#8A2BE2',
+			rgb: 'rgb(112, 122, 125)',
 		},
 		6: {
 			value: 6,
-			hex: '#8A2BE2',
+			rgb: 'rgb(112, 122, 125)',
 		},
 		7: {
 			value: 7,
-			hex: '#8A2BE2',
+			rgb: 'rgb(112, 122, 125)',
 		},
 		8: {
 			value: 8,
-			hex: '#8A2BE2',
+			rgb: 'rgb(112, 122, 125)',
 		},
 		9: {
 			value: 9,
-			hex: '#8A2BE2',
+			rgb: 'rgb(112, 122, 125)',
 		},
 	},
 };

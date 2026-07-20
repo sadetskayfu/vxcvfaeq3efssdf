@@ -1,9 +1,7 @@
 import Konva from 'konva';
 
-export function isEllipseNode(node: Konva.Node): node is Konva.Ellipse {
-	const nodeType = node.name();
-
-	if (nodeType === 'Ellipse') {
+export function isEllipseNode(node: Konva.Node | null | undefined): node is Konva.Ellipse {
+	if (node && node instanceof Konva.Ellipse) {
 		return true;
 	}
 

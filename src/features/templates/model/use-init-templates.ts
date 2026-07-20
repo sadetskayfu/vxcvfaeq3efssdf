@@ -9,12 +9,12 @@ import {
 	updateStoredTemplates,
 } from './local-storage';
 import { templateStore } from './store';
-import { historyStore, nodeManagerStore } from '@/features/canvas';
+import { historyStore, nodesStore } from '@/features/canvas';
 
 export function useInitTemplates() {
 	const setTemplates = useSetAtom(templateStore.templatesAtom);
 	const setActiveTemplateId = useSetAtom(templateStore.activeTemplateIdAtom);
-	const setNodes = useSetAtom(nodeManagerStore.nodesAtom);
+	const setNodes = useSetAtom(nodesStore.nodesAtom);
 	const setHistory = useSetAtom(historyStore.historyAtom);
 
 	useIsoLayoutEffect(() => {

@@ -9,7 +9,7 @@ import {
 import { activeTemplate as getActiveTemplate } from './selectors';
 import { activeTemplateIdAtom, templatesAtom } from './state';
 import type { TemplatesArray } from '../types';
-import { backgroundStore, historyStore, nodeManagerStore, nodeSelectionStore } from '@/features/canvas';
+import { backgroundStore, historyStore, nodesStore, nodeSelectionStore } from '@/features/canvas';
 
 const onChangeTemplate = atom(null, (_, set, templateId: string) => {
 	const nodes = loadStoredNodes(templateId);
@@ -18,7 +18,7 @@ const onChangeTemplate = atom(null, (_, set, templateId: string) => {
 	set(nodeSelectionStore.clearSelectedNodes);
 	set(historyStore.historyAtom, nodes ? [nodes] : [[]]);
 	set(historyStore.historyIndexAtom, 0);
-	set(nodeManagerStore.nodesAtom, nodes ?? []);
+	set(nodesStore.nodesAtom, nodes ?? []);
 	set(activeTemplateIdAtom, templateId);
 
 	updateStoredActiveTemplateId(templateId);

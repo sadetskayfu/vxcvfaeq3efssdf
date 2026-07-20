@@ -5,7 +5,7 @@ export const TEMPLATE_COLOR_VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 const TemplateColorValueSchema = z.union(TEMPLATE_COLOR_VALUES.map(value => z.literal(value)));
 const TempalteColorSchema = z.object({
 	value: TemplateColorValueSchema,
-	hex: z.string(),
+	rgb: z.string(),
 });
 
 export const TemplateSchema = z.object({

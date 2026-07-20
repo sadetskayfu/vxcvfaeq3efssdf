@@ -1,1 +1,0 @@
-export * as boardStore from './store'

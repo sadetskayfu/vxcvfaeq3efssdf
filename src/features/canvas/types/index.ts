@@ -1,5 +1,3 @@
-import type Konva from 'konva';
-
 export type SelectionRect = {
 	x1: number;
 	x2: number;
@@ -19,4 +17,3 @@ export type Rect = {
 	height: number;
 };
 
-export type StageRefType = React.RefObject<Konva.Stage | null>;

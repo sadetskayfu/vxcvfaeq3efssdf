@@ -1,0 +1,1 @@
+export * as Shape from './index.parts'

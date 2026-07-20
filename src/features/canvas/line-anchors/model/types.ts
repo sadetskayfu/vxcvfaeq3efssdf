@@ -1,5 +1,6 @@
 export const LINE_ANCHOR_NAMES = {
     Start: 'start',
+    Center: 'center',
     End: 'end'
 } as const
 
