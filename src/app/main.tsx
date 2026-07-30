@@ -1,9 +1,15 @@
 import { createRoot } from 'react-dom/client';
-import { TranslationProvider } from '@/shared/translation';
+import { CursorPositionProvider } from '@/shared/lib/cursor-position';
+import { TranslationProvider } from '@/shared/lib/translation';
+import { WindowSizeProvider } from '@/shared/lib/window-size';
 import { App } from './app';
 
 createRoot(document.getElementById('root')!).render(
 	<TranslationProvider defaultLanguage="en">
-		<App />
+		<WindowSizeProvider>
+			<CursorPositionProvider>
+				<App />
+			</CursorPositionProvider>
+		</WindowSizeProvider>
 	</TranslationProvider>
 );

@@ -1,15 +1,13 @@
 import * as React from 'react';
-import { Layer, Stage } from 'react-konva';
 import { useElementFocus } from '@/shared/hooks/use-element-focus';
-import { Dots } from './background';
-import { BoardToolbar } from './board';
+import { useBackgroundDrag, useZoom, ZoomToolbar } from './background';
+import { BoardToolbar, useHotkeys } from './board';
 import { CanvasContext } from './canvas-context';
-import { useWindowSize } from './hooks/use-window-size';
-import { useHotkeys } from './hotkeys/use-hotkeys';
-import { useLineAnchorsRefs } from './line-anchors';
 import { MainStage } from './main-stage';
-import { SelectionRect, useSelectionOverlayRefs } from './node-selection';
+import { NodeCustomizationToolbar } from './node-customization';
+import { useSelectionOverlayRefs } from './node-selection';
 import { useNodeRefs } from './nodes';
+import { UnzoomedStage } from './unzoomed-stage';
 import type { Position, Rect } from './types';
 import type Konva from 'konva';
 
@@ -17,12 +15,15 @@ export function Canvas() {
 	const stageRef = React.useRef<Konva.Stage>(null);
 	const transformerRef = React.useRef<Konva.Transformer>(null);
 
-	const { elementRef } = useElementFocus(true);
+	const { elementRef: rootRef } = useElementFocus(true);
 	const { handleHotkeys } = useHotkeys();
-	const { windowSize } = useWindowSize();
 	const { nodeRefs, setNodeRef } = useNodeRefs();
 	const { selectionOverlayRefs, setSelectionOverlayRef } = useSelectionOverlayRefs();
-	const { lineAnchorsRefs, setLineAnchorsRef } = useLineAnchorsRefs();
+	const { handleBackgroundDragPointerDown, stopBackgroundDragAnimate } = useBackgroundDrag();
+	const { handleZoomWheel, handleZoomIn, handleZoomOut } = useZoom(
+		stageRef,
+		stopBackgroundDragAnimate
+	);
 
 	const invertPointToStage = React.useCallback(
 		(point: Position) => {
@@ -62,41 +63,37 @@ export function Canvas() {
 
 	const contextValue: CanvasContext = React.useMemo(
 		() => ({
+			rootRef,
 			stageRef,
 			transformerRef,
 			selectionOverlayRefs,
 			nodeRefs,
 			setSelectionOverlayRef,
 			setNodeRef,
-			lineAnchorsRefs,
-			setLineAnchorsRef,
 			invertPointToStage,
 			invertPointToViewport,
 			getAbsoluteRect,
+			handleZoomWheel,
+			handleZoomIn,
+			handleZoomOut,
+			handleBackgroundDragPointerDown,
 		}),
-		[]
+		[handleZoomWheel, handleZoomIn, handleZoomOut]
 	);
 
 	return (
 		<div
-			ref={elementRef as React.RefObject<HTMLDivElement>}
+			ref={rootRef as React.RefObject<HTMLDivElement>}
 			className="outline-none"
 			tabIndex={0}
-			onKeyDown={handleHotkeys}
+			onKeyDownCapture={handleHotkeys}
 		>
-			<Dots />
 			<CanvasContext.Provider value={contextValue}>
 				<MainStage />
-				<Stage
-					width={windowSize.width}
-					height={windowSize.height}
-					style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }}
-				>
-					<Layer listening={false}>
-						<SelectionRect />
-					</Layer>
-				</Stage>
+				<UnzoomedStage />
 				<BoardToolbar />
+				<NodeCustomizationToolbar />
+				<ZoomToolbar />
 			</CanvasContext.Provider>
 		</div>
 	);

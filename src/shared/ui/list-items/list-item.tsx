@@ -16,10 +16,11 @@ export const ListItem = React.forwardRef(function ListItem(
 			{
 				className: cn(
 					`flex items-center justify-between 
-                    w-full gap-x-3 px-3 py-1 
+                    w-full gap-x-10 px-4 py-2 
                     outline-hidden select-none
-                    data-disabled:cursor-not-allowed data-disabled:opacity-50 
-                    not-data-disabled:data-highlighted:bg-indigo-500/50`,
+                    data-disabled:cursor-not-allowed data-disabled:opacity-35 
+                    not-data-disabled:data-highlighted:bg-neutral-400/10
+					data-selected:text-green-400`,
 					className
 				),
 			},

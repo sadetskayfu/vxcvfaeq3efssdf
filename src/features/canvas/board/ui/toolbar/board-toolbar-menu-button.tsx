@@ -5,10 +5,10 @@ export function BoardToolbarMenuButton({
 	pressed,
 	hotkey,
 	...otherProps
-}: Button.Props & { hotkey: string; pressed: boolean }) {
+}: Button.Props & { hotkey?: string; pressed: boolean }) {
 	return (
 		<Button
-			className="w-full justify-between px-3"
+			className="justify-between gap-x-4"
 			aria-keyshortcuts={hotkey}
 			aria-pressed={pressed ? 'true' : 'false'}
 			variant={pressed ? 'ghost' : 'clear'}
@@ -16,7 +16,7 @@ export function BoardToolbarMenuButton({
 			{...otherProps}
 		>
 			<div className="flex items-center gap-x-3">{children}</div>
-			<span>{hotkey}</span>
+			{hotkey && <span>{hotkey}</span>}
 		</Button>
 	);
 }

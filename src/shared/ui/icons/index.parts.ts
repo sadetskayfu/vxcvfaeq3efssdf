@@ -31,4 +31,8 @@ export {
 	List,
 	ListOrdered,
 	Link,
+	Pen,
+	Eraser,
 } from 'lucide-react';
+
+export { Corner } from './corner'

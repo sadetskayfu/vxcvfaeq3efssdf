@@ -1,39 +1,48 @@
 import * as React from 'react';
 import { useAtom, useSetAtom } from 'jotai';
+import Konva from 'konva';
 import { Transformer as KonvaTransformer } from 'react-konva';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { backgroundStore } from './background';
 import { useCanvasContext } from './canvas-context';
 import { useGuidelines } from './guidlines';
-import { checkMinLineLength } from './helpers/check-min-line-length';
-import { checkMinShapeSize } from './helpers/check-min-shape-size';
+import { centerTransformAnchorsDisabled } from './helpers/center-transform-achors-disabled';
+import { checkShapeMinSize } from './helpers/check-shape-min-size';
 import { getRect } from './helpers/get-rect';
-import { isEllipseNode } from './helpers/is-ellipse-node';
-import { isGroupNode } from './helpers/is-group-node';
-import { isLineNode } from './helpers/is-line-node';
-import { isShapeNode } from './helpers/is-shape-node';
+import { isKonvaGroupNode } from './helpers/is-group-node';
+import { isKonvaLineNode, isLineNode } from './helpers/is-line-node';
+import { isKonvaShapeNode, isShapeNode } from './helpers/is-shape-node';
 import { nodeSelectionStore } from './node-selection/model';
-import { nodesStore } from './nodes';
+import { nodesStore, type LinePoint } from './nodes';
 import { useSnappable } from './snappable';
-import type Konva from 'konva';
+import { transformPoints } from './helpers/transform-points';
+
+const CORNER_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 export const Transformer = React.memo(() => {
 	const [selectedNodeIds] = useAtom(nodeSelectionStore.selectedNodeIdsAtom);
 	const [selectedNodes] = useAtom(nodeSelectionStore.selectedNodes);
 	const [zoom] = useAtom(backgroundStore.zoomAtom);
+	const [isBackgroundDragging] = useAtom(backgroundStore.isBackgroundDraggingAtom);
+	const [isBackgroundDraggingAnimation] = useAtom(backgroundStore.isBackgroundDraggingAmimationAtom)
+	const [isTransformer, setIsTransformer] = useAtom(nodesStore.isTransformerAtom);
+	const [isSoloLineSelected] = useAtom(nodeSelectionStore.isSoloLineSelected);
 	const selectNodes = useSetAtom(nodeSelectionStore.selectNodes);
 	const updateNodes = useSetAtom(nodesStore.updateNodes);
 	const setIsNodeDragging = useSetAtom(nodesStore.isNodesDraggingAtom);
 	const setIsNodeTransformating = useSetAtom(nodesStore.isNodesTransformatingAtom);
-	const setIsTransformer = useSetAtom(nodesStore.isTransformerAtom);
 	const setTransformativeNodeIds = useSetAtom(nodesStore.transformativeNodeIdsAtom);
 	const setTransformativeNodesSize = useSetAtom(nodesStore.transformativeNodesSizeAtom);
 	const setTransformerRect = useSetAtom(nodesStore.transformerRectAtom);
 
-	const { stageRef, transformerRef, nodeRefs, selectionOverlayRefs, getAbsoluteRect } =
-		useCanvasContext();
+	const { stageRef, transformerRef, nodeRefs, selectionOverlayRefs } = useCanvasContext();
 	const { applyPointSnap, applyRectSnap } = useSnappable();
 	const { updateGuidelines, clearGuidelines } = useGuidelines();
+
+	const centerAnchorsDisabled = React.useMemo(
+		() => centerTransformAnchorsDisabled(selectedNodes),
+		[selectedNodes]
+	);
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (event.evt.button !== 0) {
@@ -63,7 +72,7 @@ export const Transformer = React.memo(() => {
 			const parent = shape.getParent();
 
 			nodeRefs.current.forEach(node => {
-				if (isGroupNode(parent) ? node === parent : node === shape) {
+				if (isKonvaGroupNode(parent) ? node === parent : node === shape) {
 					nodeId = node.id();
 					return;
 				}
@@ -170,46 +179,59 @@ export const Transformer = React.memo(() => {
 			return;
 		}
 
-		const updatedPositions = transformer.nodes().map(node => {
-			const id = node.id();
-			const overlay = selectionOverlayRefs.current.get(id);
-			const x = node.x();
-			const y = node.y();
+		const updatedNodesRecord: Record<string, Konva.Node> = {};
 
-			if (isLineNode(node)) {
-				const points = node.points();
-				const newPoints: number[] = [];
-
-				for (let i = 0; i < points.length; i += 2) {
-					newPoints.push(points[i] + x, points[i + 1] + y);
-				}
-
-				node.x(0);
-				node.y(0);
-				node.points(newPoints);
-
-				if (isLineNode(overlay)) {
-					overlay.x(0);
-					overlay.y(0);
-					overlay.points(newPoints);
-				}
-
-				return { id, points: newPoints };
-			}
-
-			return { id, x, y };
+		transformer.nodes().forEach(node => {
+			updatedNodesRecord[node.id()] = node;
 		});
 
-		updateNodes(prev =>
-			prev.map(node => {
-				const update = updatedPositions.find(u => u.id === node.id);
+		updateNodes({
+			nodes: prev =>
+				prev.map(node => {
+					const updatedNode = updatedNodesRecord[node.id];
 
-				return update ? { ...node, ...update } : node;
-			})
-		);
+					if (!updatedNode) {
+						return node;
+					}
+
+					const x = updatedNode.x();
+					const y = updatedNode.y();
+
+					if (isKonvaLineNode(updatedNode) && isLineNode(node)) {
+						const overlay = selectionOverlayRefs.current.get(node.id);
+						const points = transformPoints(updatedNode.points())
+						const oldPoints = node.points
+						const newPoints: LinePoint[] = [];
+
+						for (let i = 0; i < points.length; i++) {
+							const oldPoint = oldPoints[i]
+							const point = points[i]
+					
+							newPoints.push({...oldPoint, x: point.x + x, y: point.y + y});
+						}
+
+						const flatPoints = newPoints.flatMap((point) => [point.x, point.y])
+
+						updatedNode.x(0);
+						updatedNode.y(0);
+						updatedNode.points(flatPoints);
+
+						if (isKonvaLineNode(overlay)) {
+							overlay.x(0);
+							overlay.y(0);
+							overlay.points(flatPoints);
+						}
+
+						return { ...node, points: newPoints };
+					}
+
+					return { ...node, x, y };
+				}),
+		});
 
 		clearGuidelines();
 		setTransformativeNodeIds(new Set());
+		setTransformerRect(getRect(transformer));
 		setIsNodeDragging(false);
 
 		console.log('Transformer: handleDragEnd');
@@ -230,14 +252,14 @@ export const Transformer = React.memo(() => {
 			const id = node.id();
 
 			if (!isRotate) {
-				if (isLineNode(node)) {
+				if (isKonvaLineNode(node)) {
 					node.strokeEnabled(false);
 				}
 
-				if (isGroupNode(node)) {
+				if (isKonvaGroupNode(node)) {
 					const border = node.findOne(`#${id}__border`);
 
-					if (isShapeNode(border)) {
+					if (isKonvaShapeNode(border)) {
 						border.strokeEnabled(false);
 					}
 				}
@@ -250,14 +272,14 @@ export const Transformer = React.memo(() => {
 
 		setTransformativeNodeIds(nodeIds);
 		setIsNodeTransformating(true);
-		setTransformerRect(getAbsoluteRect(getRect(transformer)));
+		setTransformerRect(getRect(transformer));
 		setTransformativeNodesSize({
 			width: Math.round(size.width / zoom),
 			height: Math.round(size.height / zoom),
 		});
 
 		if (isRotate) {
-			clearGuidelines()
+			clearGuidelines();
 		}
 
 		console.log('Transformer: handleTransformStart');
@@ -289,12 +311,12 @@ export const Transformer = React.memo(() => {
 
 		const size = transformer.size();
 
-		setTransformerRect(getAbsoluteRect(getRect(transformer)));
+		setTransformerRect(getRect(transformer));
 		setTransformativeNodesSize({
 			width: Math.round(size.width / zoom),
 			height: Math.round(size.height / zoom),
 		});
-	
+
 		if (!isRotate) {
 			updateGuidelines({ nodes: transformer.nodes() });
 		}
@@ -309,129 +331,151 @@ export const Transformer = React.memo(() => {
 			return;
 		}
 
-		const updated = transformer.nodes().map(node => {
-			const id = node.id();
-			const overlay = selectionOverlayRefs.current.get(id);
+		const updatedNodesRecord: Record<string, Konva.Node> = {};
 
-			if (isLineNode(node)) {
-				const transform = node.getTransform();
-				const points = node.points();
-				const newPoints: number[] = [];
-
-				for (let i = 0; i < points.length; i += 2) {
-					const point = transform.point({
-						x: points[i],
-						y: points[i + 1],
-					});
-
-					newPoints.push(point.x, point.y);
-				}
-
-				const correctedPoints = checkMinLineLength(newPoints);
-
-				node.x(0);
-				node.y(0);
-				node.scaleX(1);
-				node.scaleY(1);
-				node.skewX(0);
-				node.skewY(0);
-				node.rotation(0);
-				node.points(correctedPoints);
-				node.strokeEnabled(true);
-
-				if (isLineNode(overlay)) {
-					overlay.x(0);
-					overlay.y(0);
-					overlay.scaleX(1);
-					overlay.scaleY(1);
-					overlay.skewX(0);
-					overlay.skewY(0);
-					overlay.rotation(0);
-					overlay.points(correctedPoints);
-				}
-
-				return { id, points: correctedPoints };
-			}
-
-			if (isGroupNode(node)) {
-				const shape = node.findOne(`#${id}__shape`);
-				const border = node.findOne(`#${id}__border`);
-				const x = node.x();
-				const y = node.y();
-				const scaleX = node.scaleX();
-				const scaleY = node.scaleY();
-				const rotation = node.rotation();
-				const skewX = node.skewX();
-				const skewY = node.skewY();
-
-				if (isShapeNode(border)) {
-					border.strokeEnabled(true);
-				}
-
-				if (overlay) {
-					overlay.scaleX(1);
-					overlay.scaleY(1);
-				}
-
-				node.scaleX(1);
-				node.scaleY(1);
-
-				if (isShapeNode(shape)) {
-					const borderWidth = isShapeNode(border) ? border.strokeWidth() : 0;
-
-					const { width, height } = checkMinShapeSize(
-						shape.width() * scaleX,
-						shape.height() * scaleY,
-						borderWidth
-					);
-
-					if (isEllipseNode(shape)) {
-						const radiusX = width / 2;
-						const radiusY = height / 2;
-
-						shape.radiusX(radiusX);
-						shape.radiusY(radiusY);
-
-						return { id, x, y, rotation, skewX, skewY, radiusX, radiusY };
-					}
-
-					shape.width(width);
-					shape.height(height);
-
-					return { id, x, y, rotation, skewX, skewY, width, height };
-				}
-			}
+		transformer.nodes().forEach(node => {
+			updatedNodesRecord[node.id()] = node;
 		});
 
-		updateNodes(prev =>
-			prev.map(node => {
-				const update = updated.find(u => u && u.id === node.id);
+		updateNodes({
+			nodes: prev =>
+				prev.map(node => {
+					const updatedNode = updatedNodesRecord[node.id];
 
-				return update ? { ...node, ...update } : node;
-			})
-		);
+					if (!updatedNode) {
+						return node;
+					}
+
+					const overlay = selectionOverlayRefs.current.get(node.id);
+
+					if (isKonvaGroupNode(updatedNode)) {
+						const x = updatedNode.x();
+						const y = updatedNode.y();
+						const scaleX = updatedNode.scaleX();
+						const scaleY = updatedNode.scaleY();
+						const rotation = updatedNode.rotation();
+
+						if (node.type === 'DrawnLine') {
+							return { ...node, x, y, scaleX, scaleY, rotation };
+						}
+
+						const shape = updatedNode.findOne(`#${node.id}__shape`);
+						const border = updatedNode.findOne(`#${node.id}__border`);
+
+						if (isShapeNode(node) && isKonvaShapeNode(shape)) {
+							const width = Math.abs(shape.width() * scaleX);
+							const height = Math.abs(shape.height() * scaleY);
+
+							const size = checkShapeMinSize(width, height, node.strokeWidth);
+
+							updatedNode.scaleX(1);
+							updatedNode.scaleY(1);
+
+							if (overlay) {
+								overlay.scaleX(1);
+								overlay.scaleY(1);
+							}
+
+							if (isKonvaShapeNode(border)) {
+								border.strokeEnabled(true);
+							}
+
+							if (node.type === 'Ellipse') {
+								return {
+									...node,
+									radiusX: size.width / 2,
+									radiusY: size.height / 2,
+									x,
+									y,
+									rotation,
+								};
+							}
+
+							// Other shape nodes
+							return {
+								...node,
+								width: size.width,
+								height: size.height,
+								x,
+								y,
+								rotation,
+							};
+						}
+					}
+
+					if (isKonvaLineNode(updatedNode) && isLineNode(node)) {
+						const transform = updatedNode.getTransform();
+						const points = transformPoints(updatedNode.points());
+						const oldPoints = node.points
+						const newPoints: LinePoint[] = [];
+
+						for (let i = 0; i < points.length; i++) {
+							const oldPoint = oldPoints[i]
+							const point = transform.point(points[i]);
+
+							newPoints.push({...oldPoint, ...point});
+						}
+
+						const flatPoints = newPoints.flatMap((point) => [point.x, point.y])
+
+						if (isKonvaLineNode(overlay)) {
+							overlay.x(0);
+							overlay.y(0);
+							overlay.scaleX(1);
+							overlay.scaleY(1);
+							overlay.skewX(0);
+							overlay.skewY(0);
+							overlay.rotation(0);
+							overlay.points(flatPoints);
+						}
+
+						updatedNode.x(0);
+						updatedNode.y(0);
+						updatedNode.scaleX(1);
+						updatedNode.scaleY(1);
+						updatedNode.skewX(0);
+						updatedNode.skewY(0);
+						updatedNode.rotation(0);
+						updatedNode.points(flatPoints);
+						updatedNode.strokeEnabled(true);
+
+						return { ...node, points: newPoints };
+					}
+
+					return node;
+				}),
+		});
 
 		clearGuidelines();
 		setTransformativeNodeIds(new Set());
 		setIsNodeTransformating(false);
-		setTransformerRect(null);
 		setTransformativeNodesSize(null);
 
 		console.log('Transformer: handleTransformEnd');
 	});
 
 	React.useEffect(() => {
+		if (isTransformer && !isBackgroundDragging && !isBackgroundDraggingAnimation) {
+			setTimeout(() => {
+				if (transformerRef.current) {
+					console.log('Transformer rect is updated after zoom and background dragging');
+					setTransformerRect(getRect(transformerRef.current));
+				}
+			}, 0);
+		}
+	}, [zoom, isBackgroundDragging, isBackgroundDraggingAnimation, isTransformer]);
+
+	React.useEffect(() => {
 		if (!transformerRef.current) {
 			return;
 		}
 
-		if (
-			selectedNodes.length === 0 ||
-			(selectedNodes.length === 1 &&
-				(selectedNodes[0].type === 'Arrow' || selectedNodes[0].type === 'Line'))
-		) {
+		console.log('Transformer is updated after selected nodes changed');
+
+		if (selectedNodes.length === 0) {
 			transformerRef.current.nodes([]);
 			setIsTransformer(false);
+			setTransformerRect(null);
 		} else {
 			const nodes: Konva.Node[] = [];
 
@@ -442,6 +486,8 @@ export const Transformer = React.memo(() => {
 			});
 
 			transformerRef.current.nodes(nodes);
+
+			setTransformerRect(getRect(transformerRef.current));
 			setIsTransformer(true);
 		}
 	}, [selectedNodes]);
@@ -449,19 +495,20 @@ export const Transformer = React.memo(() => {
 	return (
 		<KonvaTransformer
 			ref={transformerRef}
+			visible={!isSoloLineSelected}
 			borderStroke="white"
 			borderStrokeWidth={2}
 			anchorFill="#262626"
 			anchorStroke="white"
 			anchorCornerRadius={0}
 			rotateLineVisible={false}
-			rotateAnchorOffset={40}
-			padding={10}
+			rotateAnchorOffset={25}
 			anchorSize={12}
 			anchorStrokeWidth={2}
 			draggable={true}
 			shouldOverdrawWholeArea={true}
-			keepRatio={false}
+			enabledAnchors={centerAnchorsDisabled ? CORNER_ANCHORS : undefined}
+			flipEnabled={false}
 			rotationSnaps={[0, 90, 180, 270]}
 			rotationSnapTolerance={5}
 			onDragStart={handleDragStart}
@@ -474,7 +521,6 @@ export const Transformer = React.memo(() => {
 			onPointerClick={event => {
 				handleClick(event);
 			}}
-			flipEnabled={false}
 			anchorDragBoundFunc={(_, pos) => {
 				if (transformerRef.current?.getActiveAnchor() === 'rotater') {
 					return pos;
@@ -504,19 +550,19 @@ export const Transformer = React.memo(() => {
 
 				if (anchor.hasName('middle-right')) {
 					anchor.height(boxHeight);
-					anchor.position({ y: 5, x: boxWidth });
+					anchor.position({ y: 12, x: boxWidth });
 				}
 				if (anchor.hasName('middle-left')) {
 					anchor.height(boxHeight);
-					anchor.position({ y: 5, x: 0 });
+					anchor.position({ y: 12, x: 0 });
 				}
 				if (anchor.hasName('top-center')) {
 					anchor.width(boxWidth);
-					anchor.position({ y: 0, x: 5 });
+					anchor.position({ y: 0, x: 12 });
 				}
 				if (anchor.hasName('bottom-center')) {
 					anchor.width(boxWidth);
-					anchor.position({ y: boxHeight, x: 5 });
+					anchor.position({ y: boxHeight, x: 12 });
 				}
 
 				if (anchor.hasName('rotater')) {

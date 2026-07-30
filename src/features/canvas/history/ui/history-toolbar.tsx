@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { useAtom, useSetAtom } from 'jotai';
+import { useTranslation } from '@/shared/lib/translation';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icons';
 import { Key } from '@/shared/ui/key';
@@ -12,24 +12,20 @@ export function HistoryToolbar() {
 	const undo = useSetAtom(historyStore.undo);
 	const redo = useSetAtom(historyStore.redo);
 
+	const { t } = useTranslation();
+
 	return (
-		<React.Fragment>
+		<div className="p-2 bg-neutral-900 border border-neutral-700 shadow-xl shadow-neutral-950 flex flex-col gap-y-1">
 			<Tooltip
 				className="flex items-center gap-x-1 pr-1"
 				content={
 					<>
-						Undo <Key content="Ctrl + Z" />
+						{t('Undo')} <Key content="Ctrl + Z" />
 					</>
 				}
-				side="top"
+				side="right"
 			>
-				<Button
-					aria-label="Undo"
-					onClick={undo}
-					disabled={!hasUndo}
-					iconButton
-					focusableWhenDisabled
-				>
+				<Button aria-label={t('Undo')} onClick={undo} disabled={!hasUndo} iconButton>
 					<Icon.Undo />
 				</Button>
 			</Tooltip>
@@ -37,21 +33,15 @@ export function HistoryToolbar() {
 				className="flex items-center gap-x-1 pr-1"
 				content={
 					<>
-						Redo <Key content="Ctrl + Shift + Z" />
+						{t('Redo')} <Key content="Ctrl + Shift + Z" />
 					</>
 				}
-				side="top"
+				side="right"
 			>
-				<Button
-					aria-label="Redo"
-					onClick={redo}
-					disabled={!hasRedo}
-					iconButton
-					focusableWhenDisabled
-				>
+				<Button aria-label={'Redo'} onClick={redo} disabled={!hasRedo} iconButton>
 					<Icon.Redo />
 				</Button>
 			</Tooltip>
-		</React.Fragment>
+		</div>
 	);
 }

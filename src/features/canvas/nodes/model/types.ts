@@ -1,20 +1,14 @@
 import z from 'zod';
-import { TEMPLATE_COLOR_VALUES } from '@/features/templates';
+import { CornerRadiusSchema, LineStylesSchema, ShapeStylesSchema } from '../../node-customization';
 
-export const OPACITY = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] as const;
-export const COLOR = [null, ...TEMPLATE_COLOR_VALUES] as const;
-export const BORDER_WIDTH = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
-//export const BORDER_STYLE = ['solid', 'dashed', 'dotted', 'double'] as const;
-
-const OpacitySchema = z.union(OPACITY.map(value => z.literal(value)));
-const ColorSchema = z.union(COLOR.map(value => z.literal(value)));
-const BorderWidthSchema = z.union(BORDER_WIDTH.map(value => z.literal(value)));
+const LinePointSchema = z.object({ x: z.number(), y: z.number(), touched: z.boolean() });
 
 export const NodeType = {
 	Rectangle: 'Rectangle',
 	Ellipse: 'Ellipse',
 	Line: 'Line',
 	Arrow: 'Arrow',
+	DrawnLine: 'DrawnLine',
 } as const;
 
 const NodeTypeSchema = z.enum([
@@ -22,71 +16,76 @@ const NodeTypeSchema = z.enum([
 	NodeType.Ellipse,
 	NodeType.Line,
 	NodeType.Arrow,
+	NodeType.DrawnLine,
 ]);
 
 const BaseNodeSchema = z.object({
 	id: z.string(),
 	type: NodeTypeSchema,
-	color: ColorSchema,
-	opacity: OpacitySchema,
 });
-const BaseShapeSchema = BaseNodeSchema.extend({
+const BaseShapeSchema = z.object({
+	...BaseNodeSchema.shape,
+	...ShapeStylesSchema.omit({cornerRadius: true}).shape,
 	x: z.number(),
 	y: z.number(),
 	width: z.number(),
 	height: z.number(),
 	rotation: z.number(),
-	skewX: z.number(),
-	skewY: z.number(),
-	borderColor: ColorSchema,
-	borderOpacity: OpacitySchema,
-	borderWidth: BorderWidthSchema,
 });
-const BaseLineSchema = BaseNodeSchema.extend({
-	points: z.array(z.number()),
-	size: BorderWidthSchema,
+const BaseLineSchema = z.object({
+	...BaseNodeSchema.shape,
+	...LineStylesSchema.shape,
+	points: z.array(LinePointSchema),
 });
 
-const RectangleSchema = BaseShapeSchema.extend({
+const RectangleSchema = z.object({
+	...BaseShapeSchema.shape,
 	type: z.literal(NodeType.Rectangle),
-	cornerRadius: z.number(),
+	cornerRadius: CornerRadiusSchema,
 });
-const EllipseSchema = BaseNodeSchema.extend({
-	x: z.number(),
-	y: z.number(),
+const EllipseSchema = BaseShapeSchema.omit({
+	width: true,
+	height: true,
+}).extend({
 	type: z.literal(NodeType.Ellipse),
 	radiusX: z.number(),
 	radiusY: z.number(),
-	rotation: z.number(),
-	skewX: z.number(),
-	skewY: z.number(),
-	borderColor: ColorSchema,
-	borderOpacity: OpacitySchema,
-	borderWidth: BorderWidthSchema,
 });
-const LineSchema = BaseLineSchema.extend({
+const LineSchema = z.object({
+	...BaseLineSchema.shape,
 	type: z.literal(NodeType.Line),
 });
-const ArrowSchema = BaseLineSchema.extend({
+const ArrowSchema = z.object({
+	...BaseLineSchema.shape,
 	type: z.literal(NodeType.Arrow),
 });
-
+const DrawnLineSchema = z.object({
+	...BaseLineSchema.shape,
+	type: z.literal(NodeType.DrawnLine),
+	points: z.array(z.array(z.number())),
+	scaleX: z.number(),
+	scaleY: z.number(),
+	x: z.number(),
+	y: z.number(),
+	rotation: z.number(),
+});
 const NodeSchema = z.discriminatedUnion('type', [
 	RectangleSchema,
 	EllipseSchema,
 	LineSchema,
 	ArrowSchema,
+	DrawnLineSchema,
 ]);
+
 export const NodesArraySchema = z.array(NodeSchema);
 
+export type LinePoint = z.infer<typeof LinePointSchema>;
 export type Node = z.infer<typeof NodeSchema>;
 export type NodeType = z.infer<typeof NodeTypeSchema>;
-export type NodesArray = z.infer<typeof NodesArraySchema>;
 
-export type BaseShape = z.infer<typeof BaseShapeSchema>;
 export type RectangleShape = z.infer<typeof RectangleSchema>;
 export type EllipseShape = z.infer<typeof EllipseSchema>;
+export type ShapeNode = RectangleShape | EllipseShape;
+export type LineNode = z.infer<typeof LineSchema> | z.infer<typeof ArrowSchema>;
+export type DrawnLineNode = z.infer<typeof DrawnLineSchema>;
 
-export type BaseLineNode = z.infer<typeof BaseLineSchema>;
-export type LineNode = z.infer<typeof LineSchema>;
-export type ArrowNode = z.infer<typeof ArrowSchema>;

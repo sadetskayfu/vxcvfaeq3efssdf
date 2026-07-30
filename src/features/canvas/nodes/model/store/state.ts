@@ -15,3 +15,4 @@ export const isNodesDraggingAtom = atom<boolean>(false);
 
 export const selectionRectAtom = atom<SelectionRect | null>(null);
 export const isCreatingFromSelectionAtom = atom<boolean>(false);
+

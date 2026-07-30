@@ -1,13 +1,17 @@
 import * as React from 'react';
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { Arrow, Ellipse, Line, Rect } from 'react-konva';
+import { backgroundStore } from '../../background';
 import { boardStore } from '../../board';
+import { nodeCustomizationStore } from '../../node-customization';
 import { nodesStore } from '../model';
 
 export const CreationRect = React.memo(function CreationRect() {
+	const zoom = useAtomValue(backgroundStore.zoomAtom);
 	const [mode] = useAtom(boardStore.modeAtom);
 	const [selectionRect] = useAtom(nodesStore.selectionRectAtom);
 	const [isCreatingFromSelection] = useAtom(nodesStore.isCreatingFromSelectionAtom);
+	const defaultLineStyles = useAtomValue(nodeCustomizationStore.defaultLineStylesAtom);
 
 	if (!isCreatingFromSelection || !selectionRect) {
 		return null;
@@ -26,15 +30,14 @@ export const CreationRect = React.memo(function CreationRect() {
 		stroke: 'white',
 		strokeWidth: 2,
 		strokeScaleEnabled: false,
-		fill: "rgba(255, 255, 255, 0.1)",
+		fill: 'rgba(255, 255, 255, 0.1)',
 	};
 
 	const lineProps = {
 		points: [selectionRect.x1, selectionRect.y1, selectionRect.x2, selectionRect.y2],
 		stroke: 'white',
-		strokeWidth: 2,
-		strokeScaleEnabled: false,
-		dash: [8, 8],
+		strokeWidth:
+			defaultLineStyles.strokeWidth * zoom < 2 ? 2 / zoom : defaultLineStyles.strokeWidth,
 	};
 
 	return (
@@ -49,8 +52,8 @@ export const CreationRect = React.memo(function CreationRect() {
 					radiusY={height / 2}
 				/>
 			)}
-			{mode === 'line-creation' && <Line {...lineProps} />}
-			{mode === 'arrow-creation' && <Arrow {...lineProps} />}
+			{mode === 'line-creation' && <Line lineCap="round" lineJoin="round" {...lineProps} />}
+			{mode === 'arrow-creation' && <Arrow lineCap="round" lineJoin="round" {...lineProps} />}
 		</React.Fragment>
 	);
 });

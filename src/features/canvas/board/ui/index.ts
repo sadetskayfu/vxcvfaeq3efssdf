@@ -1,0 +1,2 @@
+export { BoardToolbar } from './toolbar';
+

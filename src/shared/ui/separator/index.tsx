@@ -5,7 +5,7 @@ export function Separator({ className, ...otherProps }: Separator.Props) {
 	return (
 		<BaseSeparator
 			className={cn(
-				`rounded-full bg-neutral-800 data-[orientation=horizontal]:h-px data-[orientation=vertical]:w-px`,
+				`rounded-full bg-neutral-700 data-[orientation=horizontal]:h-px data-[orientation=vertical]:w-px`,
 				className
 			)}
 			{...otherProps}

@@ -2,7 +2,7 @@ import * as React from 'react';
 import { mergeProps, useRender } from '@base-ui/react';
 import { Node, Transforms } from 'slate';
 import { useSlate } from 'slate-react';
-import { useTranslation } from '@/shared/translation';
+import { useTranslation } from '@/shared/lib/translation';
 import { Icon } from '@/shared/ui/icons';
 import { EDITABLE_BUTTON_LABELS } from '../editable-button-labels';
 import { isActive } from '../helpers/is-active';

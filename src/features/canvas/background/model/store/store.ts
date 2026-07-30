@@ -5,6 +5,7 @@ import type { Position } from '../../../types';
 export const backgroundPositionAtom = atom<Position>({ x: 0, y: 0 });
 export const zoomAtom = atom<number>(DEFAULT_ZOOM);
 export const isBackgroundDraggingAtom = atom<boolean>(false);
+export const isBackgroundDraggingAmimationAtom = atom<boolean>(false);
 export const hasBackgroundDraggedAtom = atom<boolean>(false);
 
 export const isMinZoom = atom(get => {

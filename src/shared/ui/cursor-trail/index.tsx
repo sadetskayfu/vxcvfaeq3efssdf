@@ -43,7 +43,7 @@ export const CursorTrail = React.memo(function CursorTrail() {
 			{visibleSprings.map((spring, i) => (
 				<motion.div
 					key={i}
-                    className='fixed z-10 pointer-events-none bg-indigo-500'
+                    className='fixed z-10 pointer-events-none bg-white'
 					style={{
 						position: 'fixed',
 						left: -SIZE / 2,

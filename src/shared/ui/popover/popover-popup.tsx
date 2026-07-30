@@ -19,11 +19,12 @@ export function PopoverPopup(props: PopoverPopup.Props) {
 		side,
 		align,
 		sideOffset,
+		sticky,
 		anchor,
 		anchorWidth,
 		minAnchorWidth,
 		portalTarget,
-		animation = 'scale',
+		animation = 'from-right',
 		...otherProps
 	} = props;
 
@@ -42,11 +43,12 @@ export function PopoverPopup(props: PopoverPopup.Props) {
 				side={side}
 				align={align}
 				anchor={anchor}
+				sticky={sticky}
 			>
 				<BasePopover.Popup
 					className={cn(
 						`
-						bg-neutral-950 border border-neutral-700 outline-hidden 
+						bg-neutral-900 shadow-xl shadow-neutral-950 border border-neutral-700 outline-hidden 
 						origin-(--transform-origin) transition-[transform,scale,opacity,translate] data-instant:transition-none`,
 						{
 							'w-(--anchor-width)': anchorWidth,
@@ -70,7 +72,7 @@ export function PopoverPopup(props: PopoverPopup.Props) {
 
 export namespace PopoverPopup {
 	export type Props = BasePopover.Popup.Props &
-		Pick<BasePopover.Positioner.Props, 'side' | 'align' | 'anchor' | 'sideOffset'> & {
+		Pick<BasePopover.Positioner.Props, 'side' | 'align' | 'anchor' | 'sideOffset' | 'sticky'> & {
 			backdrop?: boolean;
 			arrow?: boolean;
 			anchorWidth?: boolean;

@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { useAtom } from 'jotai';
-import { Arrow, Ellipse, Line, Rect } from 'react-konva';
+import { Arrow, Ellipse, Group, Line, Rect } from 'react-konva';
 import { useCanvasContext } from '../../canvas-context';
+import { getGroupLinesRect } from '../../helpers/get-group-lines-rect';
 import { nodeSelectionStore } from '../model';
 
 export const SelectionOverlay = React.memo(function SelectionOverlay() {
@@ -16,8 +17,6 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 		<React.Fragment>
 			{nodes.map(node => {
 				const commonProps = {
-					id: node.id,
-					name: node.type,
 					strokeWidth: 2,
 					stroke: 'white',
 					strokeScaleEnabled: false,
@@ -32,14 +31,12 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								ref={ref => {
 									setSelectionOverlayRef(node.id, ref);
 								}}
-								{...commonProps}
 								x={node.x}
 								y={node.y}
 								width={node.width}
 								height={node.height}
 								rotation={node.rotation}
-								skewX={node.skewX}
-								skewY={node.skewY}
+								{...commonProps}
 							/>
 						);
 					case 'Ellipse':
@@ -54,8 +51,6 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								radiusX={node.radiusX}
 								radiusY={node.radiusY}
 								rotation={node.rotation}
-								skewX={node.skewX}
-								skewY={node.skewY}
 								{...commonProps}
 							/>
 						);
@@ -67,8 +62,8 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								ref={ref => {
 									setSelectionOverlayRef(node.id, ref);
 								}}
+								points={node.points.flatMap((point) => [point.x, point.y])}
 								{...commonProps}
-								points={node.points}
 							/>
 						);
 					case 'Arrow':
@@ -78,9 +73,32 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								ref={ref => {
 									setSelectionOverlayRef(node.id, ref);
 								}}
+								points={node.points.flatMap((point) => [point.x, point.y])}
 								{...commonProps}
-								points={node.points}
 							/>
+						);
+					case 'DrawnLine':
+						const rect = getGroupLinesRect(node.points, node.strokeWidth);
+
+						return (
+							<Group
+								key={node.id}
+								ref={ref => setSelectionOverlayRef(node.id, ref)}
+								x={node.x}
+								y={node.y}
+								rotation={node.rotation}
+								scaleX={node.scaleX}
+								scaleY={node.scaleY}
+								listening={false}
+							>
+								<Rect
+									x={rect.x}
+									y={rect.y}
+									width={rect.width}
+									height={rect.height}
+									{...commonProps}
+								/>
+							</Group>
 						);
 				}
 			})}

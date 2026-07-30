@@ -1,2 +1,2 @@
-export { backgroundStore, useBackgroundDragging, useZoom } from './model';
-export { Dots } from './ui/dots';
+export * from './model'
+export * from './ui'

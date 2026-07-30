@@ -1,17 +1,19 @@
 import * as React from 'react';
 import { useAtom, useSetAtom } from 'jotai';
 import Konva from 'konva';
+import { isMetaKey } from '@/shared/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { boardStore } from '../../board';
 import { useCanvasContext } from '../../canvas-context';
 import { useGuidelines } from '../../guidlines';
-import { checkMinLineLength } from '../../helpers/check-min-line-length';
-import { checkMinShapeSize } from '../../helpers/check-min-shape-size';
+import { checkShapeMinSize } from '../../helpers/check-shape-min-size';
+import { getMidPoint } from '../../helpers/get-mid-points';
 import { hasMinDragDistance } from '../../helpers/has-min-drage-distance';
 import { isLineCreation } from '../../helpers/is-line-creation';
 import { isShapeCreation } from '../../helpers/is-shape-creation';
 import { useSnappable } from '../../snappable';
 import { nodesStore } from './store';
+import type { LinePoint } from './types';
 
 export function useNodeCreation() {
 	const [mode, setMode] = useAtom(boardStore.modeAtom);
@@ -31,15 +33,11 @@ export function useNodeCreation() {
 	const { updateGuidelines, clearGuidelines } = useGuidelines();
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (
-			event.target !== event.target.getStage() ||
-			event.evt.button !== 0 ||
-			(!isShapeCreation(mode) && !isLineCreation(mode))
-		) {
+		if (event.evt.button !== 0 || (!isShapeCreation(mode) && !isLineCreation(mode))) {
 			return;
 		}
 
-		const position = event.target.getStage().getRelativePointerPosition();
+		const position = event.target.getStage()?.getRelativePointerPosition();
 
 		if (position) {
 			const viewportPoint = invertPointToViewport({ x: position.x, y: position.y });
@@ -61,7 +59,7 @@ export function useNodeCreation() {
 			return;
 		}
 
-		const position = event.target.getStage()?.getRelativePointerPosition();
+		let position = event.target.getStage()?.getRelativePointerPosition();
 
 		if (!position) {
 			return;
@@ -84,9 +82,43 @@ export function useNodeCreation() {
 		const snappedViewportPoint = applyPointSnap(viewportPoint);
 		const snappedPoint = invertPointToStage(snappedViewportPoint);
 
-		updateGuidelines({ clientPoint: snappedViewportPoint });
+		if (event.evt.shiftKey || isMetaKey(event.evt)) {
+			const dx = snappedPoint.x - selectionRect.x1;
+			const dy = snappedPoint.y - selectionRect.y1;
 
-		setSelectionRect({ ...selectionRect, x2: snappedPoint.x, y2: snappedPoint.y });
+			let adjustedStagePoint = snappedViewportPoint;
+
+			if (isShapeCreation(mode)) {
+				const maxDim = Math.max(Math.abs(dx), Math.abs(dy));
+
+				adjustedStagePoint = {
+					x: selectionRect.x1 + Math.sign(dx) * maxDim,
+					y: selectionRect.y1 + Math.sign(dy) * maxDim,
+				};
+			} else if (isLineCreation(mode)) {
+				const angle = Math.atan2(dy, dx);
+				const snapAngle = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+				const length = Math.sqrt(dx * dx + dy * dy);
+
+				adjustedStagePoint = {
+					x: selectionRect.x1 + length * Math.cos(snapAngle),
+					y: selectionRect.y1 + length * Math.sin(snapAngle),
+				};
+			}
+
+			const adjustedViewport = invertPointToViewport(adjustedStagePoint);
+
+			updateGuidelines({ clientPoint: adjustedViewport });
+
+			setSelectionRect({
+				...selectionRect,
+				x2: adjustedStagePoint.x,
+				y2: adjustedStagePoint.y,
+			});
+		} else {
+			updateGuidelines({ clientPoint: snappedViewportPoint });
+			setSelectionRect({ ...selectionRect, x2: snappedPoint.x, y2: snappedPoint.y });
+		}
 	});
 
 	const handlePointerUp = useStableCallback(() => {
@@ -98,8 +130,8 @@ export function useNodeCreation() {
 		const y = Math.min(selectionRect.y1, selectionRect.y2);
 
 		if (isShapeCreation(mode)) {
-			const borderWidth = 0; // take in the store "Default styles"
-			const { width, height } = checkMinShapeSize(
+			const borderWidth = 0;
+			const { width, height } = checkShapeMinSize(
 				Math.abs(selectionRect.x2 - selectionRect.x1),
 				Math.abs(selectionRect.y2 - selectionRect.y1),
 				borderWidth
@@ -119,22 +151,20 @@ export function useNodeCreation() {
 		}
 
 		if (isLineCreation(mode)) {
-			const points = checkMinLineLength([
-				selectionRect.x1,
-				selectionRect.y1,
-				selectionRect.x2,
-				selectionRect.y2,
-			]);
-			const centerX = (points[0] + points[2]) / 2;
-			const centerY = (points[1] + points[3]) / 2;
-
-			const finalPoints = [points[0], points[1], centerX, centerY, points[2], points[3]];
+			const startPoint: LinePoint = { x: selectionRect.x1, y: selectionRect.y1, touched: true };
+			const endPoint: LinePoint = { x: selectionRect.x2, y: selectionRect.y2, touched: true };
+			const centerPoint = getMidPoint(startPoint, endPoint);
+			const points: LinePoint[] = [
+				startPoint,
+				{ x: centerPoint.x, y: centerPoint.y, touched: false },
+				endPoint,
+			];
 
 			if (mode === 'line-creation') {
-				createLine({ points: finalPoints });
+				createLine(points);
 			}
 			if (mode === 'arrow-creation') {
-				createArrow({ points: finalPoints });
+				createArrow(points);
 			}
 		}
 
@@ -146,7 +176,7 @@ export function useNodeCreation() {
 	});
 
 	React.useEffect(() => {
-		if (mode === 'selection' || mode === 'idle') {
+		if (mode === 'selection' || mode === 'idle' || mode === 'pen') {
 			isCreatingRef.current = false;
 			clearGuidelines();
 			setIsCreatingFromSelection(false);

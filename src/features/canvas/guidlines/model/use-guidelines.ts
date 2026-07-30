@@ -29,7 +29,7 @@ const horizontalPair: SnapPointPosition[][] = [
 ];
 
 export function useGuidelines() {
-	const [snapToObject] = useAtom(boardStore.snapToObject);
+	const [snapToObject] = useAtom(boardStore.snapToObjectAtom);
 	const [transformativeNodeIds] = useAtom(nodesStore.transformativeNodeIdsAtom);
 	const setGuidlines = useSetAtom(guidelinesStore.guidelinesAtom);
 	const setDistanceLines = useSetAtom(guidelinesStore.distanceLinesAtom);

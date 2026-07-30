@@ -1,23 +1,21 @@
-import { cn } from 'tailwind-variants';
-import {
-	Canvas,
-} from '@/features/canvas';
-import { useInitTemplates } from '@/features/templates';
+import { boardStore, Canvas } from '@/features/canvas';
 import { Header } from '@/widgets/header';
+import { RightToolbar } from '@/widgets/right-toolbar';
 import './styles/index.css';
-import { CursorTrail } from '@/shared/ui/cursor-trail';
+import { useAtomValue } from 'jotai';
+import { cn } from 'tailwind-variants';
+import { useInitBoards } from '@/features/my-boards';
 
 export function App() {
-	useInitTemplates();
+	const isToolbarsDisabled = useAtomValue(boardStore.isToolbarsDisabled);
+
+	useInitBoards()
 
 	return (
-		<div
-			className={cn('relative min-h-screen flex-col select-none overflow-hidden', {
-			})}
-		>
-			<CursorTrail />
+		<div className={cn('min-h-screen flex flex-col', isToolbarsDisabled && 'pointer-events-none')}>
 			<Canvas />
 			<Header />
+			<RightToolbar />
 		</div>
 	);
 }

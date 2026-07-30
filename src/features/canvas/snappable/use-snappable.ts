@@ -14,8 +14,8 @@ import type Konva from 'konva';
 
 export function useSnappable() {
 	const [zoom] = useAtom(backgroundStore.zoomAtom);
-	const [snapToGrid] = useAtom(boardStore.snapToGrid);
-	const [snapToObject] = useAtom(boardStore.snapToObject);
+	const [snapToGrid] = useAtom(boardStore.snapToGridAtom);
+	const [snapToObject] = useAtom(boardStore.snapToObjectAtom);
 	const [transformativeNodeIds] = useAtom(nodesStore.transformativeNodeIdsAtom);
 
 	const { stageRef, nodeRefs, getAbsoluteRect, invertPointToStage, invertPointToViewport } =

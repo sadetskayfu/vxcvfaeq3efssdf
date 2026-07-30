@@ -1,6 +1,10 @@
 @import './lucide.css';
 @import './moveable.css';
 
+:root {
+	overflow: hidden;
+}
+
 ::selection {
 	background-color: rgba(129, 140, 248, 0.2);
 }
@@ -10,9 +14,5 @@
 		max-width: calc(var(--container-width) + var(--container-px) * 2);
 		margin-inline: auto;
 		padding-inline: var(--container-px);
-	}
-	.my-focus-outline:focus-visible {
-		outline: 2px solid var(--color-white);
-		outline-offset: 2px;
 	}
 }

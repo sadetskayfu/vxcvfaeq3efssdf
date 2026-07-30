@@ -1,15 +1,20 @@
 import { useAtom } from 'jotai';
+import { useCanvasContext } from './canvas-context';
 import { nodesStore } from './nodes';
 import { TextBadge } from './text-badge';
 
 export function TransformerSizeBadge() {
 	const [isNodesTransformating] = useAtom(nodesStore.isNodesTransformatingAtom);
-	const [transformerRect] = useAtom(nodesStore.transformerRectAtom);
+	const [clientTransformerRect] = useAtom(nodesStore.transformerRectAtom);
 	const [nodesSize] = useAtom(nodesStore.transformativeNodesSizeAtom);
 
-	if (!isNodesTransformating || !transformerRect || !nodesSize) {
+	const { getAbsoluteRect } = useCanvasContext();
+
+	if (!isNodesTransformating || !clientTransformerRect || !nodesSize) {
 		return null;
 	}
+
+	const transformerRect = getAbsoluteRect(clientTransformerRect);
 
 	return (
 		<TextBadge

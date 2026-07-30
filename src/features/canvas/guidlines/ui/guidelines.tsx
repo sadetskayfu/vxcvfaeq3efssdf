@@ -20,6 +20,8 @@ export const Guidelines = React.memo(function Guidelines() {
 						dash={[8, 8]}
 						dashEnabled={true}
 						strokeScaleEnabled={false}
+						perfectDrawEnabled={false}
+						listening={false}
 					/>
 				);
 			})}
@@ -29,8 +31,10 @@ export const Guidelines = React.memo(function Guidelines() {
 						key={index}
 						points={line.points}
 						strokeWidth={2}
-						stroke="rgb(131, 234, 85)"
+						stroke="#05df72"
 						strokeScaleEnabled={false}
+						perfectDrawEnabled={false}
+						listening={false}
 					/>
 				);
 			})}

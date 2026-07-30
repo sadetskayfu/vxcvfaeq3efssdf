@@ -1,12 +1,13 @@
 import * as React from 'react';
 import { useAtom, useSetAtom } from 'jotai';
-import { cn } from 'tailwind-variants';
 import { HistoryToolbar } from '@/features/canvas/history';
+import { useTranslation } from '@/shared/lib/translation';
+import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icons';
 import { Key } from '@/shared/ui/key';
-import { ToggleButton } from '@/shared/ui/toggle-button';
 import { Tooltip, TooltipGroup } from '@/shared/ui/tooltip';
 import { boardStore } from '../../model';
+import { BoardToolbarDrawingPopover } from './board-toolbar-drawing-popover';
 import { BoardToolbarLinesPopover } from './board-toolbar-lines-popover';
 import { BoardToolbarShapesPopover } from './board-toolbar-shapes-popover';
 
@@ -14,36 +15,43 @@ export const BoardToolbar = React.memo(function BoardToolbar() {
 	const [mode] = useAtom(boardStore.modeAtom);
 	const toggleMode = useSetAtom(boardStore.toggleMode);
 
+	const toolbarRef = React.useRef<HTMLDivElement>(null);
+
+	const { t } = useTranslation();
+
 	return (
-		<div
-			className={cn(
-				'absolute top-20 left-1/2 -translate-x-1/2 flex bg-neutral-950 border border-neutral-700 p-1'
-			)}
-		>
-			<TooltipGroup>
-				<Tooltip
-					className="flex items-center gap-x-1 pr-1"
-					content={
-						<>
-							Select <Key content="S" />
-						</>
-					}
-					side="top"
-				>
-					<ToggleButton
-						onClick={() => toggleMode('selection')}
-						pressed={mode === 'selection'}
-						aria-label="Select"
-						aria-keyshortcuts="s"
-						iconButton
+		<div className="absolute top-1/2 -translate-y-1/2 left-5 flex flex-col gap-y-3">
+			<div
+				ref={toolbarRef}
+				className={
+					'flex flex-col gap-y-1 bg-neutral-900 border border-neutral-700 shadow-xl shadow-neutral-950 p-2'
+				}
+			>
+				<TooltipGroup>
+					<Tooltip
+						className="flex items-center gap-x-1 pr-1"
+						content={
+							<>
+								{t('Select')} <Key content="V" />
+							</>
+						}
+						side="right"
 					>
-						<Icon.MousePointer />
-					</ToggleButton>
-				</Tooltip>
-				<BoardToolbarShapesPopover />
-				<BoardToolbarLinesPopover />
-				<HistoryToolbar />
-			</TooltipGroup>
+						<Button
+							color={mode === 'selection' ? 'accent' : 'secondary'}
+							variant={mode === 'selection' ? 'ghost' : 'clear'}
+							iconButton
+							onClick={() => toggleMode('selection')}
+						>
+							<Icon.MousePointer />
+						</Button>
+					</Tooltip>
+					<BoardToolbarShapesPopover anchorRef={toolbarRef} />
+					<BoardToolbarLinesPopover anchorRef={toolbarRef} />
+					<BoardToolbarDrawingPopover anchorRef={toolbarRef} />
+				</TooltipGroup>
+			</div>
+			<HistoryToolbar />
 		</div>
 	);
 });

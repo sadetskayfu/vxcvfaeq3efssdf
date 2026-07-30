@@ -1,0 +1,19 @@
+export const LOCAL_STORAGE_KEY = 'i-love-cv';
+export const BOARDS_LOCAL_STORAGE_KEY = `${LOCAL_STORAGE_KEY}_boards`;
+export const ACTIVE_BOARD_ID_LOCAL_STORAGE_KEY = `${LOCAL_STORAGE_KEY}_active-board-id`;
+
+export function getNodesLocalStorageKey(boardId: string) {
+	return `${LOCAL_STORAGE_KEY}_nodes_${boardId}`;
+}
+export function getDrawingPresetsLocalStorageKey(boardId: string) {
+	return `${LOCAL_STORAGE_KEY}_drawing-presets_${boardId}`;
+}
+export function getDefaultShapeStylesLocalStorageKey(boardId: string) {
+	return `${LOCAL_STORAGE_KEY}_default-shape-styles_${boardId}`;
+}
+export function getDefaultLineStylesLocalStorageKey(boardId: string) {
+	return `${LOCAL_STORAGE_KEY}_default-line-styles_${boardId}`;
+}
+export function getColorsLocalStorageKey(boardId: string) {
+	return `${LOCAL_STORAGE_KEY}_colors_${boardId}`;
+}

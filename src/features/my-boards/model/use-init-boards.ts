@@ -1,0 +1,80 @@
+import { useSetAtom } from 'jotai';
+import { v4 } from 'uuid';
+import { drawingStore, historyStore, nodeCustomizationStore, nodesStore } from '@/features/canvas';
+import { localStorageStore } from '@/features/local-storage';
+import { useIsoLayoutEffect } from '@/shared/hooks/use-iso-layout-effect';
+import { myBoardsStore } from './store';
+import { BOARD_DEFAULT_NAME, type Board } from './types';
+
+export function useInitBoards() {
+	const setBoards = useSetAtom(myBoardsStore.boardsAtom);
+	const setActiveBoardId = useSetAtom(myBoardsStore.activeBoardIdAtom);
+	const setColors = useSetAtom(myBoardsStore.boardColorsAtom);
+	const setNodes = useSetAtom(nodesStore.nodesAtom);
+	const setHistory = useSetAtom(historyStore.historyAtom);
+	const setDefaultShapeStyles = useSetAtom(nodeCustomizationStore.defaultShapeStylesAtom);
+	const setDefaultLineStyles = useSetAtom(nodeCustomizationStore.defaultLineStylesAtom);
+	const setDrawingPresets = useSetAtom(drawingStore.drawingPresets);
+
+	useIsoLayoutEffect(() => {
+		const storedBoards = localStorageStore.loadBoards();
+		const storedActiveBoardId = localStorageStore.loadActiveBoardId();
+
+		let activeBoardId: string = '';
+
+		if (storedBoards && storedBoards.length > 0) {
+			if (storedActiveBoardId) {
+				activeBoardId = storedActiveBoardId;
+			} else {
+				activeBoardId = storedBoards[storedBoards.length - 1].id;
+				localStorageStore.setActiveBoardId(activeBoardId);
+			}
+
+			const nodes = localStorageStore.loadNodes(activeBoardId) || [];
+			const colors = localStorageStore.loadColors(activeBoardId);
+			const drawingPresets = localStorageStore.loadDrawingPresets(activeBoardId);
+			const defaultShapeStyles = localStorageStore.loadDefaultShapeStyles(activeBoardId);
+			const defaultLineStyles = localStorageStore.loadDefaultLineStyles(activeBoardId);
+
+			const updatedBoards = storedBoards.map(board => {
+				if (board.id === activeBoardId) {
+					return { ...board, lastOpened: new Date().toISOString() };
+				}
+
+				return board;
+			});
+
+			setBoards(updatedBoards);
+			setNodes(nodes);
+			setHistory([nodes]);
+			setActiveBoardId(activeBoardId);
+
+			if (colors) {
+				setColors(colors);
+			}
+			if (drawingPresets) {
+				setDrawingPresets(drawingPresets);
+			}
+			if (defaultShapeStyles) {
+				setDefaultShapeStyles(defaultShapeStyles);
+			}
+			if (defaultLineStyles) {
+				setDefaultLineStyles(defaultLineStyles);
+			}
+
+			localStorageStore.setBoards(updatedBoards);
+		} else {
+			const defaultBoard: Board = {
+				id: v4(),
+				name: BOARD_DEFAULT_NAME,
+				lastOpened: new Date().toISOString()
+			}
+
+			setBoards([defaultBoard]);
+			setActiveBoardId(defaultBoard.id);
+
+			localStorageStore.setActiveBoardId(defaultBoard.id);
+			localStorageStore.setBoards([defaultBoard]);
+		}
+	}, []);
+}

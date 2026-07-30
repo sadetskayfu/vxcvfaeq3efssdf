@@ -54,14 +54,14 @@ export function TextBadge({
 			<Rect
 				width={textSize.width + TEXT_PADDING}
 				height={textSize.height + TEXT_PADDING}
-				fill={color === 'green' ? 'rgb(131, 234, 85)' : '#262626'}
+				fill={color === 'green' ? '#05df72' : '#262626'}
 			/>
 			<Text
 				ref={textNodeRef}
 				text={text + ''}
 				x={TEXT_PADDING / 2}
 				y={TEXT_PADDING / 2}
-				stroke={color === 'green' ? '#262626' : 'rgb(131, 234, 85)'}
+				stroke={color === 'green' ? '#262626' : '#05df72'}
 				strokeWidth={1}
 				fontSize={16}
 				fontFamily="mono"

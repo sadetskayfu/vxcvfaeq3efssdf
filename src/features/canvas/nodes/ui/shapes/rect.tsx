@@ -2,31 +2,26 @@ import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { Group, Rect as KonvaRect } from 'react-konva';
 import { useCanvasContext } from '@/features/canvas/canvas-context';
+import { getLineDash } from '@/features/canvas/helpers/get-line-dash';
 import { nodeCustomizationStore } from '@/features/canvas/node-customization';
 import { nodesStore } from '../../model';
-import type Konva from 'konva';
+import type { ShapeProps } from './shape-props';
 
-export const Rect = React.memo(function Rect({
-	id,
-	...otherProps
-}: {
-	id: string;
-	onPointerClick: (event: Konva.KonvaPointerEvent) => void;
-	onDragStart: (event: Konva.KonvaEventObject<DragEvent>) => void;
-	onDragMove: (event: Konva.KonvaEventObject<DragEvent>) => void;
-	onDragEnd: (event: Konva.KonvaEventObject<DragEvent>) => void;
-}) {
-	const [node] = useAtomValue(nodesStore.nodeById(id));
+export const Rect = React.memo(function Rect({ id, ...otherProps }: ShapeProps) {
+	const node = useAtomValue(nodesStore.nodeById(id));
 
 	const isRect = node && node.type === 'Rectangle';
 
 	const color = useAtomValue(
-		nodeCustomizationStore.getColor({ value: node.color, opacity: node.opacity })
-	);
-	const borderColor = useAtomValue(
 		nodeCustomizationStore.getColor({
-			value: isRect ? node.borderColor : null,
-			opacity: isRect ? node.borderOpacity : 1,
+			value: isRect ? node.color : null,
+			opacity: isRect ? node.opacity : 1,
+		})
+	);
+	const strokeColor = useAtomValue(
+		nodeCustomizationStore.getColor({
+			value: isRect ? node.strokeColor : null,
+			opacity: isRect ? node.strokeOpacity : 1,
 		})
 	);
 
@@ -43,9 +38,8 @@ export const Rect = React.memo(function Rect({
 			x={node.x}
 			y={node.y}
 			rotation={node.rotation}
-			skewX={node.skewX}
-			skewY={node.skewY}
 			draggable={true}
+			name={node.type}
 			{...otherProps}
 		>
 			<KonvaRect
@@ -53,18 +47,21 @@ export const Rect = React.memo(function Rect({
 				width={node.width}
 				height={node.height}
 				fill={color}
+				cornerRadius={node.cornerRadius}
 			/>
-			{node.borderColor !== null && (
+			{node.strokeColor !== null && (
 				<KonvaRect
 					id={`${id}__border`}
-					x={node.borderWidth / 2}
-					y={node.borderWidth / 2}
-					width={node.width - node.borderWidth}
-					height={node.height - node.borderWidth}
+					x={node.strokeWidth / 2}
+					y={node.strokeWidth / 2}
+					width={node.width - node.strokeWidth}
+					height={node.height - node.strokeWidth}
 					fill="transparent"
-					stroke={borderColor}
-					strokeWidth={node.borderWidth}
+					stroke={strokeColor}
+					strokeWidth={node.strokeWidth}
 					listening={false}
+					cornerRadius={node.cornerRadius.map(value => Math.max(value - node.strokeWidth / 2, 0))}
+					dash={getLineDash(node.strokeStyle, node.strokeWidth)}
 				/>
 			)}
 		</Group>

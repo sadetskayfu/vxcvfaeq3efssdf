@@ -2,7 +2,7 @@ import * as React from 'react';
 import { mergeProps, useRender } from '@base-ui/react';
 import { Editor } from 'slate';
 import { useSlate } from 'slate-react';
-import { useTranslation } from '@/shared/translation';
+import { useTranslation } from '@/shared/lib/translation';
 import { isActive } from '../helpers/is-active';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react';
 

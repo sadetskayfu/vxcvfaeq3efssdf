@@ -27,7 +27,8 @@ const inputVariants = tv({
 	base: `border border-neutral-700
         text-ellipsis text-white placeholder-neutral-500
         data-disabled:opacity-35 data-disabled:cursor-not-allowed
-        focus:outline-2 focus:-outline-offset-1 focus:outline-indigo-400`,
+		not-focus:hover:border-neutral-300
+        focus:outline-2 focus:-outline-offset-1 focus:outline-green-400`,
 	variants: {
 		size: {
 			'2': 'h-8 px-2',

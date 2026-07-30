@@ -7,14 +7,14 @@ export function DialogHeader({ children, className }: DialogHeader.Props) {
 	return (
 		<div
 			className={cn(
-				'flex items-center justify-between gap-x-2 border-b border-neutral-700 py-1 pr-1 pl-3',
+				'flex items-center justify-between gap-x-2 border-b border-neutral-700 py-2 pr-2 pl-4',
 				className
 			)}
 		>
-			<Dialog.Title render={children} />
+			<Dialog.Title className='text-white' render={children} />
 			<Dialog.Close
 				aria-label="Close"
-				render={<Button size="2" variant="clear" color="secondary" iconButton />}
+				render={<Button size="2" iconButton />}
 			>
 				<Icon.X />
 			</Dialog.Close>

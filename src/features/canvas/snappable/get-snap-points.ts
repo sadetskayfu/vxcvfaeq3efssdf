@@ -1,4 +1,3 @@
-import { isLineNode } from '../helpers/is-line-node';
 import { isNodeVisible } from '../helpers/is-node-visible';
 import { isNodeValidToSnap } from './is-node-valid-to-snap';
 import type { Rect } from '../types';
@@ -24,19 +23,10 @@ export function getSnapPoints(
 			return;
 		}
 
-		if (isLineNode(node)) {
-			const points = node.points();
+		const rect = getAbsoluteRect(clientRect);
 
-			for (let i = 0; i < points.length; i += 2) {
-				horizontalPoints.push(points[i + 1]);
-				verticalPoints.push(points[i]);
-			}
-		} else {
-			const rect = getAbsoluteRect(clientRect);
-
-			verticalPoints.push(rect.x, rect.x + rect.width, rect.x + rect.width / 2);
-			horizontalPoints.push(rect.y, rect.y + rect.height, rect.y + rect.height / 2);
-		}
+		verticalPoints.push(rect.x, rect.x + rect.width, rect.x + rect.width / 2);
+		horizontalPoints.push(rect.y, rect.y + rect.height, rect.y + rect.height / 2);
 	});
 
 	return {
