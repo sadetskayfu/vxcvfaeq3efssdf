@@ -65,7 +65,7 @@ export function NodesToolbar() {
 							</div>
 						)}
 						{hasSelectedLine && hasSelectedShape && (
-							<Separator className="mx-4" orientation="vertical" />
+							<Separator className="mx-2" orientation="vertical" />
 						)}
 						{hasSelectedShape && (
 							<div className="flex gap-x-1">
