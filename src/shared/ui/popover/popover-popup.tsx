@@ -49,7 +49,7 @@ export function PopoverPopup(props: PopoverPopup.Props) {
 					className={cn(
 						`
 						bg-neutral-900 shadow-xl shadow-neutral-950 border border-neutral-700 outline-hidden 
-						origin-(--transform-origin) transition-[transform,scale,opacity,translate] data-instant:transition-none`,
+						origin-(--transform-origin) transition-[transform,scale,opacity,translate] ease-out data-instant:transition-none`,
 						{
 							'w-(--anchor-width)': anchorWidth,
 							'min-w-(--anchor-width)': minAnchorWidth,

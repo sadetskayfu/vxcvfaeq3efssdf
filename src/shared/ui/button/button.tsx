@@ -102,6 +102,11 @@ const buttonVariants = tv({
 			class: `text-neutral-300 bg-transparent not-data-disabled:active:bg-neutral-300/10 border-none`,
 		},
 		{
+			variant: 'ghost',
+			color: 'secondary',
+			class: `text-neutral-300 bg-neutral-300/10 not-data-disabled:active:bg-neutral-300/15 border-none`,
+		},
+		{
 			variant: 'outlined',
 			color: 'secondary',
 			class: `text-neutral-300 bg-transparent not-data-disabled:active:bg-neutral-300/10 border border-neutral-700`,

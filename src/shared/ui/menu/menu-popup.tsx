@@ -19,9 +19,11 @@ export function MenuPopup(props: MenuPopup.Props) {
 		side,
 		align,
 		anchor,
+		sideOffset,
 		anchorWidth,
 		minAnchorWidth,
 		portalTarget,
+		animation = 'from-right',
 		...otherProps
 	} = props;
 
@@ -36,7 +38,7 @@ export function MenuPopup(props: MenuPopup.Props) {
 					bottom: POPUP_COLLISION_PADDING_BLOCK,
 				}}
 				arrowPadding={POPUP_ARROW_PADDING}
-				sideOffset={arrow ? POPUP_SIDE_OFFSET_WITH_ARROW : POPUP_SIDE_OFFSET}
+				sideOffset={sideOffset ?? (arrow ? POPUP_SIDE_OFFSET_WITH_ARROW : POPUP_SIDE_OFFSET)}
 				side={side}
 				align={align}
 				anchor={anchor}
@@ -44,14 +46,18 @@ export function MenuPopup(props: MenuPopup.Props) {
 				<BaseMenu.Popup
 					className={cn(
 						// prettier-ignore
-						`bg-neutral-950 border border-neutral-700 p-1
+						`bg-neutral-900 border border-neutral-700 shadow-xl shadow-neutral-950
 						origin-(--transform-origin) outline-hidden 
-						transition-[transform,scale,opacity] 
-						data-ending-style:scale-90 data-ending-style:opacity-0 
-						data-starting-style:scale-90 data-starting-style:opacity-0
+						transition-[transform,scale,opacity,translate] duration-150 ease-out
 						data-instant:transition-none`,
-						{ 'w-(--anchor-width)': anchorWidth },
-						{ 'min-w-(--anchor-width)': minAnchorWidth },
+						{
+							'w-(--anchor-width)': anchorWidth,
+							'min-w-(--anchor-width)': minAnchorWidth,
+							'data-starting-style:scale-90 data-starting-style:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0':
+								animation === 'scale',
+							'data-starting-style:opacity-0 data-starting-style:translate-x-10 data-ending-style:opacity-0 data-ending-style:translate-x-10':
+								animation === 'from-right',
+						},
 						className
 					)}
 					{...otherProps}
@@ -66,11 +72,12 @@ export function MenuPopup(props: MenuPopup.Props) {
 
 export namespace MenuPopup {
 	export type Props = BaseMenu.Popup.Props &
-		Pick<BaseMenu.Positioner.Props, 'side' | 'align' | 'anchor'> & {
+		Pick<BaseMenu.Positioner.Props, 'side' | 'align' | 'anchor' | 'sideOffset'> & {
 			backdrop?: boolean;
 			arrow?: boolean;
 			anchorWidth?: boolean;
 			minAnchorWidth?: boolean;
 			portalTarget?: BaseMenu.Portal.Props['container'];
+			animation?: 'scale' | 'from-right';
 		};
 }

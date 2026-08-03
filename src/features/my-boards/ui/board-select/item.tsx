@@ -70,7 +70,7 @@ export const Item = React.memo(function BoardItem(
 				>
 					<Icon.EllipsisVertical />
 				</Menu.Trigger>
-				<Menu.Popup side="left">
+				<Menu.Popup className='p-1' side="left">
 					<Menu.Item nativeButton render={<button />} onClick={() => handleRename(id, name)}>
 						{t('Change name')}
 					</Menu.Item>

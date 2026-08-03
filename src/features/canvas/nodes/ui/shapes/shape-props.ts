@@ -1,9 +1,0 @@
-import type Konva from 'konva';
-
-export type ShapeProps = {
-	id: string;
-	onPointerClick: (event: Konva.KonvaPointerEvent) => void;
-	onDragStart: (event: Konva.KonvaEventObject<DragEvent>) => void;
-	onDragMove: (event: Konva.KonvaEventObject<DragEvent>) => void;
-	onDragEnd: (event: Konva.KonvaEventObject<DragEvent>) => void;
-};

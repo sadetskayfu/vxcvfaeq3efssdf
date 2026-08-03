@@ -14,11 +14,13 @@ export function AddNewBoardButton() {
 
 	return (
 		<CreateBoardDialog onCreate={createBoard}>
-			<Tooltip content={t('Add new board')} side='right'>
-				<Dialog.Trigger>
-					<Button aria-label={t('Add new board')} variant="ghost" color="accent" iconButton>
-						<Icon.Plus />
-					</Button>
+			<Tooltip content={t('Add new board')} side="bottom">
+				<Dialog.Trigger
+					render={
+						<Button aria-label={t('Add new board')} variant="ghost" color="accent" iconButton />
+					}
+				>
+					<Icon.Plus />
 				</Dialog.Trigger>
 			</Tooltip>
 		</CreateBoardDialog>

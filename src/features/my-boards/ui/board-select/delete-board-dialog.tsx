@@ -32,7 +32,7 @@ export function DeleteBoardDialog({
 		<Dialog.Root open={open} onOpenChange={setOpen}>
 			<Dialog.Popup className="w-100">
 				<Dialog.Header>
-					<h2>{t('Delete board?')}</h2>
+					<h2>{t('Delete board')}?</h2>
 				</Dialog.Header>
 				<div className="flex flex-col gap-y-5 p-4 pt-5">
 					<Dialog.Description>

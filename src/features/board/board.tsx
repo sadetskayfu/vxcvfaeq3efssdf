@@ -1,0 +1,105 @@
+import * as React from 'react';
+import { useElementFocus } from '@/shared/hooks/use-element-focus';
+import { useTranslation } from '@/shared/lib/translation';
+import { BoardContext } from './board-context';
+import { useHotkeys } from './model';
+import { useBackgroundDrag, useZoom, ZoomToolbar } from './modules/background';
+import { useSelectionOverlayRefs } from './modules/node-selection';
+import { useNodeRefs } from './modules/nodes';
+import { BoardContextMenu, BoardToolbar, MainStage, NodesToolbar, UnzoomedStage } from './ui';
+import type { Position, Rect } from './types';
+import type Konva from 'konva';
+
+export const Board = React.memo(function Board() {
+	const stageRef = React.useRef<Konva.Stage>(null);
+	const transformerRef = React.useRef<Konva.Transformer>(null);
+
+	const { t } = useTranslation();
+	const { elementRef: rootRef } = useElementFocus(true);
+	const { handleHotkeys } = useHotkeys();
+	const { nodeRefs, setNodeRef } = useNodeRefs();
+	const { selectionOverlayRefs, setSelectionOverlayRef } = useSelectionOverlayRefs();
+	const { handleBackgroundDragPointerDown, stopBackgroundDragAnimate } = useBackgroundDrag();
+	const { handleZoomWheel, handleZoomIn, handleZoomOut } = useZoom(
+		stageRef,
+		stopBackgroundDragAnimate
+	);
+
+	const invertPointToStage = React.useCallback(
+		(point: Position) => {
+			const invertedPoint = stageRef.current?.getAbsoluteTransform().copy().invert().point(point);
+
+			return invertedPoint || point;
+		},
+		[stageRef]
+	);
+
+	const invertPointToViewport = React.useCallback(
+		(point: Position) => {
+			const invertedPoint = stageRef.current?.getAbsoluteTransform().copy().point(point);
+
+			return invertedPoint || point;
+		},
+		[stageRef]
+	);
+
+	const getAbsoluteRect = React.useCallback(
+		(clientRect: Rect) => {
+			const topLeft = invertPointToStage({ x: clientRect.x, y: clientRect.y });
+			const bottomRight = invertPointToStage({
+				x: clientRect.x + clientRect.width,
+				y: clientRect.y + clientRect.height,
+			});
+
+			return {
+				x: topLeft.x,
+				y: topLeft.y,
+				width: bottomRight.x - topLeft.x,
+				height: bottomRight.y - topLeft.y,
+			};
+		},
+		[invertPointToStage]
+	);
+
+	const contextValue: BoardContext = React.useMemo(
+		() => ({
+			rootRef,
+			stageRef,
+			transformerRef,
+			selectionOverlayRefs,
+			nodeRefs,
+			setSelectionOverlayRef,
+			setNodeRef,
+			invertPointToStage,
+			invertPointToViewport,
+			getAbsoluteRect,
+			handleZoomWheel,
+			handleZoomIn,
+			handleZoomOut,
+			handleBackgroundDragPointerDown,
+		}),
+		[handleZoomWheel, handleZoomIn, handleZoomOut]
+	);
+
+	return (
+		<div
+			ref={rootRef as React.RefObject<HTMLDivElement>}
+			aria-label={t('Board')}
+			tabIndex={0}
+			onKeyDownCapture={handleHotkeys}
+		>
+			<BoardContext.Provider value={contextValue}>
+				<BoardContextMenu>
+					<MainStage />
+				</BoardContextMenu>
+
+				<UnzoomedStage />
+
+				{/* Toolbars */}
+				<BoardToolbar />
+				<NodesToolbar />
+				<ZoomToolbar />
+			</BoardContext.Provider>
+		</div>
+	);
+});

@@ -1,6 +1,6 @@
 import { useSetAtom } from 'jotai';
 import { v4 } from 'uuid';
-import { drawingStore, historyStore, nodeCustomizationStore, nodesStore } from '@/features/canvas';
+import { boardStore, drawingStore, historyStore, nodeCustomizationStore, nodesStore } from '@/features/board';
 import { localStorageStore } from '@/features/local-storage';
 import { useIsoLayoutEffect } from '@/shared/hooks/use-iso-layout-effect';
 import { myBoardsStore } from './store';
@@ -14,7 +14,8 @@ export function useInitBoards() {
 	const setHistory = useSetAtom(historyStore.historyAtom);
 	const setDefaultShapeStyles = useSetAtom(nodeCustomizationStore.defaultShapeStylesAtom);
 	const setDefaultLineStyles = useSetAtom(nodeCustomizationStore.defaultLineStylesAtom);
-	const setDrawingPresets = useSetAtom(drawingStore.drawingPresets);
+	const setDrawingPresets = useSetAtom(drawingStore.drawingPresetsAtom);
+	const setBoardSettings = useSetAtom(boardStore.boardSettingsAtom)
 
 	useIsoLayoutEffect(() => {
 		const storedBoards = localStorageStore.loadBoards();
@@ -35,6 +36,7 @@ export function useInitBoards() {
 			const drawingPresets = localStorageStore.loadDrawingPresets(activeBoardId);
 			const defaultShapeStyles = localStorageStore.loadDefaultShapeStyles(activeBoardId);
 			const defaultLineStyles = localStorageStore.loadDefaultLineStyles(activeBoardId);
+			const boardSettings = localStorageStore.loadBoardSettings()
 
 			const updatedBoards = storedBoards.map(board => {
 				if (board.id === activeBoardId) {
@@ -60,6 +62,9 @@ export function useInitBoards() {
 			}
 			if (defaultLineStyles) {
 				setDefaultLineStyles(defaultLineStyles);
+			}
+			if (boardSettings) {
+				setBoardSettings(boardSettings)
 			}
 
 			localStorageStore.setBoards(updatedBoards);

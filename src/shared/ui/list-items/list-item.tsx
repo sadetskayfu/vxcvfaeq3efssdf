@@ -15,8 +15,8 @@ export const ListItem = React.forwardRef(function ListItem(
 		props: mergeProps<'div'>(
 			{
 				className: cn(
-					`flex items-center justify-between 
-                    w-full gap-x-10 px-4 py-2 
+					`flex items-center 
+                    w-full px-4 py-2 
                     outline-hidden select-none
                     data-disabled:cursor-not-allowed data-disabled:opacity-35 
                     not-data-disabled:data-highlighted:bg-neutral-400/10

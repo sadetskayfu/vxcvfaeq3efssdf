@@ -11,7 +11,7 @@ import {
 	nodeCustomizationStore,
 	nodeSelectionStore,
 	nodesStore,
-} from '@/features/canvas';
+} from '@/features/board';
 import { localStorageStore } from '@/features/local-storage';
 import { BOARD_DEFAULT_COLORS } from '../types';
 import { activeBoardIdAtom, boardColorsAtom, boardsAtom } from './state';
@@ -37,7 +37,7 @@ const onBoardChange = atom(null, (_, set, boardId: string) => {
 	set(nodesStore.nodesAtom, nodes);
 	set(nodeCustomizationStore.defaultShapeStylesAtom, defaultShapeStyles);
 	set(nodeCustomizationStore.defaultLineStylesAtom, defaultLineStyles);
-	set(drawingStore.drawingPresets, drawingPresets);
+	set(drawingStore.drawingPresetsAtom, drawingPresets);
 	set(activeBoardIdAtom, boardId);
 	set(boardColorsAtom, colors);
 });

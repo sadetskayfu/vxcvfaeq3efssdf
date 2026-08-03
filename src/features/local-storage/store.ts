@@ -5,10 +5,12 @@ import {
 	LineStylesSchema,
 	NodesArraySchema,
 	ShapeStylesSchema,
-} from '../canvas';
+} from '../board';
+import { BoardSettingsSchema } from '../board/model';
 import { BoardColorsSchema, BoardsArraySchema, myBoardsStore } from '../my-boards';
 import {
 	ACTIVE_BOARD_ID_LOCAL_STORAGE_KEY,
+	BOARD_SETTINGS_LOCAL_STORAGE_KEY,
 	BOARDS_LOCAL_STORAGE_KEY,
 	getColorsLocalStorageKey,
 	getDefaultLineStylesLocalStorageKey,
@@ -17,7 +19,8 @@ import {
 	getNodesLocalStorageKey,
 } from './keys';
 import { loadFromLocalStorage } from './load-from-local-storage';
-import type { DrawingPreset, LineStyles, Node, ShapeStyles } from '../canvas';
+import type { DrawingPreset, LineStyles, Node, ShapeStyles } from '../board';
+import type { BoardSettings } from '../board/model';
 import type { Board, BoardColors } from '../my-boards';
 
 let nodesTimer: ReturnType<typeof setTimeout> | null = null;
@@ -52,6 +55,9 @@ export function clearDebounceTimers() {
 export function setBoards(boards: Board[]) {
 	localStorage.setItem(BOARDS_LOCAL_STORAGE_KEY, JSON.stringify(boards));
 }
+export function setBoardSettings(boardSettings: BoardSettings) {
+	localStorage.setItem(BOARD_SETTINGS_LOCAL_STORAGE_KEY, JSON.stringify(boardSettings));
+}
 
 export function setActiveBoardId(boardId: string) {
 	localStorage.setItem(ACTIVE_BOARD_ID_LOCAL_STORAGE_KEY, JSON.stringify(boardId));
@@ -82,7 +88,11 @@ export const setNodes = atom(
 
 export const setColors = atom(
 	null,
-	(get, _, { colors, boardId, delay = 0 }: { colors: BoardColors; boardId?: string; delay?: number }) => {
+	(
+		get,
+		_,
+		{ colors, boardId, delay = 0 }: { colors: BoardColors; boardId?: string; delay?: number }
+	) => {
 		const id = boardId ?? get(myBoardsStore.activeBoardIdAtom);
 
 		if (id) {
@@ -105,7 +115,11 @@ export const setColors = atom(
 
 export const setDrawingPresets = atom(
 	null,
-	(get, _, { presets, boardId, delay = 0 }: { presets: DrawingPreset[]; boardId?: string; delay?: number }) => {
+	(
+		get,
+		_,
+		{ presets, boardId, delay = 0 }: { presets: DrawingPreset[]; boardId?: string; delay?: number }
+	) => {
 		const id = boardId ?? get(myBoardsStore.activeBoardIdAtom);
 
 		if (id) {
@@ -128,7 +142,15 @@ export const setDrawingPresets = atom(
 
 export const setDefaultShapeStyles = atom(
 	null,
-	(get, _, { shapeStyles, boardId, delay = 0 }: { shapeStyles: ShapeStyles; boardId?: string; delay?: number }) => {
+	(
+		get,
+		_,
+		{
+			shapeStyles,
+			boardId,
+			delay = 0,
+		}: { shapeStyles: ShapeStyles; boardId?: string; delay?: number }
+	) => {
 		const id = boardId ?? get(myBoardsStore.activeBoardIdAtom);
 
 		if (id) {
@@ -146,10 +168,7 @@ export const setDefaultShapeStyles = atom(
 					defaultShapeStylesTimer = null;
 				}, delay);
 			} else {
-				localStorage.setItem(
-					getDefaultShapeStylesLocalStorageKey(id),
-					JSON.stringify(shapeStyles)
-				);
+				localStorage.setItem(getDefaultShapeStylesLocalStorageKey(id), JSON.stringify(shapeStyles));
 			}
 		}
 	}
@@ -157,7 +176,11 @@ export const setDefaultShapeStyles = atom(
 
 export const setDefaultLineStyles = atom(
 	null,
-	(get, _, { lineStyles, boardId, delay = 0 }: { lineStyles: LineStyles; boardId?: string; delay?: number }) => {
+	(
+		get,
+		_,
+		{ lineStyles, boardId, delay = 0 }: { lineStyles: LineStyles; boardId?: string; delay?: number }
+	) => {
 		const id = boardId ?? get(myBoardsStore.activeBoardIdAtom);
 
 		if (id) {
@@ -168,17 +191,11 @@ export const setDefaultLineStyles = atom(
 
 			if (delay > 0) {
 				defaultLineStylesTimer = setTimeout(() => {
-					localStorage.setItem(
-						getDefaultLineStylesLocalStorageKey(id),
-						JSON.stringify(lineStyles)
-					);
+					localStorage.setItem(getDefaultLineStylesLocalStorageKey(id), JSON.stringify(lineStyles));
 					defaultLineStylesTimer = null;
 				}, delay);
 			} else {
-				localStorage.setItem(
-					getDefaultLineStylesLocalStorageKey(id),
-					JSON.stringify(lineStyles)
-				);
+				localStorage.setItem(getDefaultLineStylesLocalStorageKey(id), JSON.stringify(lineStyles));
 			}
 		}
 	}
@@ -223,6 +240,11 @@ export function loadDrawingPresets(boardId: string) {
 export function loadDefaultShapeStyles(boardId: string) {
 	return loadFromLocalStorage(getDefaultShapeStylesLocalStorageKey(boardId), {
 		zodSchema: ShapeStylesSchema,
+	});
+}
+export function loadBoardSettings() {
+	return loadFromLocalStorage(BOARD_SETTINGS_LOCAL_STORAGE_KEY, {
+		zodSchema: BoardSettingsSchema,
 	});
 }
 
