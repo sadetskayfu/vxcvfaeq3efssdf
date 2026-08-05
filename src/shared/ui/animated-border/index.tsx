@@ -30,6 +30,7 @@ export function AnimatedBorder({
 	infinityRepeat,
 	applyDisabledStyles = true,
 	applyFocusedStyles = true,
+	disabledWhenPopupOpen,
 	className,
 	...otherProps
 }: AnimatedBorder.Props) {
@@ -60,7 +61,9 @@ export function AnimatedBorder({
 				onMouseEnter: event => {
 					if (
 						!event.currentTarget.hasAttribute('data-disabled') &&
-						!event.currentTarget.hasAttribute('disabled')
+						!event.currentTarget.hasAttribute('disabled') &&
+						!event.currentTarget.matches(':focus-visible') &&
+						!(disabledWhenPopupOpen && event.currentTarget.hasAttribute('data-popup-open'))
 					) {
 						setIsHovered(true);
 					}
@@ -97,5 +100,6 @@ export namespace AnimatedBorder {
 		infinityRepeat?: boolean;
 		applyFocusedStyles?: boolean;
 		applyDisabledStyles?: boolean;
+		disabledWhenPopupOpen?: boolean
 	};
 }

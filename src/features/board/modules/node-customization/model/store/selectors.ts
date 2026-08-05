@@ -1,9 +1,8 @@
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
-import { myBoardsStore } from '@/features/my-boards';
+import { hexToRgb, myBoardsStore, rgbToRgba } from '@/features/my-boards';
 import { nodeSelectionStore } from '../../../node-selection';
 import { isNodeSupportsRounding } from '../../../nodes';
-import { applyOpacityToColor } from '../helpers/apply-opacity-to-color';
 import { copiedLineStylesAtom, copiedShapesStylesAtom } from './state';
 import type { ColorValue, CornerRadiusValue, OpacityValue } from '../types';
 
@@ -15,11 +14,9 @@ export const getColor = atomFamily(
 			}
 
 			const colors = get(myBoardsStore.boardColorsAtom);
+			const hex = colors[value].hex
 
-			const rgb = colors[value].rgb;
-			const rgba = applyOpacityToColor(rgb, opacity);
-
-			return rgba;
+			return rgbToRgba(hexToRgb(hex), opacity)
 		}),
 	(a, b) => a.value === b.value && a.opacity === b.opacity
 );

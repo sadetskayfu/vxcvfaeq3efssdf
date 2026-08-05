@@ -53,7 +53,7 @@ export const Button = React.forwardRef(function Button(
 export namespace Button {
 	type Variant = 'filled' | 'ghost' | 'clear' | 'outlined';
 	type Color = 'accent' | 'secondary' | 'red';
-	type Size = '2' | '3' | '4';
+	type Size = '1' | '2' | '3' | '4';
 	type Radius = 'none';
 
 	export type Props = BaseButton.Props &
@@ -69,6 +69,7 @@ export namespace Button {
 const buttonVariants = tv({
 	variants: {
 		size: {
+			'1': 'h-6 px-2', 
 			'2': 'h-8 px-3',
 			'3': 'h-10 px-4',
 			'4': 'h-14 px-5',

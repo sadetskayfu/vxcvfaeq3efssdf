@@ -5,7 +5,7 @@ export const BOARD_COLOR_VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 const BoardColorValueSchema = z.union(BOARD_COLOR_VALUES.map(value => z.literal(value)));
 const BoardColorSchema = z.object({
 	value: BoardColorValueSchema,
-	rgb: z.string(),
+	hex: z.string(),
 });
 export const BoardColorsSchema = z.record(BoardColorValueSchema, BoardColorSchema)
 
@@ -26,38 +26,38 @@ export const BOARD_DEFAULT_NAME = 'My first board';
 export const BOARD_DEFAULT_COLORS: BoardColors = {
 	1: {
 		value: 1,
-		rgb: 'rgb(112, 122, 125)',
+		hex: '#192ebe',
 	},
 	2: {
 		value: 2,
-		rgb: 'rgb(123, 104, 238)',
+		hex: '#192ebe',
 	},
 	3: {
 		value: 3,
-		rgb: 'rgb(0, 0, 255)',
+		hex: '#192ebe',
 	},
 	4: {
 		value: 4,
-		rgb: 'rgb(138, 43, 226)',
+		hex: '#192ebe',
 	},
 	5: {
 		value: 5,
-		rgb: 'rgb(240, 230, 140)',
+		hex: '#192ebe',
 	},
 	6: {
 		value: 6,
-		rgb: 'rgb(50, 205, 50)',
+		hex: '#192ebe',
 	},
 	7: {
 		value: 7,
-		rgb: 'rgb(240, 128, 128)',
+		hex: '#192ebe',
 	},
 	8: {
 		value: 8,
-		rgb: 'rgb(144, 238, 144)',
+		hex: '#192ebe',
 	},
 	9: {
 		value: 9,
-		rgb: 'rgb(255, 192, 203)',
+		hex: '#192ebe',
 	},
 };

@@ -72,7 +72,7 @@ export function RenameBoardDialog({
 									handleRename();
 								}
 							}}
-							placeholder={t('Input board name')}
+							placeholder={t('Enter board name')}
 						/>
 						<MaxLengthIndicator value={newName} maxLength={MAX_BOARD_NAME_LENGTH} />
 					</div>

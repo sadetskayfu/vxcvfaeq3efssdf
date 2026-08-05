@@ -46,9 +46,9 @@ export function ColorsRadioGroup<N extends boolean = true>({
 				{boardColors.map(c => (
 					<Radio.Root
 						key={`color-${c.value}`}
-						aria-label={t(`Color ${c.value}`)}
+						aria-label={t('Color') + ` ${c.value}`}
 						value={c.value}
-						render={<RadioColor color={c.rgb} />}
+						render={<RadioColor color={c.hex} />}
 					/>
 				))}
 			</RadioGroup>

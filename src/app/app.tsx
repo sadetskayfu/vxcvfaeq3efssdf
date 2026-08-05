@@ -4,7 +4,8 @@ import './styles/index.css';
 import { useAtomValue } from 'jotai';
 import { cn } from 'tailwind-variants';
 import { Board, boardStore } from '@/features/board';
-import { useInitBoards } from '@/features/my-boards';
+import { ColorsPanel, useInitBoards } from '@/features/my-boards';
+import { Toasts } from '@/features/toasts';
 
 export function App() {
 	const isToolbarsDisabled = useAtomValue(boardStore.isToolbarsDisabled);
@@ -21,6 +22,8 @@ export function App() {
 			<Board />
 			<Header />
 			<RightToolbar />
+			<ColorsPanel />
+			<Toasts />
 		</div>
 	);
 }

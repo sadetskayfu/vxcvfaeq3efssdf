@@ -46,7 +46,7 @@ export function MenuPopup(props: MenuPopup.Props) {
 				<BaseMenu.Popup
 					className={cn(
 						// prettier-ignore
-						`bg-neutral-900 border border-neutral-700 shadow-xl shadow-neutral-950
+						`bg-neutral-900 border border-neutral-800 shadow-xl shadow-neutral-950
 						origin-(--transform-origin) outline-hidden 
 						transition-[transform,scale,opacity,translate] duration-150 ease-out
 						data-instant:transition-none`,

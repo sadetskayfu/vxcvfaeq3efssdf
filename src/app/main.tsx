@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import { ToastProvider } from '@/features/toasts';
 import { CursorPositionProvider } from '@/shared/lib/cursor-position';
 import { TranslationProvider } from '@/shared/lib/translation';
 import { WindowSizeProvider } from '@/shared/lib/window-size';
@@ -8,7 +9,9 @@ createRoot(document.getElementById('root')!).render(
 	<TranslationProvider defaultLanguage="en">
 		<WindowSizeProvider>
 			<CursorPositionProvider>
-				<App />
+				<ToastProvider>
+					<App />
+				</ToastProvider>
 			</CursorPositionProvider>
 		</WindowSizeProvider>
 	</TranslationProvider>

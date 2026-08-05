@@ -17,7 +17,7 @@ export const ZoomToolbar = React.memo(function ZoomToolbar() {
 	const { t } = useTranslation();
 
 	return (
-		<div className="absolute bottom-5 right-5 p-2 bg-neutral-900 border border-neutral-700 shadow-xl shadow-neutral-950 flex items-center gap-x-3">
+		<div className="absolute bottom-5 right-5 p-2 bg-neutral-900 border border-neutral-800 shadow-xl shadow-neutral-950 flex items-center gap-x-3">
 			<Tooltip content={t('Zoom out')}>
 				<Button onClick={handleZoomOut} disabled={isMinZoom} iconButton>
 					<Icon.Minus />

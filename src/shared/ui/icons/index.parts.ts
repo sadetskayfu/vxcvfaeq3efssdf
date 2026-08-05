@@ -11,6 +11,8 @@ export {
 	MousePointer,
 	Square,
 	Circle,
+	CircleX,
+	CircleCheckBig,
 	Shapes,
 	MoveUpRight,
 	Undo,
@@ -33,6 +35,7 @@ export {
 	Link,
 	Pen,
 	Eraser,
+	ClipboardPasteIcon,
 } from 'lucide-react';
 
 export { Corner } from './corner'

@@ -24,7 +24,7 @@ export const BoardToolbar = React.memo(function BoardToolbar() {
 			<div
 				ref={toolbarRef}
 				className={
-					'flex flex-col gap-y-1 bg-neutral-900 border border-neutral-700 shadow-xl shadow-neutral-950 p-2'
+					'flex flex-col gap-y-1 bg-neutral-900 border border-neutral-800 shadow-xl shadow-neutral-950 p-2'
 				}
 			>
 				<TooltipGroup>

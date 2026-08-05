@@ -10,7 +10,7 @@ export function ContextMenuPopup(props: ContextMenuPopup.Props) {
 				<BaseContextMenu.Popup
 					className={cn(
 						// prettier-ignore
-						`bg-neutral-900 border border-neutral-700 shadow-xl shadow-neutral-950
+						`bg-neutral-900 border border-neutral-800 shadow-xl shadow-neutral-950
                         transition-[scale,opacity] duration-100 ease-out 
                         data-ending-style:scale-[0.98] data-ending-style:opacity-0 
                         data-starting-style:scale-[0.98] data-starting-style:opacity-0

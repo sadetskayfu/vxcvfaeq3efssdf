@@ -15,7 +15,7 @@ import {
 import { localStorageStore } from '@/features/local-storage';
 import { BOARD_DEFAULT_COLORS } from '../types';
 import { activeBoardIdAtom, boardColorsAtom, boardsAtom } from './state';
-import type { Board } from '../types';
+import type { Board, BoardColorValue } from '../types';
 
 const onBoardChange = atom(null, (_, set, boardId: string) => {
 	historyStore.clearDebounceTimer();
@@ -83,28 +83,33 @@ export const createBoard = atom(null, (_, set, boardName: string) => {
 export const duplicateBoard = atom(null, (_, set, referenceId: string, boardName: string) => {
 	const nodes = localStorageStore.loadNodes(referenceId) || [];
 	const colors = localStorageStore.loadColors(referenceId) || BOARD_DEFAULT_COLORS;
-	const drawingPresets = localStorageStore.loadDrawingPresets(referenceId) || DEFAULT_DRAWING_PRESETS;
+	const drawingPresets =
+		localStorageStore.loadDrawingPresets(referenceId) || DEFAULT_DRAWING_PRESETS;
 	const defaultShapeStyles =
 		localStorageStore.loadDefaultShapeStyles(referenceId) || DEFAULT_SHAPE_STYLES;
-	const defaultLineStyles = localStorageStore.loadDefaultLineStyles(referenceId) || DEFAULT_LINE_STYLES;
+	const defaultLineStyles =
+		localStorageStore.loadDefaultLineStyles(referenceId) || DEFAULT_LINE_STYLES;
 
 	const boardId = v4();
 
-	set(localStorageStore.setNodes, { nodes, boardId })
-	set(localStorageStore.setColors, { colors, boardId })
-	set(localStorageStore.setDrawingPresets, { presets: drawingPresets, boardId })
-	set(localStorageStore.setDefaultShapeStyles, { shapeStyles: defaultShapeStyles, boardId })
-	set(localStorageStore.setDefaultLineStyles, { lineStyles: defaultLineStyles, boardId })
+	set(localStorageStore.setNodes, { nodes, boardId });
+	set(localStorageStore.setColors, { colors, boardId });
+	set(localStorageStore.setDrawingPresets, { presets: drawingPresets, boardId });
+	set(localStorageStore.setDefaultShapeStyles, { shapeStyles: defaultShapeStyles, boardId });
+	set(localStorageStore.setDefaultLineStyles, { lineStyles: defaultLineStyles, boardId });
 
 	set(boardsAtom, prev => {
-		const newBoards = [...prev, { id: boardId, name: boardName, lastOpened: new Date().toISOString() }];
+		const newBoards = [
+			...prev,
+			{ id: boardId, name: boardName, lastOpened: new Date().toISOString() },
+		];
 
 		localStorageStore.setBoards(newBoards);
 
 		return newBoards;
 	});
 
-	set(onBoardChange, boardId)
+	set(onBoardChange, boardId);
 });
 
 export const deleteBoard = atom(null, (get, set, boardId: string) => {
@@ -146,6 +151,21 @@ export const renameBoard = atom(
 			localStorageStore.setBoards(updatedBoards);
 
 			return updatedBoards;
+		});
+	}
+);
+
+export const setColor = atom(
+	null,
+	(_, set, { value, hex }: { value: BoardColorValue; hex: string }) => {
+		set(boardColorsAtom, prev => {
+			const newColors = { ...prev };
+
+			newColors[value] = { value, hex };
+
+			set(localStorageStore.setColors, { colors: newColors, delay: 1000 });
+
+			return newColors;
 		});
 	}
 );

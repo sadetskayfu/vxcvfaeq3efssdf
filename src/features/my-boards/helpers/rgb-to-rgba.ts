@@ -1,4 +1,4 @@
-export function applyOpacityToColor(rgb: string, opacity: number) {
+export function rgbToRgba(rgb: string, opacity: number) {
 	const match = rgb.match(/\d+/g);
 
 	if (!match || match.length < 3) {

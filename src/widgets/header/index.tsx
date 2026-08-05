@@ -10,7 +10,7 @@ export const Header = React.memo(function Header() {
 	return (
 		<header
 			ref={headerRef}
-			className="absolute top-5 left-5 p-2 bg-neutral-900 border border-neutral-700 shadow-xl shadow-neutral-950"
+			className="absolute top-5 left-5 p-2 bg-neutral-900 border border-neutral-800 shadow-xl shadow-neutral-950"
 		>
 			<div className="flex">
 				<TooltipGroup>

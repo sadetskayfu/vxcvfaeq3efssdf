@@ -15,7 +15,7 @@ export function HistoryToolbar() {
 	const { t } = useTranslation();
 
 	return (
-		<div className="p-2 bg-neutral-900 border border-neutral-700 shadow-xl shadow-neutral-950 flex flex-col gap-y-1">
+		<div className="p-2 bg-neutral-900 border border-neutral-800 shadow-xl shadow-neutral-950 flex flex-col gap-y-1">
 			<Tooltip
 				className="flex items-center gap-x-1 pr-1"
 				content={

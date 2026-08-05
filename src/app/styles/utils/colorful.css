@@ -1,0 +1,18 @@
+.react-colorful {
+	width: 100% !important;
+}
+.react-colorful__pointer {
+	border-radius: 0px !important;
+	border-width: 1px !important;
+	border-color: var(--color-white) !important;
+}
+.react-colorful__interactive:focus .react-colorful__pointer {
+	outline: 1px solid var(--color-white);
+}
+.react-colorful__saturation {
+	border-radius: 0px !important;
+}
+.react-colorful__hue {
+	border-radius: 0px !important;
+}
+

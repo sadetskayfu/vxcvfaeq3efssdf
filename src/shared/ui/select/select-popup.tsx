@@ -46,7 +46,7 @@ export function SelectPopup(props: SelectPopup.Props) {
 				<BaseSelect.Popup
 					className={cn(
 						`
-						bg-neutral-900 border border-neutral-700 shadow-xl shadow-neutral-950 outline-hidden 
+						bg-neutral-900 border border-neutral-800 shadow-xl shadow-neutral-950 outline-hidden 
 						origin-(--transform-origin) transition-[transform,scale,opacity,translate] data-instant:transition-none`,
 						{
 							'w-(--anchor-width)': anchorWidth,
