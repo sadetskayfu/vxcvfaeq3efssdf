@@ -46,6 +46,7 @@ export function ColorPicker({
 
 			if (isValidHexColor(text)) {
 				setColor(text);
+				setStorageColor({ value, hex: text });
 			} else {
 				throw new Error('INVALID_HEX_FORMAT');
 			}
