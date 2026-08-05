@@ -116,16 +116,16 @@ export function useGuidelines() {
 					if (areEqualWithTolerance(x1, x2, 0.5)) {
 						const diffY = Math.round(Math.abs(y1 - y2));
 
+						if (diffY === 0) {
+							hasPerfectHorizontalSnap = true;
+						}
+
 						if (
 							groupSnapPoint.pos !== 'middle-left' &&
 							groupSnapPoint.pos !== 'middle-right' &&
 							snapPoint.pos !== 'middle-left' &&
 							snapPoint.pos !== 'middle-right'
 						) {
-							if (diffY === 0) {
-								hasPerfectHorizontalSnap = true;
-							}
-
 							const line = verticalDistanceLines[groupSnapPoint.pos];
 
 							if (!line || diffY < line.distance) {
@@ -143,16 +143,16 @@ export function useGuidelines() {
 					if (areEqualWithTolerance(y1, y2, 0.5)) {
 						const diffX = Math.round(Math.abs(x1 - x2));
 
+						if (diffX === 0) {
+							hasPerfectVerticalSnap = true;
+						}
+
 						if (
 							groupSnapPoint.pos !== 'top-center' &&
 							groupSnapPoint.pos !== 'bottom-center' &&
 							snapPoint.pos !== 'top-center' &&
 							snapPoint.pos !== 'bottom-center'
 						) {
-							if (diffX === 0) {
-								hasPerfectVerticalSnap = true;
-							}
-
 							const line = horizontalDistanceLines[groupSnapPoint.pos];
 
 							if (!line || diffX < line.distance) {
@@ -226,11 +226,11 @@ export function useGuidelines() {
 				if (areEqualWithTolerance(x1, x2, 0.5)) {
 					const diff = Math.round(Math.abs(y1 - y2));
 
-					if (snapPoint.pos !== 'middle-left' && snapPoint.pos !== 'middle-right') {
-						if (diff === 0) {
-							hasPerfectHorizontalSnap = true;
-						}
+					if (diff === 0) {
+						hasPerfectHorizontalSnap = true;
+					}
 
+					if (snapPoint.pos !== 'middle-left' && snapPoint.pos !== 'middle-right') {
 						const direction: VerticalLineDirection = y1 > y2 ? 'down' : 'up';
 						const line = verticalDistanceLines[direction];
 
@@ -249,11 +249,11 @@ export function useGuidelines() {
 				if (areEqualWithTolerance(y1, y2, 0.5)) {
 					const diff = Math.round(Math.abs(x1 - x2));
 
-					if (snapPoint.pos !== 'top-center' && snapPoint.pos !== 'bottom-center') {
-						if (diff === 0) {
-							hasPerfectVerticalSnap = true;
-						}
+					if (diff === 0) {
+						hasPerfectVerticalSnap = true;
+					}
 
+					if (snapPoint.pos !== 'top-center' && snapPoint.pos !== 'bottom-center') {
 						const direction: HorizontalLineDirection = x1 > x2 ? 'left' : 'right';
 						const line = horizontalDistanceLines[direction];
 
