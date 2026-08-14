@@ -17,7 +17,7 @@ export function useTextCreation() {
 	const [creationRect, setCreationRect] = useAtom(nodeCreationStore.creationRectAtom);
 	const [isTextCreation, setIsTextCreation] = useAtom(nodeCreationStore.isTextCreationAtom);
 	const createText = useSetAtom(nodeCreationStore.createText);
-	const defaultShapeStyles = useAtomValue(nodeCustomizationStore.defaultShapeStylesAtom);
+	const defaultTextStyles = useAtomValue(nodeCustomizationStore.defaultTextNodeStylesAtom);
 
 	const [isCreating, setIsCreating] = React.useState<boolean>(false);
 
@@ -25,7 +25,7 @@ export function useTextCreation() {
 	const { applyPointSnap } = useSnappable();
 	const { updateGuidelines, clearGuidelines } = useGuidelines();
 
-    const textHeight = defaultShapeStyles.fontSize + defaultShapeStyles.fontSize * (TEXT_LINE_HEIGHT - 1);
+    const textHeight = defaultTextStyles.fontSize + defaultTextStyles.fontSize * (TEXT_LINE_HEIGHT - 1);
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (event.evt.button !== 0 || mode !== 'text') {
