@@ -259,6 +259,8 @@ export function useTransformer() {
 					return node;
 				}
 
+				hasChanged = true
+
 				return { ...node, points: newPoints };
 			} else {
 				if (node.x === x && node.y === y) {
