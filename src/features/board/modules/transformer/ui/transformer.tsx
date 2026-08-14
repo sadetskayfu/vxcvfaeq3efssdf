@@ -3,12 +3,10 @@ import { Transformer as KonvaTransformer } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
 import { useTransformer } from '../model';
 
-const CORNER_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
-
 export const Transformer = React.memo(() => {
 	const {
 		isVisible,
-		isCenterAnchorsDisabled,
+		enabledAnchors,
 		applyPointSnap,
 		handleClick,
 		handlePointerDown,
@@ -38,9 +36,13 @@ export const Transformer = React.memo(() => {
 			anchorStrokeWidth={2}
 			draggable={true}
 			shouldOverdrawWholeArea={true}
-			enabledAnchors={isCenterAnchorsDisabled ? CORNER_ANCHORS : undefined}
+			enabledAnchors={enabledAnchors}
 			flipEnabled={false}
-			keepRatio={isCenterAnchorsDisabled ? true : false}
+			keepRatio={
+				enabledAnchors.includes('top-center')
+					? false
+					: true
+			}
 			rotationSnaps={[0, 90, 180, 270]}
 			rotationSnapTolerance={5}
 			onDragStart={handleDragStart}
@@ -57,7 +59,7 @@ export const Transformer = React.memo(() => {
 					return pos;
 				}
 
-				return applyPointSnap(pos);
+				return applyPointSnap(pos).snappedViewportPoint;
 			}}
 			anchorStyleFunc={anchor => {
 				const transform = transformerRef.current;

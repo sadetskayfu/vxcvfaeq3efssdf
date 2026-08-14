@@ -1,19 +1,22 @@
 import * as React from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { useBoardContext } from '@/features/board/board-context';
+import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { backgroundStore } from '../../background';
 import { useGuidelines } from '../../guidlines';
 import { nodeSelectionStore } from '../../node-selection';
 import { useSnappable } from '../../snappable';
+import { transformerStore } from '../../transformer';
+import { isKonvaLine, isLineNode, transformPoints } from '../helpers';
 import { nodesStore } from './store';
 import type { LinePoint } from './types';
 import type Konva from 'konva';
-import { useBoardContext } from '@/features/board/board-context';
-import { boardStore } from '@/features/board/model';
-import { transformerStore } from '../../transformer';
-import { isKonvaLine, isLine, transformPoints } from '../helpers';
+import { isEqual } from 'lodash';
+import { roundToStep } from '@/shared/helpers';
 
 export function useNodeList() {
+	const nodes = useAtomValue(nodesStore.nodesAtom)
 	const selectedNodeIds = useAtomValue(nodeSelectionStore.selectedNodeIdsAtom);
 	const isTransformer = useAtomValue(transformerStore.isTransformerAtom);
 	const hasBackgroundDragged = useAtomValue(backgroundStore.hasBackgroundDraggedAtom);
@@ -25,7 +28,6 @@ export function useNodeList() {
 	const clearCandidateNodes = useSetAtom(nodeSelectionStore.clearCandidateNodes);
 	const clearSelectedNodes = useSetAtom(nodeSelectionStore.clearSelectedNodes);
 	const setOpenedContextMenu = useSetAtom(boardStore.openedContextMenuAtom);
-	
 
 	const { applyRectSnap } = useSnappable();
 	const { updateGuidelines, clearGuidelines } = useGuidelines();
@@ -61,12 +63,12 @@ export function useNodeList() {
 		const id = node.id();
 		const overlay = selectionOverlayRefs.current.get(id);
 
-		const snappedPosition = applyRectSnap(node.absolutePosition(), node.getClientRect());
+		const { snappedViewportPoint } = applyRectSnap(node.absolutePosition(), node.getClientRect());
 
-		node.absolutePosition(snappedPosition);
+		node.absolutePosition(snappedViewportPoint);
 
 		if (overlay) {
-			overlay.absolutePosition(snappedPosition);
+			overlay.absolutePosition(snappedViewportPoint);
 		}
 
 		updateGuidelines({ nodes: node });
@@ -81,17 +83,21 @@ export function useNodeList() {
 
 		const nodeRef = event.currentTarget;
 		const id = nodeRef.id();
-		const pos = nodeRef.position();
-		const overlay = selectionOverlayRefs.current.get(id);
+		const x = roundToStep(nodeRef.x(), 0.01)
+		const y = roundToStep(nodeRef.y(), 0.01)
 
-		updateNodes({
-			nodes: prev =>
-				prev.map(node => {
-					if (node.id !== id) {
+		let hasChanged: boolean = false
+
+		const updatedNodes = nodes.map(node => {
+				if (node.id !== id) {
 						return node;
 					}
 
-					if (isKonvaLine(nodeRef) && isLine(node)) {
+					if (isLineNode(node)) {
+						if (!isKonvaLine(nodeRef)) {
+							return node
+						}
+
 						const points = transformPoints(nodeRef.points());
 						const oldPoints = node.points;
 						const newPoints: LinePoint[] = [];
@@ -100,7 +106,7 @@ export function useNodeList() {
 							const oldPoint = oldPoints[i];
 							const point = points[i];
 
-							newPoints.push({ ...oldPoint, x: point.x + pos.x, y: point.y + pos.y });
+							newPoints.push({ ...oldPoint, x: point.x + x, y: point.y + y });
 						}
 
 						const flatPoints = newPoints.flatMap(point => [point.x, point.y]);
@@ -109,22 +115,36 @@ export function useNodeList() {
 						nodeRef.y(0);
 						nodeRef.points(flatPoints);
 
+						const overlay = selectionOverlayRefs.current.get(id);
+
 						if (isKonvaLine(overlay)) {
 							overlay.x(0);
 							overlay.y(0);
 							overlay.points(flatPoints);
 						}
 
+						if (isEqual(node.points, newPoints)) {
+							return node
+						}
+
+						hasChanged = true
+
 						return { ...node, points: newPoints };
+					} else {
+						if (node.x === x && node.y === y) {
+							return node
+						}
+
+						hasChanged = true
+
+						return { ...node, x: x, y: y };
 					}
 
-					if (overlay) {
-						overlay.position(pos);
-					}
+		})
 
-					return { ...node, x: pos.x, y: pos.y };
-				}),
-		});
+		if (hasChanged) {
+			updateNodes({nodes: updatedNodes})
+		}
 
 		clearGuidelines();
 		clearCandidateNodes();

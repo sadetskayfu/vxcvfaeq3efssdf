@@ -1,5 +1,6 @@
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
+import { nodeCreationStore } from '../../modules/node-creation';
 import { nodeSelectionStore } from '../../modules/node-selection';
 import { nodesStore } from '../../modules/nodes';
 import { openedPopoverAtom } from './state';
@@ -17,7 +18,7 @@ export const isToolbarsDisabled = atom(get => {
 	const isNodeDragging = get(nodesStore.isNodesDraggingAtom);
 	const isNodeTransformating = get(nodesStore.isNodesTransformatingAtom);
 	const isSelection = get(nodeSelectionStore.isSelectionAtom);
-	const isCreatingFromSelection = get(nodesStore.isCreatingFromSelectionAtom);
+	const isNodeCreation = get(nodeCreationStore.isNodeCreation);
 
-	return isNodeDragging || isNodeTransformating || isSelection || isCreatingFromSelection;
+	return isNodeDragging || isNodeTransformating || isSelection || isNodeCreation;
 });

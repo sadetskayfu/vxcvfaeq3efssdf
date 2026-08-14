@@ -6,24 +6,21 @@ import { useHotkeys } from './model';
 import { useBackgroundDrag, useZoom, ZoomToolbar } from './modules/background';
 import { useSelectionOverlayRefs } from './modules/node-selection';
 import { useNodeRefs } from './modules/nodes';
-import { BoardContextMenu, BoardToolbar, MainStage, NodesToolbar, UnzoomedStage } from './ui';
+import {
+	BoardContextMenu,
+	BoardToolbar,
+	MainStage,
+	NodesEditableText,
+	NodesToolbar,
+	UnzoomedStage,
+} from './ui';
 import type { Position, Rect } from './types';
 import type Konva from 'konva';
 
 export const Board = React.memo(function Board() {
 	const stageRef = React.useRef<Konva.Stage>(null);
 	const transformerRef = React.useRef<Konva.Transformer>(null);
-
-	const { t } = useTranslation();
-	const { elementRef: rootRef } = useElementFocus(true);
-	const { handleHotkeys } = useHotkeys();
-	const { nodeRefs, setNodeRef } = useNodeRefs();
-	const { selectionOverlayRefs, setSelectionOverlayRef } = useSelectionOverlayRefs();
-	const { handleBackgroundDragPointerDown, stopBackgroundDragAnimate } = useBackgroundDrag();
-	const { handleZoomWheel, handleZoomIn, handleZoomOut } = useZoom(
-		stageRef,
-		stopBackgroundDragAnimate
-	);
+	const editableRef = React.useRef<HTMLDivElement>(null);
 
 	const invertPointToStage = React.useCallback(
 		(point: Position) => {
@@ -61,11 +58,32 @@ export const Board = React.memo(function Board() {
 		[invertPointToStage]
 	);
 
+	const isEditableElement = React.useCallback((element: EventTarget | null) => {
+		if (!element || !(element instanceof Node)) {
+			return false;
+		}
+
+		return editableRef.current?.contains(element) ?? false;
+	}, []);
+
+	const { t } = useTranslation();
+	const { elementRef: rootRef } = useElementFocus(true);
+	const { handleHotkeys } = useHotkeys();
+	const { nodeRefs, setNodeRef } = useNodeRefs();
+	const { selectionOverlayRefs, setSelectionOverlayRef } = useSelectionOverlayRefs();
+	const { handleBackgroundDragPointerDown, stopBackgroundDragAnimate } = useBackgroundDrag();
+	const { handleZoomIn, handleZoomOut } = useZoom({
+		stageRef,
+		isEditableElement,
+		onZoomStart: stopBackgroundDragAnimate,
+	});
+
 	const contextValue: BoardContext = React.useMemo(
 		() => ({
 			rootRef,
 			stageRef,
 			transformerRef,
+			editableRef,
 			selectionOverlayRefs,
 			nodeRefs,
 			setSelectionOverlayRef,
@@ -73,12 +91,12 @@ export const Board = React.memo(function Board() {
 			invertPointToStage,
 			invertPointToViewport,
 			getAbsoluteRect,
-			handleZoomWheel,
 			handleZoomIn,
 			handleZoomOut,
 			handleBackgroundDragPointerDown,
+			isEditableElement,
 		}),
-		[handleZoomWheel, handleZoomIn, handleZoomOut]
+		[handleZoomIn, handleZoomOut]
 	);
 
 	return (
@@ -86,7 +104,7 @@ export const Board = React.memo(function Board() {
 			ref={rootRef as React.RefObject<HTMLDivElement>}
 			aria-label={t('Board')}
 			tabIndex={0}
-			onKeyDownCapture={handleHotkeys}
+			onKeyDown={handleHotkeys}
 		>
 			<BoardContext.Provider value={contextValue}>
 				<BoardContextMenu>
@@ -94,8 +112,10 @@ export const Board = React.memo(function Board() {
 				</BoardContextMenu>
 
 				<UnzoomedStage />
+				<NodesEditableText />
 
 				{/* Toolbars */}
+
 				<BoardToolbar />
 				<NodesToolbar />
 				<ZoomToolbar />

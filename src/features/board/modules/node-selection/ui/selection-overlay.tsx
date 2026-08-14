@@ -1,22 +1,26 @@
 import * as React from 'react';
-import { useAtom } from 'jotai';
+import { useAtomValue } from 'jotai';
 import { Arrow, Ellipse, Group, Line, Rect } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
+import { nodeCustomizationStore } from '../../node-customization';
+import { isKonvaGroup } from '../../nodes';
 import { getLinesRect } from '../../nodes/helpers/get-lines-rect';
 import { nodeSelectionStore } from '../model';
+import type { ShapeConfig } from 'konva/lib/Shape';
 
 export const SelectionOverlay = React.memo(function SelectionOverlay() {
-	const [selectedNodes] = useAtom(nodeSelectionStore.getSelectedNodes);
-	const [candidateNodes] = useAtom(nodeSelectionStore.getCandidateNodes);
+	const selectedNodes = useAtomValue(nodeSelectionStore.getSelectedNodes);
+	const candidateNodes = useAtomValue(nodeSelectionStore.getCandidateNodes);
+	const hasEditableNode = useAtomValue(nodeCustomizationStore.hasEditableNode);
 
-	const { setSelectionOverlayRef } = useBoardContext();
+	const { nodeRefs, setSelectionOverlayRef } = useBoardContext();
 
 	const nodes = candidateNodes.length > 0 ? candidateNodes : selectedNodes;
 
 	return (
 		<React.Fragment>
 			{nodes.map(node => {
-				const commonProps = {
+				const props: ShapeConfig = {
 					strokeWidth: 2,
 					stroke: 'white',
 					strokeScaleEnabled: false,
@@ -24,6 +28,37 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 				};
 
 				switch (node.type) {
+					case 'Text':
+						if (hasEditableNode) {
+							return null;
+						}
+
+						const nodeRef = nodeRefs.current.get(node.id);
+
+						if (!isKonvaGroup(nodeRef)) {
+							return null;
+						}
+
+						const textRef = nodeRef.findOne(`#${node.id}__text`);
+
+						if (!textRef) {
+							return null;
+						}
+
+						return (
+							<Rect
+								key={node.id}
+								ref={ref => {
+									setSelectionOverlayRef(node.id, ref);
+								}}
+								x={node.x}
+								y={node.y}
+								width={node.width}
+								height={textRef.height()}
+								rotation={node.rotation}
+								{...props}
+							/>
+						);
 					case 'Rectangle':
 						return (
 							<Rect
@@ -36,23 +71,28 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								width={node.width}
 								height={node.height}
 								rotation={node.rotation}
-								{...commonProps}
+								{...props}
 							/>
 						);
 					case 'Ellipse':
 						return (
-							<Ellipse
+							<Group
 								key={node.id}
 								ref={ref => {
 									setSelectionOverlayRef(node.id, ref);
 								}}
 								x={node.x}
 								y={node.y}
-								radiusX={node.radiusX}
-								radiusY={node.radiusY}
 								rotation={node.rotation}
-								{...commonProps}
-							/>
+							>
+								<Ellipse
+									x={node.radiusX}
+									y={node.radiusY}
+									radiusX={node.radiusX}
+									radiusY={node.radiusY}
+									{...props}
+								/>
+							</Group>
 						);
 
 					case 'Line':
@@ -63,7 +103,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 									setSelectionOverlayRef(node.id, ref);
 								}}
 								points={node.points.flatMap(point => [point.x, point.y])}
-								{...commonProps}
+								{...props}
 							/>
 						);
 					case 'Arrow':
@@ -74,7 +114,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 									setSelectionOverlayRef(node.id, ref);
 								}}
 								points={node.points.flatMap(point => [point.x, point.y])}
-								{...commonProps}
+								{...props}
 							/>
 						);
 					case 'DrawnLine':
@@ -91,13 +131,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								scaleY={node.scaleY}
 								listening={false}
 							>
-								<Rect
-									x={rect.x}
-									y={rect.y}
-									width={rect.width}
-									height={rect.height}
-									{...commonProps}
-								/>
+								<Rect x={rect.x} y={rect.y} width={rect.width} height={rect.height} {...props} />
 							</Group>
 						);
 				}

@@ -15,18 +15,21 @@ import {
 	getColorsLocalStorageKey,
 	getDefaultLineStylesLocalStorageKey,
 	getDefaultShapeStylesLocalStorageKey,
+	getDefaultTextNodeStylesLocalStorageKey,
 	getDrawingPresetsLocalStorageKey,
 	getNodesLocalStorageKey,
 } from './keys';
 import { loadFromLocalStorage } from './load-from-local-storage';
 import type { DrawingPreset, LineStyles, Node, ShapeStyles } from '../board';
 import type { BoardSettings } from '../board/model';
+import { TextNodeStylesSchema, type TextNodeStyles } from '../board/modules/node-customization';
 import type { Board, BoardColors } from '../my-boards';
 
 let nodesTimer: ReturnType<typeof setTimeout> | null = null;
 let drawingPresetsTimer: ReturnType<typeof setTimeout> | null = null;
 let defaultShapeStylesTimer: ReturnType<typeof setTimeout> | null = null;
 let defaultLineStylesTimer: ReturnType<typeof setTimeout> | null = null;
+let defaultTextNodeStylesTimer: ReturnType<typeof setTimeout> | null = null;
 let colorsTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function clearDebounceTimers() {
@@ -45,6 +48,10 @@ export function clearDebounceTimers() {
 	if (defaultLineStylesTimer) {
 		clearTimeout(defaultLineStylesTimer);
 		defaultLineStylesTimer = null;
+	}
+	if (defaultTextNodeStylesTimer) {
+		clearTimeout(defaultTextNodeStylesTimer);
+		defaultTextNodeStylesTimer = null;
 	}
 	if (colorsTimer) {
 		clearTimeout(colorsTimer);
@@ -174,6 +181,43 @@ export const setDefaultShapeStyles = atom(
 	}
 );
 
+export const setDefaultTextNodeStyles = atom(
+	null,
+	(
+		get,
+		_,
+		{
+			textNodeStyles,
+			boardId,
+			delay = 0,
+		}: { textNodeStyles: TextNodeStyles; boardId?: string; delay?: number }
+	) => {
+		const id = boardId ?? get(myBoardsStore.activeBoardIdAtom);
+
+		if (id) {
+			if (defaultShapeStylesTimer) {
+				clearTimeout(defaultShapeStylesTimer);
+				defaultShapeStylesTimer = null;
+			}
+
+			if (delay > 0) {
+				defaultTextNodeStylesTimer = setTimeout(() => {
+					localStorage.setItem(
+						getDefaultTextNodeStylesLocalStorageKey(id),
+						JSON.stringify(textNodeStyles)
+					);
+					defaultTextNodeStylesTimer = null;
+				}, delay);
+			} else {
+				localStorage.setItem(
+					getDefaultTextNodeStylesLocalStorageKey(id),
+					JSON.stringify(textNodeStyles)
+				);
+			}
+		}
+	}
+);
+
 export const setDefaultLineStyles = atom(
 	null,
 	(
@@ -240,6 +284,11 @@ export function loadDrawingPresets(boardId: string) {
 export function loadDefaultShapeStyles(boardId: string) {
 	return loadFromLocalStorage(getDefaultShapeStylesLocalStorageKey(boardId), {
 		zodSchema: ShapeStylesSchema,
+	});
+}
+export function loadDefaultTextNodeStyles(boardId: string) {
+	return loadFromLocalStorage(getDefaultTextNodeStylesLocalStorageKey(boardId), {
+		zodSchema: TextNodeStylesSchema,
 	});
 }
 export function loadBoardSettings() {

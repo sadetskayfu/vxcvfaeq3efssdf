@@ -1,7 +1,7 @@
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
+import { isDrawnLineNode, isLineNode, isNodeSupportsRounding, isNodeSupportsText, isShapeNode, isTextNode, nodesStore } from '../../../nodes';
 import { candidateNodeIdsAtom, selectedNodeIdsAtom } from './state';
-import { isLine, isShape, isDrawnLine, nodesStore } from '../../../nodes';
 
 export const getSelectedNodes = atom(get => {
 	const nodes = get(nodesStore.nodesAtom);
@@ -17,13 +17,19 @@ export const getSelectedNodes = atom(get => {
 export const getSelectedShapes = atom(get => {
 	const selectedNodes = get(getSelectedNodes);
 
-	return selectedNodes.filter(node => isShape(node));
+	return selectedNodes.filter(node => isShapeNode(node));
 });
+
+export const getSelectedTextNodes = atom(get => {
+	const selectedNodes = get(getSelectedNodes);
+
+	return selectedNodes.filter(node => isTextNode(node));
+})
 
 export const getSelectedLines = atom(get => {
 	const selectedNodes = get(getSelectedNodes);
 
-	return selectedNodes.filter(node => isLine(node) || isDrawnLine(node));
+	return selectedNodes.filter(node => isLineNode(node) || isDrawnLineNode(node));
 });
 
 export const getCandidateNodes = atom(get => {
@@ -49,14 +55,20 @@ export const hasSelectedShape = atom(get => {
 	return shapes.length > 0;
 });
 
+export const hasSelectedTextNode = atom(get => {
+	const textNodes = get(getSelectedTextNodes)
+
+	return textNodes.length > 0
+})
+
 export const getSoloSelectedLine = atom(get => {
 	const nodes = get(getSelectedNodes);
 
 	if (nodes.length === 1) {
-		const node = nodes[0]
+		const node = nodes[0];
 
-		if (isLine(node)) {
-			return node
+		if (isLineNode(node)) {
+			return node;
 		}
 	}
 
@@ -74,3 +86,16 @@ export const isSelected = atomFamily((nodeId: string) =>
 		return selectedNodeIds.has(nodeId);
 	})
 );
+
+export const hasShapeSupportsRounding = atom(get => {
+	const shapes = get(getSelectedShapes);
+	const shape = shapes.find(shape => isNodeSupportsRounding(shape));
+
+	return Boolean(shape);
+});
+
+export const hasNodeSupportsText = atom(get => {
+	const nodes = get(getSelectedNodes);
+
+	return Boolean(nodes.find(node => isNodeSupportsText(node)));
+});

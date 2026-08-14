@@ -5,7 +5,7 @@ import { useBoardContext } from '@/features/board/board-context';
 import { hasMinDragDistance } from '@/features/board/helpers/has-min-drag-distance';
 import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { isDrawnLine, isLine, nodesStore } from '../../nodes';
+import { isDrawnLineNode, isLineNode, nodesStore } from '../../nodes';
 import { lineIntersectsRect } from './helpers';
 import { nodeSelectionStore } from './store';
 import type { Rect, SelectionRect } from '@/features/board/types';
@@ -84,7 +84,7 @@ export function useSelectionRect() {
 				return;
 			}
 
-			if (isLine(node)) {
+			if (isLineNode(node)) {
 				const { x: x1, y: y1 } = invertPointToStage({
 					x: newSelectionRect.x1,
 					y: newSelectionRect.y1,
@@ -109,7 +109,7 @@ export function useSelectionRect() {
 				) {
 					newCandidateNodeIds.add(node.id);
 				}
-			} else if (isDrawnLine(node)) {
+			} else if (isDrawnLineNode(node)) {
 				const transform = nodeRef.getAbsoluteTransform().copy().invert();
 				const { x: x1, y: y1 } = transform.point({
 					x: newSelectionRect.x1,

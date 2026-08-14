@@ -3,15 +3,18 @@ import { useAtomValue } from 'jotai';
 import { Group, Line } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
 import { nodeCustomizationStore } from '../../../node-customization';
-import { getLineDash } from '../../helpers';
+import { getLineDash, isDrawnLineNode } from '../../helpers';
 import { nodesStore } from '../../model';
 import type { ShapeProps } from './shape-props';
 
 export const DrawnLine = React.memo(function DrawnLine({ id, ...otherProps }: ShapeProps) {
 	const node = useAtomValue(nodesStore.getNodeById(id));
-	const isDrawnLine = node && node.type === 'DrawnLine';
+	const isDrawnLine = isDrawnLineNode(node);
 	const color = useAtomValue(
-		nodeCustomizationStore.getColor({ value: node.strokeColor, opacity: node.strokeOpacity })
+		nodeCustomizationStore.getColor({
+			value: isDrawnLine ? node.strokeColor : 1,
+			opacity: isDrawnLine ? node.strokeOpacity : 1,
+		})
 	);
 
 	const { setNodeRef } = useBoardContext();

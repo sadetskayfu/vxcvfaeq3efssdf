@@ -2,13 +2,14 @@ import * as React from 'react';
 import { animate, motionValue } from 'framer-motion';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
+import { nodeCreationStore } from '../../node-creation';
 import { nodeSelectionStore } from '../../node-selection';
 import { nodesStore } from '../../nodes';
 import { DEFAULT_ZOOM, MAX_ZOOM, MIN_ZOOM, ZOOM_FACTOR, ZOOM_STEPS } from './constants';
 import { backgroundStore } from './store';
+import type { BoardContext } from '@/features/board/board-context';
 import type { Position } from '@/features/board/types';
 import type { AnimationPlaybackControls } from 'framer-motion';
-import type Konva from 'konva';
 
 function getNextStep(currentZoom: number, direction: 'in' | 'out'): number {
 	if (direction === 'in') {
@@ -24,17 +25,23 @@ function getNextStep(currentZoom: number, direction: 'in' | 'out'): number {
 	}
 }
 
-export function useZoom(stageRef: React.RefObject<Konva.Stage | null>, onZoomStart?: () => void) {
+export function useZoom({
+	stageRef,
+	isEditableElement,
+	onZoomStart,
+}: {
+	onZoomStart?: () => void;
+} & Pick<BoardContext, 'stageRef' | 'isEditableElement'>) {
 	const [zoom, setZoom] = useAtom(backgroundStore.zoomAtom);
 	const setBackgroundPosition = useSetAtom(backgroundStore.backgroundPositionAtom);
 	const isBackgroundDragging = useAtomValue(backgroundStore.isBackgroundDraggingAtom);
 
 	const isNodesDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
 	const isNodesTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
-	const isCreatingFromSelection = useAtomValue(nodesStore.isCreatingFromSelectionAtom);
+	const isNodeCreation = useAtomValue(nodeCreationStore.isNodeCreation);
 
 	const isSelection = useAtomValue(nodeSelectionStore.isSelectionAtom);
-	
+
 	const animationControlRef = React.useRef<AnimationPlaybackControls | null>(null);
 
 	const stopZoomAnimation = React.useCallback(() => {
@@ -88,17 +95,23 @@ export function useZoom(stageRef: React.RefObject<Konva.Stage | null>, onZoomSta
 		[onZoomStart]
 	);
 
-	const handleZoomWheel = useStableCallback((event: Konva.KonvaEventObject<WheelEvent>) => {
+	const handleZoomWheel = useStableCallback((event: WheelEvent) => {
 		const stage = stageRef.current;
 
 		if (
 			!stage ||
 			isNodesDragging ||
 			isNodesTransformating ||
-			isCreatingFromSelection ||
+			isNodeCreation ||
 			isBackgroundDragging ||
 			isSelection
 		) {
+			return;
+		}
+
+		console.log(event.target);
+
+		if (!(event.target instanceof HTMLCanvasElement) && !isEditableElement(event.target)) {
 			return;
 		}
 
@@ -115,7 +128,7 @@ export function useZoom(stageRef: React.RefObject<Konva.Stage | null>, onZoomSta
 			x: (pointer.x - stage.x()) / zoom,
 			y: (pointer.y - stage.y()) / zoom,
 		};
-		const direction = event.evt.deltaY > 0 ? -1 : 1;
+		const direction = event.deltaY > 0 ? -1 : 1;
 
 		let newZoom =
 			direction > 0
@@ -193,5 +206,13 @@ export function useZoom(stageRef: React.RefObject<Konva.Stage | null>, onZoomSta
 		};
 	}, [handleZoomIn, handleZoomOut, handleZoomReset]);
 
-	return { handleZoomWheel, handleZoomIn, handleZoomOut };
+	React.useEffect(() => {
+		document.addEventListener('wheel', handleZoomWheel);
+
+		return () => {
+			document.removeEventListener('wheel', handleZoomWheel);
+		};
+	}, [handleZoomWheel]);
+
+	return { handleZoomIn, handleZoomOut };
 }

@@ -13,8 +13,6 @@ export function RadioColor({
 				'group relative flex h-10 w-10 items-center justify-center border border-neutral-700',
 				className
 			)}
-			applyDisabledStyles
-			applyFocusedStyles
 			{...otherProps}
 		>
 			<span className="absolute w-full h-full" style={{ backgroundColor: color ?? undefined }} />

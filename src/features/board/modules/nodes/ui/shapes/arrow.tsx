@@ -5,7 +5,7 @@ import { useBoardContext } from '@/features/board/board-context';
 import { backgroundStore } from '../../../background';
 import { nodeCustomizationStore } from '../../../node-customization';
 import { nodeSelectionStore } from '../../../node-selection';
-import { getLineDash } from '../../helpers';
+import { getLineDash, isLineNode } from '../../helpers';
 import { nodesStore } from '../../model';
 import type { ShapeProps } from './shape-props';
 
@@ -14,18 +14,18 @@ export const Arrow = React.memo(function Arrow({ id, ...otherProps }: ShapeProps
 	const node = useAtomValue(nodesStore.getNodeById(id));
 	const isSelected = useAtomValue(nodeSelectionStore.isSelected(id));
 
-	const isArrow = node && node.type === 'Arrow';
+	const isLine = isLineNode(node)
 
 	const strokeColor = useAtomValue(
 		nodeCustomizationStore.getColor({
-			value: isArrow ? node.strokeColor : null,
-			opacity: isArrow ? node.strokeOpacity : 1,
+			value: isLine ? node.strokeColor : null,
+			opacity: isLine ? node.strokeOpacity : 1,
 		})
 	);
 
 	const { setNodeRef } = useBoardContext();
 
-	if (!isArrow) {
+	if (!isLine) {
 		return null;
 	}
 

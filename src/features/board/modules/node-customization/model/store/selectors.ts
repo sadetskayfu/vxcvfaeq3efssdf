@@ -3,8 +3,20 @@ import { atomFamily } from 'jotai-family';
 import { hexToRgb, myBoardsStore, rgbToRgba } from '@/features/my-boards';
 import { nodeSelectionStore } from '../../../node-selection';
 import { isNodeSupportsRounding } from '../../../nodes';
-import { copiedLineStylesAtom, copiedShapesStylesAtom } from './state';
-import type { ColorValue, CornerRadiusValue, OpacityValue } from '../types';
+import {
+	copiedLineStylesAtom,
+	copiedShapesStylesAtom,
+	copiedTextNodeStylesAtom,
+	editableNodeIdAtom,
+} from './state';
+import type {
+	ColorValue,
+	CornerRadiusValue,
+	FontFamilyValue,
+	HorizontalTextAlignValue,
+	OpacityValue,
+	VerticalTextAlignValue,
+} from '../types';
 
 export const getColor = atomFamily(
 	({ value, opacity }: { value: ColorValue | null; opacity: OpacityValue }) =>
@@ -14,9 +26,9 @@ export const getColor = atomFamily(
 			}
 
 			const colors = get(myBoardsStore.boardColorsAtom);
-			const hex = colors[value].hex
+			const hex = colors[value].hex;
 
-			return rgbToRgba(hexToRgb(hex), opacity)
+			return rgbToRgba(hexToRgb(hex), opacity);
 		}),
 	(a, b) => a.value === b.value && a.opacity === b.opacity
 );
@@ -75,11 +87,56 @@ export const getShapeColor = atom((get): { color: ColorValue | null; opacity: Op
 	};
 });
 
-export const hasShapeSupportsRounding = atom(get => {
+export const getTextColor = atom((get): ColorValue => {
 	const shapes = get(nodeSelectionStore.getSelectedShapes);
-	const shape = shapes.find(shape => isNodeSupportsRounding(shape));
+	const textNodes = get(nodeSelectionStore.getSelectedTextNodes)
 
-	return Boolean(shape);
+	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null
+
+	return node ? node.fontColor : 1
+});
+
+export const getFontFamily = atom((get): FontFamilyValue => {
+	const shapes = get(nodeSelectionStore.getSelectedShapes);
+	const textNodes = get(nodeSelectionStore.getSelectedTextNodes)
+
+	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null
+
+	return node ? node.fontFamily : 'Arial'
+})
+
+export const getFontSize = atom((get): number => {
+	const shapes = get(nodeSelectionStore.getSelectedShapes);
+	const textNodes = get(nodeSelectionStore.getSelectedTextNodes)
+
+	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null
+
+	return node ? Math.round(node.fontSize) : 16
+})
+
+export const getHorizontalTextAlign = atom((get): HorizontalTextAlignValue => {
+	const shapes = get(nodeSelectionStore.getSelectedShapes);
+	const textNodes = get(nodeSelectionStore.getSelectedTextNodes);
+
+	const node = shapes.length > 0 ? shapes[0] : textNodes.length > 0 ? textNodes[0] : null;
+
+	if (node) {
+		return node.horizontalTextAlign;
+	}
+
+	return 'center';
+});
+
+export const getVerticalTextAlign = atom((get): VerticalTextAlignValue => {
+	const shapes = get(nodeSelectionStore.getSelectedShapes);
+
+	const node = shapes.length > 0 ? shapes[0] : null;
+
+	if (node) {
+		return node.verticalTextAlign;
+	}
+
+	return 'middle';
 });
 
 export const hasCopiedLineStyles = atom(get => {
@@ -93,3 +150,22 @@ export const hasCopiedShapeStyles = atom(get => {
 
 	return Boolean(copiedStyles);
 });
+
+export const hasCopiedTextNodeStyles = atom(get => {
+	const copiedStyles = get(copiedTextNodeStylesAtom);
+
+	return Boolean(copiedStyles);
+});
+
+export const isNodeEditing = atomFamily((nodeId: string) =>
+	atom(get => {
+		const editableNodeId = get(editableNodeIdAtom);
+
+		return editableNodeId === nodeId;
+	})
+);
+
+export const hasEditableNode = atom(get => {
+	return Boolean(get(editableNodeIdAtom));
+});
+

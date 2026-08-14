@@ -7,6 +7,7 @@ export type BoardContext = {
 	rootRef: React.RefObject<HTMLElement | null>;
 	stageRef: React.RefObject<Konva.Stage | null>;
 	transformerRef: React.RefObject<Konva.Transformer | null>;
+	editableRef: React.RefObject<HTMLDivElement | null>
 	selectionOverlayRefs: React.RefObject<Map<string, Konva.Node>>;
 	setSelectionOverlayRef: (nodeId: string, node: Konva.Node | null) => void;
 	nodeRefs: React.RefObject<Map<string, Konva.Node>>;
@@ -14,10 +15,10 @@ export type BoardContext = {
 	invertPointToStage: (point: Position) => Position;
 	invertPointToViewport: (point: Position) => Position;
 	getAbsoluteRect: (clientRect: Rect) => Rect;
-	handleZoomWheel: (event: Konva.KonvaEventObject<WheelEvent>) => void;
 	handleZoomIn: () => void;
 	handleZoomOut: () => void;
 	handleBackgroundDragPointerDown: (event: Konva.KonvaEventObject<PointerEvent>) => void;
+	isEditableElement: (element: EventTarget | null) => boolean
 };
 
 export const BoardContext = React.createContext<BoardContext | undefined>(undefined);

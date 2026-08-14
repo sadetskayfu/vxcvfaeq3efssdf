@@ -9,8 +9,10 @@ import { nodesStore } from '../../modules/nodes';
 export function NodesItemList() {
 	const hasCopiedLineStyles = useAtomValue(nodeCustomizationStore.hasCopiedLineStyles);
 	const hasCopiedShapeStyles = useAtomValue(nodeCustomizationStore.hasCopiedShapeStyles);
+	const hasCopiedTextNodeStyles = useAtomValue(nodeCustomizationStore.hasCopiedTextNodeStyles);
 	const hasSelectedLine = useAtomValue(nodeSelectionStore.hasSelectedLine);
 	const hasSelectedShape = useAtomValue(nodeSelectionStore.hasSelectedShape);
+	const hasSelectedTextNode = useAtomValue(nodeSelectionStore.hasSelectedTextNode);
 	const deleteNodes = useSetAtom(nodesStore.deleteNodes);
 	const copyNodes = useSetAtom(nodesStore.copyNodes);
 	const copyStyles = useSetAtom(nodeCustomizationStore.copyStyles);
@@ -19,7 +21,9 @@ export function NodesItemList() {
 	const { t } = useTranslation();
 
 	const isPasteStyleEnabled =
-		(hasCopiedLineStyles && hasSelectedLine) || (hasCopiedShapeStyles && hasSelectedShape);
+		(hasCopiedLineStyles && hasSelectedLine) ||
+		(hasCopiedShapeStyles && hasSelectedShape) ||
+		(hasCopiedTextNodeStyles && hasSelectedTextNode);
 
 	return (
 		<React.Fragment>

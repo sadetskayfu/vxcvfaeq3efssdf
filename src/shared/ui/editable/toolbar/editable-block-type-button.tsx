@@ -2,9 +2,7 @@ import * as React from 'react';
 import { mergeProps, useRender } from '@base-ui/react';
 import { Node, Transforms } from 'slate';
 import { useSlate } from 'slate-react';
-import { useTranslation } from '@/shared/lib/translation';
 import { Icon } from '@/shared/ui/icons';
-import { EDITABLE_BUTTON_LABELS } from '../editable-button-labels';
 import { isActive } from '../helpers/is-active';
 import { isListType } from '../helpers/is-list-type';
 import type { ElementType } from '../editable-types';
@@ -19,8 +17,6 @@ export function EditableBlockTypeButton({
 	const editor = useSlate();
 	const active = isActive(editor, format, 'block-type');
 	const isList = isListType(format);
-
-	const { t } = useTranslation();
 
 	const state: EditableBlockTypeButton.State = React.useMemo(
 		() => ({
@@ -37,7 +33,6 @@ export function EditableBlockTypeButton({
 		props: mergeProps<'button'>(
 			{
 				'aria-pressed': active ? 'true' : 'false',
-				'aria-label': t(EDITABLE_BUTTON_LABELS[format]),
 				onClick: () => {
 					Transforms.unwrapNodes(editor, {
 						match: node => Node.isElement(node) && isListType(node.type),
@@ -49,7 +44,7 @@ export function EditableBlockTypeButton({
 					});
 
 					if (!active && isList) {
-						const block = { type: format, fontColor: 1, children: [] };
+						const block = { type: format, children: [] };
 						Transforms.wrapNodes(editor, block);
 					}
 				},
@@ -72,7 +67,7 @@ export namespace EditableBlockTypeButton {
 		active: boolean;
 	};
 	export type Props = React.ComponentProps<'button'> & {
-		format: Exclude<ElementType, 'list-item' | 'paragraph' | 'link'>;
+		format: Exclude<ElementType, 'list-item' | 'paragraph'>;
 		render?:
 			| React.ReactElement<unknown, string | React.JSXElementConstructor<any>>
 			| ComponentRenderFn<Omit<HTMLProps, 'color'>, State>;

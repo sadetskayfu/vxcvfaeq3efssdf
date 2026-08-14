@@ -294,11 +294,11 @@ export function usePrecisionErasing() {
 	}, [isErasing]);
 
 	React.useEffect(() => {
-		if (mode !== 'precision-eraser') {
+		if (isErasing && mode !== 'precision-eraser') {
 			setIsErasing(false);
 			setTrailPoints([]);
 		}
-	}, [mode]);
+	}, [mode, isErasing]);
 
 	React.useEffect(() => {
 		if (isErasing) {

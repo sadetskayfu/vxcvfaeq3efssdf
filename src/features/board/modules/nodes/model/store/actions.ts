@@ -1,20 +1,13 @@
 import { atom } from 'jotai';
 import { v4 } from 'uuid';
 import { localStorageStore } from '@/features/local-storage';
-import { omit } from '@/shared/helpers';
-import { drawingStore } from '../../../drawing';
 import { historyStore } from '../../../history';
-import { nodeCustomizationStore } from '../../../node-customization';
 import { nodeSelectionStore } from '../../../node-selection';
 import { copiedNodesAtom, nodesAtom } from './state';
 import type {
-	DrawnLineNode,
-	EllipseShape,
-	LineNode,
-	LinePoint,
 	Node,
-	RectangleShape,
 } from '../types';
+import { isNotEmptyText } from '@/shared/ui/editable';
 
 export const updateNodes = atom(
 	null,
@@ -38,15 +31,23 @@ export const updateNodes = atom(
 		set(nodesAtom, prevNodes => {
 			const resolveNodes = typeof nodes === 'function' ? nodes(prevNodes) : nodes;
 
+			const adjustedNodes = resolveNodes.filter((node) => {
+				if (node.type === 'Text') {
+					return isNotEmptyText(node.text) ? true : false
+				}
+
+				return true
+			})
+
 			if (historyPush) {
-				set(historyStore.historyPush, { nodes: resolveNodes, delay: historyDelay });
+				set(historyStore.historyPush, { nodes: adjustedNodes, delay: historyDelay });
 			}
 
 			if (updateLocalStorage) {
-				set(localStorageStore.setNodes, { nodes: resolveNodes, delay: storageDelay });
+				set(localStorageStore.setNodes, { nodes: adjustedNodes, delay: storageDelay });
 			}
 
-			return resolveNodes;
+			return adjustedNodes;
 		});
 	}
 );
@@ -97,101 +98,4 @@ export const pasteNodes = atom(null, (get, set) => {
 
 	set(updateNodes, { nodes: [...nodes, ...nodesToPaste] });
 	set(nodeSelectionStore.selectedNodeIdsAtom, selectedIds);
-});
-
-export const createRectangle = atom(
-	null,
-	(get, set, { x, y, height, width }: { x: number; y: number; width: number; height: number }) => {
-		const defaultStyles = get(nodeCustomizationStore.defaultShapeStylesAtom);
-		const id = v4();
-
-		const newNode: RectangleShape = {
-			id,
-			type: 'Rectangle',
-			x: x,
-			y: y,
-			width: width,
-			height: height,
-			rotation: 0,
-			...defaultStyles,
-		};
-
-		set(updateNodes, { nodes: prev => [...prev, newNode] });
-		set(nodeSelectionStore.selectedNodeIdsAtom, new Set([id]));
-	}
-);
-
-export const createEllipse = atom(
-	null,
-	(
-		get,
-		set,
-		{ x, y, radiusX, radiusY }: { x: number; y: number; radiusX: number; radiusY: number }
-	) => {
-		const defaultStyles = get(nodeCustomizationStore.defaultShapeStylesAtom);
-
-		const id = v4();
-		const newNode: EllipseShape = {
-			id,
-			type: 'Ellipse',
-			x,
-			y,
-			radiusX,
-			radiusY,
-			rotation: 0,
-			...omit(defaultStyles, ['cornerRadius']),
-		};
-
-		set(updateNodes, { nodes: prev => [...prev, newNode] });
-		set(nodeSelectionStore.selectedNodeIdsAtom, new Set([id]));
-	}
-);
-
-export const createLine = atom(null, (get, set, points: LinePoint[]) => {
-	const defaultStyles = get(nodeCustomizationStore.defaultLineStylesAtom);
-	const id = v4();
-
-	const newNode: LineNode = {
-		id: id,
-		type: 'Line',
-		points: points,
-		...defaultStyles,
-	};
-
-	set(updateNodes, { nodes: prev => [...prev, newNode] });
-	set(nodeSelectionStore.selectedNodeIdsAtom, new Set([id]));
-});
-
-export const createArrow = atom(null, (get, set, points: LinePoint[]) => {
-	const defaultStyles = get(nodeCustomizationStore.defaultLineStylesAtom);
-	const id = v4();
-
-	const newNode: LineNode = {
-		id: id,
-		type: 'Arrow',
-		points: points,
-		...defaultStyles,
-	};
-
-	set(updateNodes, { nodes: prev => [...prev, newNode] });
-	set(nodeSelectionStore.selectedNodeIdsAtom, new Set([id]));
-});
-
-export const createDrawnLine = atom(null, (get, set, points: number[][]) => {
-	const preset = get(drawingStore.getActivePreset);
-	const id = v4();
-
-	const newNode: DrawnLineNode = {
-		id: id,
-		type: 'DrawnLine',
-		x: 0,
-		y: 0,
-		scaleX: 1,
-		scaleY: 1,
-		rotation: 0,
-		points: points,
-		...preset,
-	};
-
-	set(updateNodes, { nodes: prev => [...prev, newNode] });
 });

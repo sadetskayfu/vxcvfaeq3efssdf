@@ -5,7 +5,8 @@ import { Slider } from '@/features/board/ui/forms';
 import { useTranslation } from '@/shared/lib/translation';
 import { AnimatedBorder } from '@/shared/ui/animated-border';
 import { Icon } from '@/shared/ui/icons';
-import { nodeCustomizationStore, type CornerRadiusValue } from '../../model';
+import { nodeCustomizationStore } from '../../model';
+import type { CornerRadiusValue } from '../../model';
 
 const CORNERS = ['top-left', 'top-right', 'bottom-right', 'bottom-left'] as const;
 
@@ -34,7 +35,7 @@ export function CornerRadiusSlider() {
 		'bottom-right',
 	]);
 	const cornerRadius = useAtomValue(nodeCustomizationStore.getShapeCornerRadius);
-	const setCornerRadius = useSetAtom(nodeCustomizationStore.setShapeCornerRadius);
+	const setShapeStyles = useSetAtom(nodeCustomizationStore.setShapeStyles);
 
 	const { t } = useTranslation();
 
@@ -47,13 +48,13 @@ export function CornerRadiusSlider() {
 			newCornderRadius[index] = value;
 		});
 
-		setCornerRadius(newCornderRadius);
+		setShapeStyles({ cornerRadius: newCornderRadius });
 	}
 
 	return (
 		<div>
 			<Slider
-				label={"Corner radius"}
+				label={'Corner radius'}
 				value={cornerRadius[getCornerIndex(selectedCorners[0])]}
 				min={0}
 				max={100}

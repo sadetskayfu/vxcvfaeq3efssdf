@@ -5,7 +5,7 @@ import { useBoardContext } from '@/features/board/board-context';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useGuidelines } from '../../guidlines';
 import { nodeSelectionStore } from '../../node-selection';
-import { getMidPoint, isKonvaLine, isLine, nodesStore, transformPoints } from '../../nodes';
+import { getMidPoint, isKonvaLine, isLineNode, nodesStore, transformPoints } from '../../nodes';
 import { useSnappable } from '../../snappable';
 import type { LinePoint } from '../../nodes';
 import type { Point } from '@/features/board/types';
@@ -23,7 +23,7 @@ export function useDragLinePoints() {
 
 	const { applyPointSnap } = useSnappable();
 	const { updateGuidelines, clearGuidelines } = useGuidelines();
-	const { stageRef, selectionOverlayRefs, nodeRefs, invertPointToStage } = useBoardContext();
+	const { stageRef, selectionOverlayRefs, nodeRefs } = useBoardContext();
 
 	const onDragEnd = useStableCallback(() => {
 		const nodeId = nodeIdRef.current;
@@ -58,7 +58,7 @@ export function useDragLinePoints() {
 					updateNodes({
 						nodes: prev =>
 							prev.map(node => {
-								if (isLine(node) && node.id === nodeId) {
+								if (isLineNode(node) && node.id === nodeId) {
 									return { ...node, points: newPoints };
 								}
 
@@ -114,15 +114,14 @@ export function useDragLinePoints() {
 			return;
 		}
 
-		const snappedClientPosition = applyPointSnap(clientPosition);
-		const position = invertPointToStage(snappedClientPosition);
+		const { snappedStagePoint, snappedViewportPoint } = applyPointSnap(clientPosition);
 
 		const overlayRef = selectionOverlayRefs.current.get(nodeId);
 		const nodeRef = nodeRefs.current.get(nodeId);
 
 		if (nodeRef && isKonvaLine(nodeRef)) {
 			const points = transformPoints(nodeRef.points());
-			const currentPoint: Point = { x: position.x, y: position.y };
+			const currentPoint: Point = { x: snappedStagePoint.x, y: snappedStagePoint.y };
 
 			// Передвигаем не тронутые точки
 			if (oldPoint.touched) {
@@ -149,7 +148,7 @@ export function useDragLinePoints() {
 			}
 		}
 
-		updateGuidelines({ clientPoint: snappedClientPosition });
+		updateGuidelines({ viewportPoint: snappedViewportPoint });
 	});
 
 	const handlePointerUp = useStableCallback(() => {

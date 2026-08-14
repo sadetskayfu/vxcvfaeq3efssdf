@@ -3,7 +3,11 @@ export {
 	ChevronRight,
 	ChevronLeft,
 	ChevronDown,
+	ChevronUp,
 	ChevronsUpDown,
+	ArrowDownToLine,
+	ArrowUpToLine,
+	FoldVertical,
 	X,
 	Plus,
 	Minus,
@@ -22,6 +26,7 @@ export {
 	Trash,
 	Edit,
 	EllipsisVertical,
+	Signature,
 	Bold,
 	Underline,
 	Strikethrough,
@@ -35,6 +40,7 @@ export {
 	Link,
 	Pen,
 	Eraser,
+	Highlighter,
 	ClipboardPasteIcon,
 } from 'lucide-react';
 

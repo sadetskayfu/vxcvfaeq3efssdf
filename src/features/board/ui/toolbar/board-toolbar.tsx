@@ -41,9 +41,29 @@ export const BoardToolbar = React.memo(function BoardToolbar() {
 							color={mode === 'selection' ? 'accent' : 'secondary'}
 							variant={mode === 'selection' ? 'ghost' : 'clear'}
 							iconButton
+							aria-keyshortcuts='V'
 							onClick={() => toggleMode('selection')}
 						>
 							<Icon.MousePointer />
+						</Button>
+					</Tooltip>
+					<Tooltip
+						className="flex items-center gap-x-1 pr-1"
+						content={
+							<>
+								{t('Text')} <Key content="T" />
+							</>
+						}
+						side="right"
+					>
+						<Button
+							color={mode === 'text' ? 'accent' : 'secondary'}
+							variant={mode === 'text' ? 'ghost' : 'clear'}
+							iconButton
+							aria-keyshortcuts='T'
+							onClick={() => toggleMode('text')}
+						>
+							<Icon.Type />
 						</Button>
 					</Tooltip>
 					<BoardToolbarShapesPopover anchorRef={toolbarRef} />

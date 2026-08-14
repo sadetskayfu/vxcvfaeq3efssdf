@@ -18,12 +18,13 @@ import {
 	SelectionOverlay,
 	useSelectionRect,
 } from '../../modules/node-selection';
-import { CreationRect, CreationSizeBadge, NodeList, useNodeCreation } from '../../modules/nodes';
+import { NodeList } from '../../modules/nodes';
 import {
 	Transformer,
 	TransformerRotationBadge,
 	TransformerSizeBadge,
 } from '../../modules/transformer';
+import { CreationLine, CreationShape, CreationSizeBadge, useLineCreation, useShapeCreation, useTextCreation } from '../../modules/node-creation';
 
 export const MainStage = React.memo(function MainStage() {
 	const mode = useAtomValue(boardStore.modeAtom);
@@ -33,12 +34,14 @@ export const MainStage = React.memo(function MainStage() {
 	const clearSelectedNodes = useSetAtom(nodeSelectionStore.clearSelectedNodes);
 	const setOpenedContextMenu = useSetAtom(boardStore.openedContextMenuAtom);
 
-	const { stageRef, handleZoomWheel, handleBackgroundDragPointerDown } = useBoardContext();
+	const { stageRef, handleBackgroundDragPointerDown } = useBoardContext();
 	const { width, height } = useWindowSize();
 
 	useCursor();
 	const { handleSelectionRectPointerDown, handleSelectionRectPointerMove } = useSelectionRect();
-	const { handleNodeCreationPointerDown, handleNodeCreationPointerMove } = useNodeCreation();
+	const { handleShapeCreationPointerDown } = useShapeCreation()
+	const { handleLineCreationPointerDown } = useLineCreation()
+	const { handleTextCreationPointerDown } = useTextCreation()
 	const { handleDrawingPointerDown } = useDrawing();
 	const { handleErasingPointerDown } = useErasing();
 	const { handlePrecisionErasingPointerDown } = usePrecisionErasing();
@@ -49,11 +52,12 @@ export const MainStage = React.memo(function MainStage() {
 			ref={stageRef}
 			width={width}
 			height={height}
-			onWheel={handleZoomWheel}
 			onPointerDown={event => {
 				handleBackgroundDragPointerDown(event);
 				handleSelectionRectPointerDown(event);
-				handleNodeCreationPointerDown(event);
+				handleShapeCreationPointerDown(event);
+				handleLineCreationPointerDown(event)
+				handleTextCreationPointerDown(event)
 				handleDrawingPointerDown(event);
 				handleErasingPointerDown(event);
 				handlePrecisionErasingPointerDown(event);
@@ -69,7 +73,6 @@ export const MainStage = React.memo(function MainStage() {
 			}}
 			onPointerMove={event => {
 				handleSelectionRectPointerMove(event);
-				handleNodeCreationPointerMove(event);
 			}}
 			onPointerUp={event => {
 				if (
@@ -99,7 +102,8 @@ export const MainStage = React.memo(function MainStage() {
 				<TransformerSizeBadge />
 				<TransformerRotationBadge />
 				<CreationDrawnLine />
-				<CreationRect />
+				<CreationShape />
+				<CreationLine />
 				<CreationSizeBadge />
 				<Guidelines />
 			</Layer>

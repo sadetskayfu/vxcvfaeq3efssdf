@@ -1,12 +1,16 @@
 {
+	"Font style": "Стиль шрифта",
 	"Bold": "Полужирный",
-	"Italics": "Курсив",
+	"Italic": "Курсив",
 	"Underline": "Подчёркнутый",
 	"Strikethrough": "Зачёркнутый",
 	"Align to the left": "Выровнять по левому краю",
 	"Align to the right": "Выровнять по правому краю",
 	"Align to the center": "Выровнять по центру",
+	"Align to the middle": "Выровнять по середине",
 	"Align to the width": "Выровнять по ширине",
+	"Align to the top": "Выровнять по верхнему краю",
+	"Align to the bottom": "Выровнять по нижнему краю",
 	"Bulleted list": "Маркированный список",
 	"Numbered list": "Нумированный список",
 	"Color": "Цвет",
@@ -83,5 +87,12 @@
 	"Make sure you have granted permission to access the clipboard": "Убедитесь, что вы дали разрешение на доступ к буферу обмена",
 	"Open color panel": "Открыть цветовую панель",
 	"Close color panel": "Закрыть цветовую панель",
-	"Enter HEX format color": "Введите цвет в HEX-формате"
+	"Enter HEX format color": "Введите цвет в HEX-формате",
+	"Text aligment": "Выравнивание текста",
+	"Text color": "Цвет текста",
+	"Text highlight color": "Цвет выделения текста",
+	"Font": "Шрифт",
+	"Font size": "Размер шрифта",
+	"Increase font size": "Увеличить размер шрифта",
+	"Decrease font size": "Уменьшить размер шрифта"
 }

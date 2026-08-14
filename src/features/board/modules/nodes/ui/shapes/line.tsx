@@ -5,7 +5,7 @@ import { useBoardContext } from '@/features/board/board-context';
 import { backgroundStore } from '../../../background';
 import { nodeCustomizationStore } from '../../../node-customization';
 import { nodeSelectionStore } from '../../../node-selection';
-import { getLineDash } from '../../helpers';
+import { getLineDash, isLineNode } from '../../helpers';
 import { nodesStore } from '../../model';
 import type { ShapeProps } from './shape-props';
 
@@ -14,7 +14,7 @@ export const Line = React.memo(function Line({ id, ...otherProps }: ShapeProps) 
 	const zoom = useAtomValue(backgroundStore.zoomAtom);
 	const isSelected = useAtomValue(nodeSelectionStore.isSelected(id));
 
-	const isLine = node && node.type === 'Line';
+	const isLine = isLineNode(node)
 
 	const strokeColor = useAtomValue(
 		nodeCustomizationStore.getColor({

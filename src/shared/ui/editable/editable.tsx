@@ -1,8 +1,6 @@
 import * as React from 'react';
-import { createEditor } from 'slate';
-import { Slate, Editable as SlateEditable, withReact } from 'slate-react';
-import { cn } from 'tailwind-variants';
-import { EditableContext } from './editable-context';
+import { createEditor, Editor, Transforms } from 'slate';
+import { ReactEditor, Slate, Editable as SlateEditable, withReact } from 'slate-react';
 import { EditableElement } from './editable-element';
 import { EditableLeaf } from './editable-leaf';
 import type { Descendant } from 'slate';
@@ -12,39 +10,77 @@ export function Editable({
 	children,
 	ref,
 	className,
+	style,
 	initialValue,
 	onChange,
-	fontColors,
-	backgroundColors,
-	readonly,
+	getColorHex,
+	onScrollSelectionIntoView,
 }: Editable.Props) {
 	const editor = React.useMemo(() => withReact(createEditor()), []);
 
-	const renderLeaf = React.useCallback((props: RenderLeafProps) => <EditableLeaf {...props} />, []);
+	const renderLeaf = React.useCallback(
+		(props: RenderLeafProps) => <EditableLeaf {...props} getColorHex={getColorHex} />,
+		[]
+	);
 	const renderElement = React.useCallback(
 		(props: RenderElementProps) => <EditableElement {...props} />,
 		[]
 	);
-	const contextValue: EditableContext = React.useMemo(
-		() => ({ fontColors, backgroundColors }),
-		[fontColors, backgroundColors]
-	);
+
+	React.useEffect(() => {
+		const raf = requestAnimationFrame(() => {
+			ReactEditor.focus(editor);
+
+			const endPoint = Editor.end(editor, []);
+
+			Transforms.select(editor, endPoint);
+		});
+		return () => cancelAnimationFrame(raf);
+	}, [editor]);
 
 	return (
 		<Slate editor={editor} initialValue={initialValue} onChange={onChange}>
-			<EditableContext.Provider value={contextValue}>
-				{children}
-				<SlateEditable
-					ref={ref}
-					className={cn('h-full w-full outline-hidden', { 'cursor-default': readonly }, className)}
-					renderLeaf={renderLeaf}
-					renderElement={renderElement}
-					readOnly={readonly}
-					onKeyDown={event => {
+			{children}
+			<SlateEditable
+				ref={ref}
+				className={className}
+				style={style}
+				renderLeaf={renderLeaf}
+				renderElement={renderElement}
+				scrollSelectionIntoView={(_, domRange) => {
+					const rect = domRange.getBoundingClientRect();
+					const viewportTop = 0;
+					const viewportBottom = window.innerHeight;
+					const viewportLeft = 0;
+					const viewportRight = window.innerWidth;
+
+					const padding = 20;
+
+					let offsetY = 0;
+					let offsetX = 0;
+
+					if (rect.bottom > viewportBottom - padding) {
+						offsetY = rect.bottom - viewportBottom + padding;
+					} else if (rect.top < viewportTop + padding) {
+						offsetY = viewportTop - rect.top + padding;
+					}
+
+					if (rect.right > viewportRight - padding) {
+						offsetX = rect.right - viewportRight + padding;
+					} else if (rect.left < viewportLeft + padding) {
+						offsetX = viewportLeft - rect.left + padding;
+					}
+
+					if (offsetY > 0 || offsetX > 0) {
+						onScrollSelectionIntoView?.(offsetX, offsetY);
+					}	
+				}}
+				onKeyDown={event => {
+					if (event.key !== 'Escape') {
 						event.stopPropagation();
-					}}
-				/>
-			</EditableContext.Provider>
+					}
+				}}
+			/>
 		</Slate>
 	);
 }
@@ -54,10 +90,10 @@ export namespace Editable {
 		children?: React.ReactNode;
 		ref?: React.Ref<HTMLDivElement>;
 		className?: string;
-		fontColors: string[];
-		backgroundColors: (string | undefined)[];
-		readonly?: boolean;
+		style?: React.CSSProperties;
+		getColorHex: (colorValue: any) => string | undefined;
 		initialValue: Descendant[];
 		onChange?: ((value: Descendant[]) => void) | undefined;
+		onScrollSelectionIntoView?: (offsetX: number, offsetY: number) => void;
 	};
 }

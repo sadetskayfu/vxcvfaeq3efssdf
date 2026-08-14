@@ -3,12 +3,12 @@ import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useBoardContext } from '../../board-context';
 import { boardStore } from '../../model';
 import { backgroundStore } from '../background';
-import { nodesStore } from '../nodes';
+import { MIN_SHAPE_SIZE, nodesStore } from '../nodes';
 import { getGroupSnapPoints } from './get-group-snap-points';
 import { getSnapPoints as getSnapPointsFn } from './get-snap-points';
 import { getSnapThreshold } from './get-snap-threshold';
-import { roundPosToGrid } from './round-pos-to-grid';
-import type { Position, Rect } from '../../types';
+import { roundPointToGrid } from './round-point-to-grid';
+import type { Point, Rect } from '../../types';
 import type { SnapPoints } from './types';
 import type Konva from 'konva';
 
@@ -45,96 +45,122 @@ export function useSnappable() {
 		return getSnapPointsFn(untransformativeNodes, stage, getAbsoluteRect, snapThreshold);
 	}
 
-	const applyPointSnap = useStableCallback((clientPosition: Position) => {
-		const position = invertPointToStage(clientPosition);
-		const roundedPosToGrid = roundPosToGrid(position, snapThreshold, boardSettings.snapToGrid);
-		const snapPoints = getSnapPoints();
+	const applyPointSnap = useStableCallback(
+		(viewportPoint: Point): { snappedViewportPoint: Point; snappedStagePoint: Point } => {
+			const point = invertPointToStage(viewportPoint);
+			const roundedPoint = roundPointToGrid(point, snapThreshold, boardSettings.snapToGrid);
+			const snapPoints = getSnapPoints();
 
-		if (!snapPoints) {
-			return invertPointToViewport(roundedPosToGrid);
-		}
-
-		if (snapPoints.horizontal.length === 0 || snapPoints.vertical.length === 0) {
-			return invertPointToViewport(roundedPosToGrid);
-		}
-
-		const newPosition: Position = {
-			x: roundedPosToGrid.x,
-			y: roundedPosToGrid.y,
-		};
-		let minDiffX = Infinity;
-		let minDiffY = Infinity;
-
-		snapPoints.vertical.forEach(point => {
-			const diff = Math.abs(position.x - point);
-
-			if (diff < minDiffX && diff <= snapThreshold) {
-				minDiffX = diff;
-				newPosition.x = point;
+			if (!snapPoints) {
+				return {
+					snappedStagePoint: roundedPoint,
+					snappedViewportPoint: invertPointToViewport(roundedPoint),
+				};
 			}
-		});
 
-		snapPoints.horizontal.forEach(point => {
-			const diff = Math.abs(position.y - point);
-
-			if (diff < minDiffY && diff <= snapThreshold) {
-				minDiffY = diff;
-				newPosition.y = point;
+			if (snapPoints.horizontal.length === 0 || snapPoints.vertical.length === 0) {
+				return {
+					snappedStagePoint: roundedPoint,
+					snappedViewportPoint: invertPointToViewport(roundedPoint),
+				};
 			}
-		});
 
-		return invertPointToViewport(newPosition);
-	});
+			const newPoint: Point = {
+				x: roundedPoint.x,
+				y: roundedPoint.y,
+			};
+			let minDiffX = Infinity;
+			let minDiffY = Infinity;
 
-	const applyRectSnap = useStableCallback((clientPosition: Position, clientRect: Rect) => {
-		const position = invertPointToStage(clientPosition);
-		const roundedPosToGrid = roundPosToGrid(position, snapThreshold, boardSettings.snapToGrid);
-		const snapPoints = getSnapPoints();
-
-		if (!snapPoints) {
-			return invertPointToViewport(roundedPosToGrid);
-		}
-
-		if (snapPoints.horizontal.length === 0 || snapPoints.vertical.length === 0) {
-			return invertPointToViewport(roundedPosToGrid);
-		}
-
-		const rect = getAbsoluteRect(clientRect);
-
-		if (rect.height < 3 || rect.width < 3) {
-			return invertPointToViewport(roundedPosToGrid);
-		}
-
-		const groupSnapPoints = getGroupSnapPoints(rect, snapThreshold);
-
-		const newPosition: Position = {
-			x: roundedPosToGrid.x,
-			y: roundedPosToGrid.y,
-		};
-		let minDiffX = Infinity;
-		let minDiffY = Infinity;
-
-		groupSnapPoints.forEach(groupSnapPoint => {
-			snapPoints.vertical.forEach(snapPoint => {
-				const diff = Math.abs(groupSnapPoint.x - snapPoint);
+			snapPoints.vertical.forEach(p => {
+				const diff = Math.abs(point.x - p);
 
 				if (diff < minDiffX && diff <= snapThreshold) {
 					minDiffX = diff;
-					newPosition.x = snapPoint + position.x - groupSnapPoint.x;
+					newPoint.x = p;
 				}
 			});
-			snapPoints.horizontal.forEach(snapPoint => {
-				const diff = Math.abs(groupSnapPoint.y - snapPoint);
+
+			snapPoints.horizontal.forEach(p => {
+				const diff = Math.abs(point.y - p);
 
 				if (diff < minDiffY && diff <= snapThreshold) {
 					minDiffY = diff;
-					newPosition.y = snapPoint + position.y - groupSnapPoint.y;
+					newPoint.y = p;
 				}
 			});
-		});
 
-		return invertPointToViewport(newPosition);
-	});
+			return {
+				snappedStagePoint: newPoint,
+				snappedViewportPoint: invertPointToViewport(newPoint),
+			};
+		}
+	);
+
+	const applyRectSnap = useStableCallback(
+		(viewportPoint: Point, viewportRect: Rect): { snappedViewportPoint: Point; snappedStagePoint: Point } => {
+			const point = invertPointToStage(viewportPoint);
+			const roundedPoint = roundPointToGrid(point, snapThreshold, boardSettings.snapToGrid);
+			const snapPoints = getSnapPoints();
+
+			if (!snapPoints) {
+				return {
+					snappedStagePoint: roundedPoint,
+					snappedViewportPoint: invertPointToViewport(roundedPoint),
+				};
+			}
+
+			if (snapPoints.horizontal.length === 0 || snapPoints.vertical.length === 0) {
+				return {
+					snappedStagePoint: roundedPoint,
+					snappedViewportPoint: invertPointToViewport(roundedPoint),
+				};
+			}
+
+			const rect = getAbsoluteRect(viewportRect);
+
+			// Не снепим прямые тонкие линии
+			if (rect.height < MIN_SHAPE_SIZE || rect.width < MIN_SHAPE_SIZE) {
+				return {
+					snappedStagePoint: roundedPoint,
+					snappedViewportPoint: invertPointToViewport(roundedPoint),
+				};
+			}
+
+			const groupSnapPoints = getGroupSnapPoints(rect, snapThreshold);
+
+			const newPoint: Point = {
+				x: roundedPoint.x,
+				y: roundedPoint.y,
+			};
+			let minDiffX = Infinity;
+			let minDiffY = Infinity;
+
+			groupSnapPoints.forEach(groupSnapPoint => {
+				snapPoints.vertical.forEach(snapPoint => {
+					const diff = Math.abs(groupSnapPoint.x - snapPoint);
+
+					if (diff < minDiffX && diff <= snapThreshold) {
+						minDiffX = diff;
+						newPoint.x = snapPoint + point.x - groupSnapPoint.x;
+					}
+				});
+				snapPoints.horizontal.forEach(snapPoint => {
+					const diff = Math.abs(groupSnapPoint.y - snapPoint);
+
+					if (diff < minDiffY && diff <= snapThreshold) {
+						minDiffY = diff;
+						newPoint.y = snapPoint + point.y - groupSnapPoint.y;
+					}
+				});
+			});
+
+			return {
+				snappedStagePoint: newPoint,
+				snappedViewportPoint: invertPointToViewport(newPoint),
+			};
+		}
+	);
 
 	return { applyPointSnap, applyRectSnap };
 }

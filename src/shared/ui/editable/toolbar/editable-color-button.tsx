@@ -2,7 +2,6 @@ import * as React from 'react';
 import { mergeProps, useRender } from '@base-ui/react';
 import { Editor } from 'slate';
 import { useSlate } from 'slate-react';
-import { useTranslation } from '@/shared/lib/translation';
 import { isActive } from '../helpers/is-active';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react';
 
@@ -18,17 +17,14 @@ export function EditableColorButton({
 	const active = isActive(
 		editor,
 		colorValue,
-		format === 'font' ? 'font-color' : 'background-color'
+		format
 	);
-
-	const { t } = useTranslation();
 
 	const state: EditableColorButton.State = React.useMemo(
 		() => ({
-			active,
-			color: colorHex,
+			active
 		}),
-		[active, colorHex]
+		[active]
 	);
 
 	const element = useRender({
@@ -39,9 +35,8 @@ export function EditableColorButton({
 		props: mergeProps<'button'>(
 			{
 				'aria-pressed': active ? 'true' : 'false',
-				'aria-label': `${t('Color')} ${colorValue} ${colorHex}`,
 				onClick: () => {
-					Editor.addMark(editor, format === 'font' ? 'fontColor' : 'backgroundColor', colorValue);
+					Editor.addMark(editor, format === 'highlight-color' ? 'highlightColor' : format, colorValue);
 				},
 			},
 			otherProps
@@ -54,12 +49,11 @@ export function EditableColorButton({
 export namespace EditableColorButton {
 	export type State = {
 		active: boolean;
-		color: string | undefined;
 	};
 	export type Props = React.ComponentProps<'button'> & {
 		colorValue: number;
 		colorHex: string | undefined;
-		format: 'font' | 'backgroud';
+		format: 'color' | 'highlight-color';
 		render?:
 			| React.ReactElement<unknown, string | React.JSXElementConstructor<any>>
 			| ComponentRenderFn<Omit<HTMLProps, 'color'>, State>;

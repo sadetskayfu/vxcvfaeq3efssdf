@@ -5,6 +5,7 @@ type Operation =
 	| 'rectangle-creation'
 	| 'ellipse-creation'
 	| 'line-creation'
+	| 'text-creation'
 	| 'pen'
 	| 'eraser'
 	| 'undo'
@@ -29,6 +30,9 @@ export const HOTKEYS: Record<Operation, ApplyHotkeyParams> = {
 	},
 	'line-creation': {
 		code: 'KeyS',
+	},
+	'text-creation': {
+		code: 'KeyT',
 	},
 	pen: {
 		code: 'KeyQ',

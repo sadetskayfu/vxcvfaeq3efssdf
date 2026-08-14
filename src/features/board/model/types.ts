@@ -6,7 +6,7 @@ export type DrawingMode = 'pen' | 'eraser' | 'precision-eraser';
 export type PopoverType = 'shapes' | 'lines' | 'drawing';
 export type ContextMenuType = 'board' | 'nodes';
 
-export type Mode = 'idle' | 'selection' | ShapeMode | LineMode | DrawingMode;
+export type Mode = 'idle' | 'selection' | 'text' | ShapeMode | LineMode | DrawingMode;
 
 export const BoardSettingsSchema = z.object({
 	snapToGrid: z.boolean(),

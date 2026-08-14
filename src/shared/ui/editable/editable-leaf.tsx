@@ -1,31 +1,31 @@
-import { useEditableContext } from './editable-context';
 import type { RenderLeafProps } from 'slate-react';
+import type { Editable } from './editable';
 
-export function EditableLeaf({ attributes, children, leaf }: RenderLeafProps) {
-	const { fontColors, backgroundColors } = useEditableContext();
-
-	const color = fontColors[leaf.fontColor - 1];
-	const backgroundColor = backgroundColors[leaf.backgroundColor - 1];
-
+export function EditableLeaf({
+	getColorHex,
+	attributes,
+	children,
+	leaf,
+}: RenderLeafProps & Pick<Editable.Props, 'getColorHex'>) {
 	const style: React.CSSProperties = {
-		color,
-		backgroundColor,
+		color: getColorHex(leaf.color),
+		background: getColorHex(leaf.highlightColor),
 	};
 
 	if (leaf.bold) {
 		children = <strong>{children}</strong>;
 	}
 
-	if (leaf.italics) {
+	if (leaf.italic) {
 		children = <em>{children}</em>;
 	}
 
 	if (leaf.underline) {
-		children = <u style={{ textDecorationColor: color }}>{children}</u>;
+		children = <u style={{ textDecorationColor: style.color }}>{children}</u>;
 	}
 
 	if (leaf.strikethrough) {
-		children = <del style={{ textDecorationColor: color }}>{children}</del>;
+		children = <del style={{ textDecorationColor: style.color }}>{children}</del>;
 	}
 
 	return (

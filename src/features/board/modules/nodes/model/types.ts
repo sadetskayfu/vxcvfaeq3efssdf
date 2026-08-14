@@ -1,5 +1,6 @@
 import z from 'zod';
-import { CornerRadiusSchema, LineStylesSchema, ShapeStylesSchema } from '../../node-customization';
+import { CornerRadiusSchema, LineStylesSchema, ShapeStylesSchema, TextNodeStylesSchema } from '../../node-customization';
+import { EditableValueSchema } from '@/shared/ui/editable';
 
 const LinePointSchema = z.object({ x: z.number(), y: z.number(), touched: z.boolean() });
 
@@ -9,6 +10,7 @@ export const NodeType = {
 	Line: 'Line',
 	Arrow: 'Arrow',
 	DrawnLine: 'DrawnLine',
+	Text: 'Text'
 } as const;
 
 const NodeTypeSchema = z.enum([
@@ -17,6 +19,7 @@ const NodeTypeSchema = z.enum([
 	NodeType.Line,
 	NodeType.Arrow,
 	NodeType.DrawnLine,
+	NodeType.Text,
 ]);
 
 const BaseNodeSchema = z.object({
@@ -31,12 +34,23 @@ const BaseShapeSchema = z.object({
 	width: z.number(),
 	height: z.number(),
 	rotation: z.number(),
+	text: EditableValueSchema
 });
 const BaseLineSchema = z.object({
 	...BaseNodeSchema.shape,
 	...LineStylesSchema.shape,
 	points: z.array(LinePointSchema),
 });
+const TextSchema = z.object({
+	...BaseNodeSchema.shape,
+	...TextNodeStylesSchema.shape,
+	type: z.literal(NodeType.Text),
+	x: z.number(),
+	y: z.number(),
+	width: z.number(),
+	rotation: z.number(),
+	text: EditableValueSchema
+})
 
 const RectangleSchema = z.object({
 	...BaseShapeSchema.shape,
@@ -75,6 +89,7 @@ const NodeSchema = z.discriminatedUnion('type', [
 	LineSchema,
 	ArrowSchema,
 	DrawnLineSchema,
+	TextSchema,
 ]);
 
 export const NodesArraySchema = z.array(NodeSchema);
@@ -88,4 +103,5 @@ export type EllipseShape = z.infer<typeof EllipseSchema>;
 export type ShapeNode = RectangleShape | EllipseShape;
 export type LineNode = z.infer<typeof LineSchema> | z.infer<typeof ArrowSchema>;
 export type DrawnLineNode = z.infer<typeof DrawnLineSchema>;
+export type TextNode = z.infer<typeof TextSchema>
 

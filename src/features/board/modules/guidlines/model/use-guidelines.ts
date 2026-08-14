@@ -16,6 +16,7 @@ import type {
 	SnapPointPosition,
 	VerticalLineDirection,
 } from './types';
+import type { Point } from '@/features/board/types';
 import type Konva from 'konva';
 
 const verticalPair: SnapPointPosition[][] = [
@@ -70,12 +71,12 @@ export function useGuidelines() {
 
 	function updateGuidelines({
 		nodes,
-		clientPoint,
+		viewportPoint,
 	}: {
 		nodes?: Konva.Node | Konva.Node[];
-		clientPoint?: { x: number; y: number };
+		viewportPoint?: Point;
 	}) {
-		if (!nodes && !clientPoint) {
+		if (!nodes && !viewportPoint) {
 			return;
 		}
 
@@ -208,8 +209,8 @@ export function useGuidelines() {
 			}
 		}
 
-		if (clientPoint) {
-			const point = invertPointToStage(clientPoint);
+		if (viewportPoint) {
+			const point = invertPointToStage(viewportPoint);
 
 			let verticalDistanceLines: Partial<Record<VerticalLineDirection, DistanceLine>> = {};
 			let horizontalDistanceLines: Partial<Record<HorizontalLineDirection, DistanceLine>> = {};

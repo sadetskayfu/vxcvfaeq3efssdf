@@ -1,30 +1,38 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { ColorsRadioGroup, Slider, StrokeStyleRadioGroup } from '@/features/board/ui/forms';
+import { useTranslation } from '@/shared/lib/translation';
 import { Popover } from '@/shared/ui/popover';
 import { Separator } from '@/shared/ui/separator';
+import { nodeSelectionStore } from '../../../node-selection';
 import { nodeCustomizationStore } from '../../model';
 import { CornerRadiusSlider } from './corner-radius-slider';
 import { ShapeStrokePopoverTrigger } from './shape-stroke-popover-trigger';
 
-export function ShapeStrokePopover({ anchor }: { anchor?: React.RefObject<HTMLElement | null> }) {
+export function ShapeStrokePopover() {
 	const stroke = useAtomValue(nodeCustomizationStore.getShapeStroke);
-	const isVisibleCornerRadiusSlider = useAtomValue(
-		nodeCustomizationStore.hasShapeSupportsRounding
-	);
+	const isVisibleCornerRadiusSlider = useAtomValue(nodeSelectionStore.hasShapeSupportsRounding);
 
 	const [rgbaColor] = useAtom(
 		nodeCustomizationStore.getColor({ value: stroke.color, opacity: stroke.opacity })
 	);
 
-	const setStroke = useSetAtom(nodeCustomizationStore.setShapeStroke);
+	const setShapeStyles = useSetAtom(nodeCustomizationStore.setShapeStyles);
+
+	const { t } = useTranslation();
 
 	return (
 		<Popover.Root>
 			<ShapeStrokePopoverTrigger strokeColor={rgbaColor} strokeStyle={stroke.style} />
-			<Popover.Popup className="p-3" side="bottom" align='start' anchor={anchor}>
+			<Popover.Popup
+				aria-label={t('Border style, opacity, corners and color')}
+				className="p-3"
+				side="bottom"
+				align="start"
+				sideOffset={13}
+			>
 				<StrokeStyleRadioGroup
 					value={stroke.style}
-					onValueChange={value => setStroke({ strokeStyle: value })}
+					onValueChange={value => setShapeStyles({ strokeStyle: value })}
 					disabled={stroke.color === null}
 				/>
 				<Separator className="my-4" orientation="horizontal" />
@@ -36,7 +44,7 @@ export function ShapeStrokePopover({ anchor }: { anchor?: React.RefObject<HTMLEl
 						max={1}
 						step={0.1}
 						getValue={value => `${value * 100}%`}
-						onValueChange={value => setStroke({ strokeOpacity: value })}
+						onValueChange={value => setShapeStyles({ strokeOpacity: value })}
 						disabled={stroke.color === null}
 					/>
 					<Slider
@@ -45,7 +53,7 @@ export function ShapeStrokePopover({ anchor }: { anchor?: React.RefObject<HTMLEl
 						min={1}
 						max={10}
 						step={1}
-						onValueChange={value => setStroke({ strokeWidth: value })}
+						onValueChange={value => setShapeStyles({ strokeWidth: value })}
 						disabled={stroke.color === null}
 					/>
 					{isVisibleCornerRadiusSlider && <CornerRadiusSlider />}
@@ -53,7 +61,7 @@ export function ShapeStrokePopover({ anchor }: { anchor?: React.RefObject<HTMLEl
 				<Separator className="my-4" orientation="horizontal" />
 				<ColorsRadioGroup
 					color={stroke.color}
-					onColorChange={value => setStroke({ strokeColor: value })}
+					onColorChange={value => setShapeStyles({ strokeColor: value })}
 				/>
 			</Popover.Popup>
 		</Popover.Root>

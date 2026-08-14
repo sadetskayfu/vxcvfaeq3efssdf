@@ -16,6 +16,7 @@ export function SelectPopup(props: SelectPopup.Props) {
 		className,
 		backdrop,
 		arrow,
+		sideOffset,
 		side,
 		align,
 		anchor,
@@ -37,7 +38,7 @@ export function SelectPopup(props: SelectPopup.Props) {
 					bottom: POPUP_COLLISION_PADDING_BLOCK,
 				}}
 				arrowPadding={POPUP_ARROW_PADDING}
-				sideOffset={arrow ? POPUP_SIDE_OFFSET_WITH_ARROW : POPUP_SIDE_OFFSET}
+				sideOffset={sideOffset ?? (arrow ? POPUP_SIDE_OFFSET_WITH_ARROW : POPUP_SIDE_OFFSET)}
 				side={side}
 				align={align}
 				anchor={anchor}
@@ -72,7 +73,7 @@ export function SelectPopup(props: SelectPopup.Props) {
 
 export namespace SelectPopup {
 	export type Props = BaseSelect.Popup.Props &
-		Pick<BaseSelect.Positioner.Props, 'side' | 'align' | 'anchor'> & {
+		Pick<BaseSelect.Positioner.Props, 'side' | 'align' | 'anchor' | 'sideOffset'> & {
 			backdrop?: boolean;
 			arrow?: boolean;
 			anchorWidth?: boolean;

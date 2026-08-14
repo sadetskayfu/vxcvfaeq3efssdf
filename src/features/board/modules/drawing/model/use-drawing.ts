@@ -5,7 +5,7 @@ import { boardStore } from '@/features/board/model';
 import { isMetaKey } from '@/shared/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { backgroundStore } from '../../background';
-import { nodesStore } from '../../nodes';
+import { nodeCreationStore } from '../../node-creation';
 import { getSnapThreshold } from '../../snappable';
 import { simplifyPath } from './helpers/simplify-path';
 import { drawingStore } from './store';
@@ -16,7 +16,7 @@ export function useDrawing() {
 	const [drawingPoints, setDrawingPoints] = useAtom(drawingStore.drawingPointsAtom);
 	const mode = useAtomValue(boardStore.modeAtom);
 	const zoom = useAtomValue(backgroundStore.zoomAtom);
-	const createDrawnLine = useSetAtom(nodesStore.createDrawnLine);
+	const createDrawnLine = useSetAtom(nodeCreationStore.createDrawnLine);
 
 	const [isDrawing, setIsDrawing] = useAtom(drawingStore.isDrawingAtom);
 	const lastPointRef = React.useRef<Point | null>(null);
@@ -107,12 +107,12 @@ export function useDrawing() {
 	});
 
 	React.useEffect(() => {
-		if (mode !== 'pen') {
+		if (isDrawing && mode !== 'pen') {
 			setIsDrawing(false);
 			setDrawingPoints([]);
 			lastPointRef.current = null;
 		}
-	}, [mode]);
+	}, [mode, isDrawing]);
 
 	React.useEffect(() => {
 		if (isDrawing) {

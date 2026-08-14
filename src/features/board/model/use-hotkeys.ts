@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { applyHotkey } from '@/shared/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { drawingStore } from '../modules/drawing';
@@ -23,8 +23,8 @@ export function useHotkeys() {
 	const selectDrawingPreset = useSetAtom(drawingStore.activeDrawingPresetIndexAtom);
 	const setOpenedPopover = useSetAtom(boardStore.openedPopoverAtom);
 	const setIsOpenContextMenu = useSetAtom(boardStore.isOpenContextMenuAtom);
-	const [isNodeDragging] = useAtom(nodesStore.isNodesDraggingAtom);
-	const [isNodeTransformating] = useAtom(nodesStore.isNodesTransformatingAtom);
+	const isNodeDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
+	const isNodeTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
 
 	const handleHotkeys = useStableCallback((event: React.KeyboardEvent) => {
 		if (event.repeat || isNodeDragging || isNodeTransformating) {
@@ -93,6 +93,15 @@ export function useHotkeys() {
 				toggleMode('eraser', false);
 			},
 			HOTKEYS['eraser']
+		);
+		applyHotkey(
+			event,
+			() => {
+				setOpenedPopover(null);
+				setIsOpenContextMenu(false);
+				toggleMode('text', false);
+			},
+			HOTKEYS['text-creation']
 		);
 
 		applyHotkey(event, undo, HOTKEYS['undo']);

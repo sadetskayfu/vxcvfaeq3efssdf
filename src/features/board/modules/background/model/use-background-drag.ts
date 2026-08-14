@@ -10,6 +10,7 @@ import { backgroundStore } from './store';
 import type { Position } from '@/features/board/types';
 import type { AnimationPlaybackControls } from 'framer-motion';
 import type Konva from 'konva';
+import { nodeCreationStore } from '../../node-creation';
 
 export function useBackgroundDrag() {
 	const [isDragging, setIsDragging] = useAtom(backgroundStore.isBackgroundDraggingAtom);
@@ -21,7 +22,7 @@ export function useBackgroundDrag() {
 
 	const isNodesDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
 	const isNodesTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
-	const isCreatingFromSelection = useAtomValue(nodesStore.isCreatingFromSelectionAtom);
+	const isNodeCreation = useAtomValue(nodeCreationStore.isNodeCreation);
 
 	const isSelection = useAtomValue(nodeSelectionStore.isSelectionAtom);
 
@@ -46,7 +47,7 @@ export function useBackgroundDrag() {
 			isNodesDragging ||
 			isNodesTransformating ||
 			isSelection ||
-			isCreatingFromSelection ||
+			isNodeCreation ||
 			(event.evt.button !== 0 && event.evt.button !== 2) ||
 			(event.evt.button === 0 && mode !== 'idle')
 		) {

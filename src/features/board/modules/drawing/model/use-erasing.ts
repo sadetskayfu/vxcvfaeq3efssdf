@@ -197,11 +197,11 @@ export function useErasing() {
 	}, [isErasing]);
 
 	React.useEffect(() => {
-		if (mode !== 'eraser') {
+		if (isErasing && mode !== 'eraser') {
 			setIsErasing(false);
 			setTrailPoints([]);
 		}
-	}, [mode]);
+	}, [mode, isErasing]);
 
 	React.useEffect(() => {
 		if (isErasing) {

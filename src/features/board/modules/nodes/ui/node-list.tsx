@@ -22,6 +22,8 @@ export const NodeList = React.memo(function NodeList() {
 				};
 
 				switch (node.type) {
+					case 'Text':
+						return <Shape.Text key={node.id} {...props} />
 					case 'Rectangle':
 						return <Shape.Rect key={node.id} {...props} />;
 					case 'Ellipse':

@@ -1,36 +1,37 @@
 import * as React from 'react';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { isEqual } from 'lodash';
 import { useBoardContext } from '@/features/board/board-context';
 import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { backgroundStore } from '../../background';
 import { useGuidelines } from '../../guidlines';
+import { nodeCustomizationStore } from '../../node-customization';
 import { nodeSelectionStore } from '../../node-selection';
 import {
-	checkMinShapeSize,
+	adjustShapeSize,
+	isKonvaEllipse,
 	isKonvaGroup,
 	isKonvaLine,
 	isKonvaShape,
-	isLine,
-	isShape,
+	isLineNode,
 	nodesStore,
 	transformPoints,
 } from '../../nodes';
 import { useSnappable } from '../../snappable';
-import {
-	isCenterAnchorsDisabled as getIsCenterAnchorsDisabled,
-	getTransformerRect,
-} from '../helpers';
+import { getEnabledAnchors, getTransformerRect } from '../helpers';
 import { transformerStore } from './store';
-import type { LinePoint } from '../../nodes';
+import type { LinePoint, NodeType } from '../../nodes';
 import type Konva from 'konva';
+import { roundToStep } from '@/shared/helpers';
 
 export function useTransformer() {
 	const [isTransformer, setIsTransformer] = useAtom(transformerStore.isTransformerAtom);
-	const setTransformerRect = useSetAtom(transformerStore.transformerRectAtom);
-	const setTransformerNodesSize = useSetAtom(transformerStore.transformerNodesSizeAtom);
+	const setTransformerRect = useSetAtom(transformerStore.setTransformerRect);
+	const setTransformerNodesSize = useSetAtom(transformerStore.setTransformerNodeSize);
 	const setTransformerRotation = useSetAtom(transformerStore.transformerRotationAtom);
 
+	const nodes = useAtomValue(nodesStore.nodesAtom);
 	const selectedNodeIds = useAtomValue(nodeSelectionStore.selectedNodeIdsAtom);
 	const selectedNodes = useAtomValue(nodeSelectionStore.getSelectedNodes);
 	const isSoloLineSelected = useAtomValue(nodeSelectionStore.isSoloLineSelected);
@@ -46,18 +47,21 @@ export function useTransformer() {
 	const isBackgroundDragAnimating = useAtomValue(backgroundStore.isBackgroundDragAnimatingAtom);
 	const hasBackgroundDragged = useAtomValue(backgroundStore.hasBackgroundDraggedAtom);
 
+	const hasEditableNode = useAtomValue(nodeCustomizationStore.hasEditableNode);
+	const setEditableNodeId = useSetAtom(nodeCustomizationStore.editableNodeIdAtom);
 	const setOpenedContextMenu = useSetAtom(boardStore.openedContextMenuAtom);
 
 	const { stageRef, transformerRef, nodeRefs, selectionOverlayRefs } = useBoardContext();
 	const { applyPointSnap, applyRectSnap } = useSnappable();
 	const { updateGuidelines, clearGuidelines } = useGuidelines();
 
-	const isCenterAnchorsDisabled = React.useMemo(
-		() => getIsCenterAnchorsDisabled(selectedNodes),
-		[selectedNodes]
+	const enabledAnchors = React.useMemo(() => getEnabledAnchors(selectedNodes), [selectedNodes]);
+
+	const initialNodeSizeRefs = React.useRef<Map<string, { width: number; height: number }>>(
+		new Map()
 	);
 
-	const isVisible = !isSoloLineSelected;
+	const isVisible = !isSoloLineSelected && !hasEditableNode;
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (event.evt.button !== 0) {
@@ -87,7 +91,8 @@ export function useTransformer() {
 
 		const allIntersections = stage.getAllIntersections(position);
 
-		let nodeId: string | null = null;
+		let nodeId: string | undefined;
+		let nodeType: NodeType | undefined;
 
 		allIntersections.forEach(shape => {
 			const parent = shape.getParent();
@@ -95,6 +100,7 @@ export function useTransformer() {
 			nodeRefs.current.forEach(node => {
 				if (isKonvaGroup(parent) ? node === parent : node === shape) {
 					nodeId = node.id();
+					nodeType = node.name() as NodeType;
 					return;
 				}
 			});
@@ -110,10 +116,12 @@ export function useTransformer() {
 			!event.evt.ctrlKey &&
 			!event.evt.shiftKey
 		) {
-			return;
+			if (nodeType === 'Text' || nodeType === 'Rectangle' || nodeType === 'Ellipse') {
+				setEditableNodeId(nodeId);
+			}
+		} else {
+			selectNodes([nodeId], event.evt.ctrlKey || event.evt.shiftKey ? 'toggle' : 'replace');
 		}
-
-		selectNodes([nodeId], event.evt.ctrlKey || event.evt.shiftKey ? 'toggle' : 'replace');
 	});
 
 	const handleDragStart = useStableCallback(() => {
@@ -126,15 +134,15 @@ export function useTransformer() {
 		const nodeIds = new Set<string>();
 		const position = transformer.position();
 		const size = transformer.size();
-		const snappedPosition = applyRectSnap(position, {
+		const { snappedViewportPoint } = applyRectSnap(position, {
 			x: position.x,
 			y: position.y,
 			width: size.width,
 			height: size.height,
 		});
 
-		const diffX = position.x - snappedPosition.x;
-		const diffY = position.y - snappedPosition.y;
+		const diffX = position.x - snappedViewportPoint.x;
+		const diffY = position.y - snappedViewportPoint.y;
 
 		transformer.nodes().forEach(node => {
 			const id = node.id();
@@ -166,15 +174,15 @@ export function useTransformer() {
 
 		const position = transformer.position();
 		const size = transformer.size();
-		const snappedPosition = applyRectSnap(position, {
+		const { snappedViewportPoint } = applyRectSnap(position, {
 			x: position.x,
 			y: position.y,
 			width: size.width,
 			height: size.height,
 		});
 
-		const diffX = position.x - snappedPosition.x;
-		const diffY = position.y - snappedPosition.y;
+		const diffX = position.x - snappedViewportPoint.x;
+		const diffY = position.y - snappedViewportPoint.y;
 
 		transformer.nodes().forEach(node => {
 			const overlay = selectionOverlayRefs.current.get(node.id());
@@ -206,49 +214,66 @@ export function useTransformer() {
 			updatedNodesRecord[node.id()] = node;
 		});
 
-		updateNodes({
-			nodes: prev =>
-				prev.map(node => {
-					const updatedNode = updatedNodesRecord[node.id];
+		let hasChanged: boolean = false;
 
-					if (!updatedNode) {
-						return node;
-					}
+		const updatedNodes = nodes.map(node => {
+			const updatedNode = updatedNodesRecord[node.id];
 
-					const x = updatedNode.x();
-					const y = updatedNode.y();
+			if (!updatedNode) {
+				return node;
+			}
 
-					if (isKonvaLine(updatedNode) && isLine(node)) {
-						const overlay = selectionOverlayRefs.current.get(node.id);
-						const points = transformPoints(updatedNode.points());
-						const oldPoints = node.points;
-						const newPoints: LinePoint[] = [];
+			const x = updatedNode.x();
+			const y = updatedNode.y();
 
-						for (let i = 0; i < points.length; i++) {
-							const oldPoint = oldPoints[i];
-							const point = points[i];
+			if (isLineNode(node)) {
+				if (!isKonvaLine(updatedNode)) {
+					return node;
+				}
 
-							newPoints.push({ ...oldPoint, x: point.x + x, y: point.y + y });
-						}
+				const overlay = selectionOverlayRefs.current.get(node.id);
+				const points = transformPoints(updatedNode.points());
+				const oldPoints = node.points;
+				const newPoints: LinePoint[] = [];
 
-						const flatPoints = newPoints.flatMap(point => [point.x, point.y]);
+				for (let i = 0; i < points.length; i++) {
+					const oldPoint = oldPoints[i];
+					const point = points[i];
 
-						updatedNode.x(0);
-						updatedNode.y(0);
-						updatedNode.points(flatPoints);
+					newPoints.push({ ...oldPoint, x: point.x + x, y: point.y + y });
+				}
 
-						if (isKonvaLine(overlay)) {
-							overlay.x(0);
-							overlay.y(0);
-							overlay.points(flatPoints);
-						}
+				const flatPoints = newPoints.flatMap(point => [point.x, point.y]);
 
-						return { ...node, points: newPoints };
-					}
+				updatedNode.x(0);
+				updatedNode.y(0);
+				updatedNode.points(flatPoints);
 
-					return { ...node, x, y };
-				}),
+				if (isKonvaLine(overlay)) {
+					overlay.x(0);
+					overlay.y(0);
+					overlay.points(flatPoints);
+				}
+
+				if (isEqual(node.points, newPoints)) {
+					return node;
+				}
+
+				return { ...node, points: newPoints };
+			} else {
+				if (node.x === x && node.y === y) {
+					return node;
+				}
+
+				hasChanged = true;
+
+				return { ...node, x, y };
+			}
 		});
+
+		if (hasChanged) {
+			updateNodes({ nodes: updatedNodes });
+		}
 
 		clearGuidelines();
 		setTransformativeNodeIds(new Set());
@@ -272,16 +297,17 @@ export function useTransformer() {
 		transformer.nodes().forEach(node => {
 			const id = node.id();
 
-			if (!isRotate) {
-				if (isKonvaLine(node)) {
-					node.strokeEnabled(false);
-				}
+			if (isKonvaGroup(node)) {
+				const type = node.name() as NodeType;
 
-				if (isKonvaGroup(node)) {
-					const border = node.findOne(`#${id}__border`);
+				if (type === 'Rectangle' || type === 'Ellipse') {
+					const shape = node.findOne(`#${id}__shape`);
 
-					if (isKonvaShape(border)) {
-						border.strokeEnabled(false);
+					if (shape) {
+						initialNodeSizeRefs.current.set(id, {
+							width: shape.width(),
+							height: shape.height(),
+						});
 					}
 				}
 			}
@@ -318,16 +344,55 @@ export function useTransformer() {
 
 		transformer.nodes().forEach(node => {
 			const id = node.id();
+			const type = node.name() as NodeType;
 			const overlay = selectionOverlayRefs.current.get(id);
 
+			node.setAttrs({
+				skewX: 0,
+				skewY: 0,
+			});
+
 			if (overlay) {
-				overlay.x(node.x());
-				overlay.y(node.y());
-				overlay.scaleX(node.scaleX());
-				overlay.scaleY(node.scaleY());
-				overlay.skewX(node.skewX());
-				overlay.skewY(node.skewY());
-				overlay.rotation(node.rotation());
+				overlay.setAttrs({
+					x: node.x(),
+					y: node.y(),
+					scaleX: node.scaleX(),
+					scaleY: type === 'Text' ? 1 : node.scaleY(),
+					rotation: node.rotation(),
+				});
+			}
+
+			if (isKonvaGroup(node)) {
+				const initialSize = initialNodeSizeRefs.current.get(id);
+				const scale = node.scale();
+				const shape = node.findOne(`#${id}__shape`);
+
+				if (initialSize) {
+					switch (type) {
+						case 'Rectangle':
+							if (isKonvaShape(shape)) {
+								shape.setAttrs({
+									width: initialSize.width * scale.x,
+									height: initialSize.height * scale.y,
+									scaleX: 1 / scale.x,
+									scaleY: 1 / scale.y,
+								});
+							}
+
+							break;
+						case 'Ellipse':
+							if (isKonvaEllipse(shape)) {
+								shape.setAttrs({
+									radiusX: (initialSize.width / 2) * scale.x,
+									radiusY: (initialSize.height / 2) * scale.y,
+									scaleX: 1 / scale.x,
+									scaleY: 1 / scale.y,
+								});
+							}
+
+							break;
+					}
+				}
 			}
 		});
 
@@ -361,120 +426,212 @@ export function useTransformer() {
 			updatedNodesRecord[node.id()] = node;
 		});
 
-		updateNodes({
-			nodes: prev =>
-				prev.map(node => {
-					const updatedNode = updatedNodesRecord[node.id];
+		let hasChanged: boolean = false;
 
-					if (!updatedNode) {
-						return node;
-					}
+		const updatedNodes = nodes.map(node => {
+			const updatedNode = updatedNodesRecord[node.id];
 
-					const overlay = selectionOverlayRefs.current.get(node.id);
+			if (!updatedNode) {
+				return node;
+			}
 
-					if (isKonvaGroup(updatedNode)) {
-						const x = updatedNode.x();
-						const y = updatedNode.y();
-						const scaleX = updatedNode.scaleX();
-						const scaleY = updatedNode.scaleY();
-						const rotation = updatedNode.rotation();
+			const overlay = selectionOverlayRefs.current.get(node.id);
 
-						if (node.type === 'DrawnLine') {
-							return { ...node, x, y, scaleX, scaleY, rotation };
+			if (isKonvaGroup(updatedNode)) {
+				const x = roundToStep(updatedNode.x(), 0.01);
+				const y = roundToStep(updatedNode.y(), 0.01);
+				const rotation = roundToStep(updatedNode.rotation(), 0.01);
+				const scaleX = updatedNode.scaleX()
+				const scaleY = updatedNode.scaleY()
+
+				const shape = updatedNode.findOne(`#${node.id}__shape`);
+
+				switch (node.type) {
+					case 'DrawnLine':
+						if (
+							node.x === x &&
+							node.y === y &&
+							node.scaleX === scaleX &&
+							node.scaleY === scaleY &&
+							node.rotation === rotation
+						) {
+							return node;
 						}
 
-						const shape = updatedNode.findOne(`#${node.id}__shape`);
-						const border = updatedNode.findOne(`#${node.id}__border`);
+						hasChanged = true;
 
-						if (isShape(node) && isKonvaShape(shape)) {
-							const width = Math.abs(shape.width() * scaleX);
-							const height = Math.abs(shape.height() * scaleY);
+						return { ...node, x, y, scaleX, scaleY, rotation };
+					case 'Text':
+						updatedNode.setAttrs({
+							scaleX: 1,
+							scaleY: 1,
+						});
+						if (overlay) {
+							overlay.setAttrs({
+								scaleX: 1,
+								scaleY: 1,
+							});
+						}
 
-							const size = checkMinShapeSize(width, height, node.strokeWidth);
+						const width = roundToStep(Math.max(node.width * scaleX, 8), 0.01)
+						const fontSize = roundToStep(Math.max(node.fontSize * scaleY, 8), 0.01)
 
-							updatedNode.scaleX(1);
-							updatedNode.scaleY(1);
+						if (
+							node.width === width &&
+							node.x === x &&
+							node.y === y &&
+							node.rotation === rotation &&
+							node.fontSize === fontSize
+						) {
+							return node;
+						}
 
-							if (overlay) {
-								overlay.scaleX(1);
-								overlay.scaleY(1);
-							}
+						hasChanged = true;
 
-							if (isKonvaShape(border)) {
-								border.strokeEnabled(true);
-							}
+						return { ...node, width, x, y, rotation, fontSize };
+					case 'Rectangle':
+					case 'Ellipse':
+						updatedNode.setAttrs({
+							scaleX: 1,
+							scaleY: 1,
+						});
+
+						if (overlay) {
+							overlay.setAttrs({
+								scaleX: 1,
+								scaleY: 1,
+							});
+						}
+
+						if (shape) {
+							const width = roundToStep(shape.width(), 0.01);
+							const height = roundToStep(shape.height(), 0.01);
+							const adjustedSize = adjustShapeSize({
+								width,
+								height,
+								strokeWidth: node.strokeWidth,
+							});
+
+							shape.setAttrs({
+								scaleX: 1,
+								scaleY: 1,
+								width: adjustedSize.width,
+								height: adjustedSize.height,
+							});
 
 							if (node.type === 'Ellipse') {
+								const radiusX = adjustedSize.width / 2;
+								const radiusY = adjustedSize.height / 2;
+
+								if (
+									node.radiusX === radiusX &&
+									node.radiusY === radiusY &&
+									node.x === x &&
+									node.y === y &&
+									node.rotation === rotation
+								) {
+									return node;
+								}
+
+								hasChanged = true;
+
 								return {
 									...node,
-									radiusX: size.width / 2,
-									radiusY: size.height / 2,
+									radiusX: adjustedSize.width / 2,
+									radiusY: adjustedSize.height / 2,
 									x,
 									y,
 									rotation,
 								};
 							}
 
-							// Other shape nodes
+							if (
+								node.width === adjustedSize.width &&
+								node.height === adjustedSize.height &&
+								node.x === x &&
+								node.y === y &&
+								node.rotation === rotation
+							) {
+								return node;
+							}
+
+							hasChanged = true;
+
 							return {
 								...node,
-								width: size.width,
-								height: size.height,
+								width: adjustedSize.width,
+								height: adjustedSize.height,
 								x,
 								y,
 								rotation,
 							};
 						}
-					}
 
-					if (isKonvaLine(updatedNode) && isLine(node)) {
-						const transform = updatedNode.getTransform();
-						const points = transformPoints(updatedNode.points());
-						const oldPoints = node.points;
-						const newPoints: LinePoint[] = [];
+						break;
+				}
+			}
 
-						for (let i = 0; i < points.length; i++) {
-							const oldPoint = oldPoints[i];
-							const point = transform.point(points[i]);
+			if (isKonvaLine(updatedNode) && isLineNode(node)) {
+				const transform = updatedNode.getTransform();
+				const points = transformPoints(updatedNode.points());
+				const oldPoints = node.points;
+				const newPoints: LinePoint[] = [];
 
-							newPoints.push({ ...oldPoint, ...point });
-						}
+				for (let i = 0; i < points.length; i++) {
+					const oldPoint = oldPoints[i];
+					const point = transform.point(points[i]);
 
-						const flatPoints = newPoints.flatMap(point => [point.x, point.y]);
+					newPoints.push({ ...oldPoint, ...point });
+				}
 
-						if (isKonvaLine(overlay)) {
-							overlay.x(0);
-							overlay.y(0);
-							overlay.scaleX(1);
-							overlay.scaleY(1);
-							overlay.skewX(0);
-							overlay.skewY(0);
-							overlay.rotation(0);
-							overlay.points(flatPoints);
-						}
+				const flatPoints = newPoints.flatMap(point => [point.x, point.y]);
 
-						updatedNode.x(0);
-						updatedNode.y(0);
-						updatedNode.scaleX(1);
-						updatedNode.scaleY(1);
-						updatedNode.skewX(0);
-						updatedNode.skewY(0);
-						updatedNode.rotation(0);
-						updatedNode.points(flatPoints);
-						updatedNode.strokeEnabled(true);
+				if (isKonvaLine(overlay)) {
+					overlay.setAttrs({
+						x: 0,
+						y: 0,
+						scaleX: 1,
+						scaleY: 1,
+						skewX: 0,
+						skewY: 0,
+						rotation: 0,
+						points: flatPoints,
+					});
+				}
 
-						return { ...node, points: newPoints };
-					}
+				updatedNode.setAttrs({
+					x: 0,
+					y: 0,
+					scaleX: 1,
+					scaleY: 1,
+					skewX: 0,
+					skewY: 0,
+					rotation: 0,
+					points: flatPoints,
+				});
 
+				if (isEqual(node.points, newPoints)) {
 					return node;
-				}),
+				}
+
+				hasChanged = true;
+
+				return { ...node, points: newPoints };
+			}
+
+			return node;
 		});
+
+		if (hasChanged) {
+			updateNodes({ nodes: updatedNodes });
+		}
 
 		clearGuidelines();
 		setTransformativeNodeIds(new Set());
 		setIsNodeTransformating(false);
 		setTransformerNodesSize(null);
 		setTransformerRotation(null);
+		initialNodeSizeRefs.current.clear();
 
 		console.log('Transformer: handleTransformEnd');
 	});
@@ -501,6 +658,14 @@ export function useTransformer() {
 
 			transformerRef.current.nodes(nodes);
 
+			setTimeout(() => {
+				const transformer = transformerRef.current;
+
+				if (transformer) {
+					transformer.forceUpdate();
+				}
+			}, 0);
+
 			setTransformerRect(getTransformerRect(transformerRef.current));
 			setIsTransformer(true);
 		}
@@ -519,7 +684,7 @@ export function useTransformer() {
 
 	return {
 		isVisible,
-		isCenterAnchorsDisabled,
+		enabledAnchors,
 		handleClick,
 		handlePointerDown,
 		handlePointerUp,

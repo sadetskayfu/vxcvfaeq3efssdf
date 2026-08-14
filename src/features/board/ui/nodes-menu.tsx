@@ -11,8 +11,10 @@ import { nodesStore } from '../modules/nodes';
 export function NodesMenu({ anchor }: { anchor?: React.RefObject<HTMLElement | null> }) {
 	const hasCopiedLineStyles = useAtomValue(nodeCustomizationStore.hasCopiedLineStyles);
 	const hasCopiedShapeStyles = useAtomValue(nodeCustomizationStore.hasCopiedShapeStyles);
+	const hasCopiedTextNodeStyles = useAtomValue(nodeCustomizationStore.hasCopiedTextNodeStyles);
 	const hasSelectedLine = useAtomValue(nodeSelectionStore.hasSelectedLine);
 	const hasSelectedShape = useAtomValue(nodeSelectionStore.hasSelectedShape);
+	const hasSelectedTextNode = useAtomValue(nodeSelectionStore.hasSelectedTextNode);
 	const deleteNodes = useSetAtom(nodesStore.deleteNodes);
 	const copyNodes = useSetAtom(nodesStore.copyNodes);
 	const copyStyles = useSetAtom(nodeCustomizationStore.copyStyles);
@@ -21,7 +23,9 @@ export function NodesMenu({ anchor }: { anchor?: React.RefObject<HTMLElement | n
 	const { t } = useTranslation();
 
 	const isPasteStyleEnabled =
-		(hasCopiedLineStyles && hasSelectedLine) || (hasCopiedShapeStyles && hasSelectedShape);
+		(hasCopiedLineStyles && hasSelectedLine) ||
+		(hasCopiedShapeStyles && hasSelectedShape) ||
+		(hasCopiedTextNodeStyles && hasSelectedTextNode);
 
 	return (
 		<Menu.Root modal={false}>
@@ -30,7 +34,7 @@ export function NodesMenu({ anchor }: { anchor?: React.RefObject<HTMLElement | n
 					<Icon.EllipsisVertical />
 				</Menu.Trigger>
 			</Tooltip>
-			<Menu.Popup className="p-2" side="right" align='start' anchor={anchor}>
+			<Menu.Popup className="p-2" side="right" align="start" anchor={anchor}>
 				<Menu.Item className="justify-between gap-x-10" onClick={copyNodes}>
 					{t('Copy')}
 					<span className="text-neutral-500 text-xs">Ctrl + C</span>
