@@ -1,30 +1,30 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
-import { Group, Rect as KonvaRect } from 'react-konva';
+import { Ellipse, Group } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
 import { isNotEmptyText } from '@/shared/ui/editable';
 import { nodeCustomizationStore } from '../../../node-customization';
-import { isEllipseNode, isShapeNode } from '../../helpers';
+import { isEllipseNode } from '../../helpers';
 import { nodesStore } from '../../model';
 import { ShapeBorder } from './shape-border';
 import { ShapeText } from './shape-text';
-import type { ShapeProps } from './shape-props';
+import type { NodeProps } from './node-props';
 
-export const Rect = React.memo(function Rect({ id, ...otherProps }: ShapeProps) {
+export const EllipseNode = React.memo(function EllipseNode({ id, ...otherProps }: NodeProps) {
 	const node = useAtomValue(nodesStore.getNodeById(id));
 
-	const isRect = isShapeNode(node) && !isEllipseNode(node);
+	const isEllipse = isEllipseNode(node);
 
 	const color = useAtomValue(
 		nodeCustomizationStore.getColor({
-			value: isRect ? node.color : null,
-			opacity: isRect ? node.opacity : 1,
+			value: isEllipse ? node.color : null,
+			opacity: isEllipse ? node.opacity : 1,
 		})
 	);
 
 	const { setNodeRef } = useBoardContext();
 
-	if (!isRect) {
+	if (!isEllipse) {
 		return null;
 	}
 
@@ -32,19 +32,20 @@ export const Rect = React.memo(function Rect({ id, ...otherProps }: ShapeProps) 
 		<Group
 			ref={ref => setNodeRef(id, ref)}
 			id={id}
+			name={node.type}
 			x={node.x}
 			y={node.y}
 			rotation={node.rotation}
 			draggable={true}
-			name={node.type}
 			{...otherProps}
 		>
-			<KonvaRect
+			<Ellipse
 				id={`${id}__shape`}
-				width={node.width}
-				height={node.height}
+				x={node.radiusX}
+				y={node.radiusY}
+				radiusX={node.radiusX}
+				radiusY={node.radiusY}
 				fill={color}
-				cornerRadius={node.cornerRadius}
 			/>
 			{node.strokeColor !== null && <ShapeBorder id={id} />}
 			{isNotEmptyText(node.text) && <ShapeText id={id} />}

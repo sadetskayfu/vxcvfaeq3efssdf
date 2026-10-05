@@ -31,7 +31,7 @@ export function WindowSizeProvider({ children }: { children: React.ReactNode }) 
 	}, []);
 
 	const contextValue: WindowSizeContext = React.useMemo(
-		() => ({ width: windowSize.width, height: windowSize.height }),
+		() => ({ windowWidth: windowSize.width, windowHeight: windowSize.height }),
 		[windowSize]
 	);
 

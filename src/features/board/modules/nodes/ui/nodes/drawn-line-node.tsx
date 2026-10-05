@@ -5,9 +5,9 @@ import { useBoardContext } from '@/features/board/board-context';
 import { nodeCustomizationStore } from '../../../node-customization';
 import { getLineDash, isDrawnLineNode } from '../../helpers';
 import { nodesStore } from '../../model';
-import type { ShapeProps } from './shape-props';
+import type { NodeProps } from './node-props';
 
-export const DrawnLine = React.memo(function DrawnLine({ id, ...otherProps }: ShapeProps) {
+export const DrawnLineNode = React.memo(function DrawnLineNode({ id, ...otherProps }: NodeProps) {
 	const node = useAtomValue(nodesStore.getNodeById(id));
 	const isDrawnLine = isDrawnLineNode(node);
 	const color = useAtomValue(
@@ -27,13 +27,13 @@ export const DrawnLine = React.memo(function DrawnLine({ id, ...otherProps }: Sh
 		<Group
 			ref={ref => setNodeRef(id, ref)}
 			id={id}
+			name={node.type}
 			x={node.x}
 			y={node.y}
 			scaleX={node.scaleX}
 			scaleY={node.scaleY}
 			rotation={node.rotation}
 			draggable={true}
-			name={node.type}
 			{...otherProps}
 		>
 			{node.points.map((points, index) => (
@@ -45,7 +45,6 @@ export const DrawnLine = React.memo(function DrawnLine({ id, ...otherProps }: Sh
 					tension={0.5}
 					lineCap="round"
 					lineJoin="round"
-					perfectDrawEnabled={false}
 					dash={getLineDash(node.strokeStyle, node.strokeWidth, true)}
 				/>
 			))}

@@ -21,6 +21,12 @@ export const getDrawnLineNodes = atom(get => {
 	return nodes.filter(node => node.type === 'DrawnLine');
 });
 
+export const getFrameNodes = atom(get => {
+	const nodes = get(nodesAtom);
+
+	return nodes.filter(node => node.type === 'Frame');
+})
+
 export const hasCopiedNodes = atom(get => {
 	const copiedNodes = get(copiedNodesAtom);
 

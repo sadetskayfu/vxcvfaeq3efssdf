@@ -1,20 +1,20 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
-import { Line as KonvaLine } from 'react-konva';
+import { Line } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
 import { backgroundStore } from '../../../background';
 import { nodeCustomizationStore } from '../../../node-customization';
 import { nodeSelectionStore } from '../../../node-selection';
 import { getLineDash, isLineNode } from '../../helpers';
 import { nodesStore } from '../../model';
-import type { ShapeProps } from './shape-props';
+import type { NodeProps } from './node-props';
 
-export const Line = React.memo(function Line({ id, ...otherProps }: ShapeProps) {
+export const LineNode = React.memo(function LineNode({ id, ...otherProps }: NodeProps) {
 	const node = useAtomValue(nodesStore.getNodeById(id));
 	const zoom = useAtomValue(backgroundStore.zoomAtom);
 	const isSelected = useAtomValue(nodeSelectionStore.isSelected(id));
 
-	const isLine = isLineNode(node)
+	const isLine = isLineNode(node);
 
 	const strokeColor = useAtomValue(
 		nodeCustomizationStore.getColor({
@@ -32,11 +32,11 @@ export const Line = React.memo(function Line({ id, ...otherProps }: ShapeProps) 
 	const hitStrokeWidth = Math.max(node.strokeWidth, (isSelected ? 30 : 10) / zoom);
 
 	return (
-		<KonvaLine
+		<Line
 			ref={ref => setNodeRef(id, ref)}
 			id={id}
-			draggable={true}
 			name={node.type}
+			draggable={true}
 			stroke={strokeColor}
 			strokeWidth={node.strokeWidth}
 			hitStrokeWidth={hitStrokeWidth}

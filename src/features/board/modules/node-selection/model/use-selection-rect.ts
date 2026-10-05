@@ -5,7 +5,7 @@ import { useBoardContext } from '@/features/board/board-context';
 import { hasMinDragDistance } from '@/features/board/helpers/has-min-drag-distance';
 import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { isDrawnLineNode, isLineNode, nodesStore } from '../../nodes';
+import { isDrawnLineNode, isLineNode, nodesStore, NodeType } from '../../nodes';
 import { lineIntersectsRect } from './helpers';
 import { nodeSelectionStore } from './store';
 import type { Rect, SelectionRect } from '@/features/board/types';
@@ -19,21 +19,23 @@ export function useSelectionRect() {
 	const [candidateNodeIds, setCandidateNodeIds] = useAtom(nodeSelectionStore.candidateNodeIdsAtom);
 	const selectedNodeIds = useAtomValue(nodeSelectionStore.selectedNodeIdsAtom);
 	const selectNodes = useSetAtom(nodeSelectionStore.selectNodes);
+	const clearSelectedNodes = useSetAtom(nodeSelectionStore.clearSelectedNodes);
 
-	const { nodeRefs, invertPointToStage } = useBoardContext();
+	const { nodeRefs, stageRef, invertPointToStage } = useBoardContext();
 
 	const isSelectionRef = React.useRef<boolean>(false);
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (
-			event.target !== event.target.getStage() ||
+			!stageRef.current ||
+			(event.target !== stageRef.current && (event.target.name() as NodeType) !== 'Frame') ||
 			mode !== 'selection' ||
 			event.evt.button !== 0
 		) {
 			return;
 		}
 
-		const position = event.target.getStage().getPointerPosition();
+		const position = stageRef.current.getPointerPosition();
 
 		if (position) {
 			isSelectionRef.current = true;
@@ -51,7 +53,7 @@ export function useSelectionRect() {
 			return;
 		}
 
-		const position = event.target.getStage()?.getPointerPosition();
+		const position = stageRef.current?.getPointerPosition();
 
 		if (!position) {
 			return;
@@ -66,6 +68,10 @@ export function useSelectionRect() {
 			) {
 				setSelectionRect({ ...selectionRect, x2: position.x, y2: position.y });
 				setIsRealSelection(true);
+
+				if (!event.evt.ctrlKey && !event.evt.shiftKey) {
+					clearSelectedNodes();
+				}
 			}
 
 			return;
@@ -78,6 +84,10 @@ export function useSelectionRect() {
 		);
 
 		nodes.forEach(node => {
+			if (node.type === 'Frame') {
+				return;
+			}
+
 			const nodeRef = nodeRefs.current.get(node.id);
 
 			if (!nodeRef) {

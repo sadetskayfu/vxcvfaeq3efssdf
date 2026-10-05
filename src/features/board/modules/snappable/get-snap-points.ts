@@ -21,7 +21,7 @@ export function getSnapPoints(
 
 		const clientRect = node.getClientRect();
 
-		if (!isNodeVisible(clientRect, stage)) {
+		if (!isNodeVisible(clientRect, stage.width(), stage.height())) {
 			return;
 		}
 

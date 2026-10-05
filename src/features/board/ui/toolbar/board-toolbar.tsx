@@ -10,6 +10,7 @@ import { HistoryToolbar } from '../../modules/history';
 import { BoardToolbarDrawingPopover } from './board-toolbar-drawing-popover';
 import { BoardToolbarLinesPopover } from './board-toolbar-lines-popover';
 import { BoardToolbarShapesPopover } from './board-toolbar-shapes-popover';
+import { BoardToolbarFramesPopover } from './board-toolbar-frames-popover';
 
 export const BoardToolbar = React.memo(function BoardToolbar() {
 	const mode = useAtomValue(boardStore.modeAtom);
@@ -69,6 +70,7 @@ export const BoardToolbar = React.memo(function BoardToolbar() {
 					<BoardToolbarShapesPopover anchorRef={toolbarRef} />
 					<BoardToolbarLinesPopover anchorRef={toolbarRef} />
 					<BoardToolbarDrawingPopover anchorRef={toolbarRef} />
+					<BoardToolbarFramesPopover anchorRef={toolbarRef}/>
 				</TooltipGroup>
 			</div>
 			<HistoryToolbar />

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { nodesStore, useNodeList } from '../model';
-import { Shape } from './shapes';
+import { Node } from './nodes';
 
 export const NodeList = React.memo(function NodeList() {
 	const nodes = useAtomValue(nodesStore.nodesAtom);
@@ -12,7 +12,7 @@ export const NodeList = React.memo(function NodeList() {
 	return (
 		<React.Fragment>
 			{nodes.map(node => {
-				const props: Shape.Props = {
+				const props: Node.Props = {
 					id: node.id,
 					onPointerClick: handleClick,
 					onDragStart: handleDragStart,
@@ -23,17 +23,52 @@ export const NodeList = React.memo(function NodeList() {
 
 				switch (node.type) {
 					case 'Text':
-						return <Shape.Text key={node.id} {...props} />
+						return <Node.Text key={node.id} {...props} />;
 					case 'Rectangle':
-						return <Shape.Rect key={node.id} {...props} />;
+						return <Node.Rect key={node.id} {...props} />;
 					case 'Ellipse':
-						return <Shape.Ellipse key={node.id} {...props} />;
+						return <Node.Ellipse key={node.id} {...props} />;
 					case 'DrawnLine':
-						return <Shape.DrawnLine key={node.id} {...props} />;
+						return <Node.DrawnLine key={node.id} {...props} />;
 					case 'Line':
-						return <Shape.Line key={node.id} {...props} />;
+						return <Node.Line key={node.id} {...props} />;
 					case 'Arrow':
-						return <Shape.Arrow key={node.id} {...props} />;
+						return <Node.Arrow key={node.id} {...props} />;
+					case 'Frame':
+						const nodes = node.nodes.map(node => {
+							const props: Node.Props = {
+								id: node.id,
+								onPointerClick: handleClick,
+								onDragStart: handleDragStart,
+								onDragMove: handleDragMove,
+								onDragEnd: handleDragEnd,
+								onPointerUp: handlePointerUp,
+							};
+
+							switch (node.type) {
+								case 'Text':
+									return <Node.Text key={node.id} {...props} />;
+								case 'Rectangle':
+									return <Node.Rect key={node.id} {...props} />;
+								case 'Ellipse':
+									return <Node.Ellipse key={node.id} {...props} />;
+								case 'DrawnLine':
+									return <Node.DrawnLine key={node.id} {...props} />;
+								case 'Line':
+									return <Node.Line key={node.id} {...props} />;
+								case 'Arrow':
+									return <Node.Arrow key={node.id} {...props} />;
+							}
+						});
+
+						return (
+							<React.Fragment key={node.id}>
+								<Node.Frame
+									{...props}
+								/>
+								{nodes}
+							</React.Fragment>
+						);
 				}
 			})}
 		</React.Fragment>

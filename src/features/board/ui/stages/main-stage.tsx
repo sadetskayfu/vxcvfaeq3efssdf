@@ -35,7 +35,7 @@ export const MainStage = React.memo(function MainStage() {
 	const setOpenedContextMenu = useSetAtom(boardStore.openedContextMenuAtom);
 
 	const { stageRef, handleBackgroundDragPointerDown } = useBoardContext();
-	const { width, height } = useWindowSize();
+	const { windowHeight, windowWidth } = useWindowSize();
 
 	useCursor();
 	const { handleSelectionRectPointerDown, handleSelectionRectPointerMove } = useSelectionRect();
@@ -50,8 +50,8 @@ export const MainStage = React.memo(function MainStage() {
 		<Stage
 			className="absolute left-0 top-0 touch-none pointer-events-auto bg-neutral-800"
 			ref={stageRef}
-			width={width}
-			height={height}
+			width={windowWidth}
+			height={windowHeight}
 			onPointerDown={event => {
 				handleBackgroundDragPointerDown(event);
 				handleSelectionRectPointerDown(event);

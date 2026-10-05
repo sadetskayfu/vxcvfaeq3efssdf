@@ -10,9 +10,9 @@ import { isTextNode } from '../../helpers';
 import { nodesStore, TEXT_LINE_HEIGHT } from '../../model';
 import { RichText } from './rich-text';
 import type { ColorValue } from '../../../node-customization';
-import type { ShapeProps } from './shape-props';
+import type { NodeProps } from './node-props';
 
-export const Text = React.memo(function Text({ id, ...otherProps }: ShapeProps) {
+export const TextNode = React.memo(function TextNode({ id, ...otherProps }: NodeProps) {
 	const node = useAtomValue(nodesStore.getNodeById(id));
 	const colors = useAtomValue(myBoardsStore.boardColorsAtom);
 	const isEditing = useAtomValue(nodeCustomizationStore.isNodeEditing(id));
@@ -58,11 +58,14 @@ export const Text = React.memo(function Text({ id, ...otherProps }: ShapeProps) 
         `;
 	}, [node, colors, scaleY, forceUpdate]);
 
-	const updateOverlay = React.useCallback((height: number) => {
-		if (overlayRef) {
-			overlayRef.height(height)
-		}
-	}, [overlayRef])
+	const updateOverlay = React.useCallback(
+		(height: number) => {
+			if (overlayRef) {
+				overlayRef.height(height);
+			}
+		},
+		[overlayRef]
+	);
 
 	if (!isText) {
 		return null;

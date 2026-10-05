@@ -36,6 +36,7 @@ export function useTransformer() {
 	const selectedNodes = useAtomValue(nodeSelectionStore.getSelectedNodes);
 	const isSoloLineSelected = useAtomValue(nodeSelectionStore.isSoloLineSelected);
 	const selectNodes = useSetAtom(nodeSelectionStore.selectNodes);
+	const clearSelectedNodes = useSetAtom(nodeSelectionStore.clearSelectedNodes)
 
 	const updateNodes = useSetAtom(nodesStore.updateNodes);
 	const setIsNodeDragging = useSetAtom(nodesStore.isNodesDraggingAtom);
@@ -118,6 +119,9 @@ export function useTransformer() {
 		) {
 			if (nodeType === 'Text' || nodeType === 'Rectangle' || nodeType === 'Ellipse') {
 				setEditableNodeId(nodeId);
+			}
+			if (nodeType === 'Frame') {
+				clearSelectedNodes()
 			}
 		} else {
 			selectNodes([nodeId], event.evt.ctrlKey || event.evt.shiftKey ? 'toggle' : 'replace');

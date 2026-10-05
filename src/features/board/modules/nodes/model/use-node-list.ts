@@ -10,7 +10,7 @@ import { useSnappable } from '../../snappable';
 import { transformerStore } from '../../transformer';
 import { isKonvaLine, isLineNode, transformPoints } from '../helpers';
 import { nodesStore } from './store';
-import type { LinePoint } from './types';
+import type { LinePoint, NodeType } from './types';
 import type Konva from 'konva';
 import { isEqual } from 'lodash';
 import { roundToStep } from '@/shared/helpers';
@@ -41,6 +41,11 @@ export function useNodeList() {
 
 		if (selectedNodeIds.has(id) && isTransformer) {
 			return;
+		}
+
+		if (node.name() as NodeType === 'Frame') {
+			node.stopDrag()
+			return
 		}
 
 		clearGuidelines();
@@ -157,7 +162,14 @@ export function useNodeList() {
 
 	const handleClick = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (event.evt.button === 0) {
-			const nodeId = event.currentTarget.id();
+			const node = event.currentTarget
+			const nodeId = node.id();
+			const nodeType = node.name() as NodeType
+
+			if (nodeType === 'Frame' && selectedNodeIds.size > 0 && !event.evt.ctrlKey && !event.evt.shiftKey) {
+				clearSelectedNodes()
+				return
+			}
 
 			if (nodeId) {
 				selectNodes([nodeId], event.evt.ctrlKey || event.evt.shiftKey ? 'toggle' : 'replace');

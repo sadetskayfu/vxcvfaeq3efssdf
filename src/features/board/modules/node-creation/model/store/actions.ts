@@ -7,28 +7,38 @@ import { nodeSelectionStore } from '../../../node-selection';
 import { nodesStore } from '../../../nodes';
 import type {
 	DrawnLineNode,
-	EllipseShape,
+	EllipseNode,
+	FrameNode,
 	LineNode,
 	LinePoint,
-	RectangleShape,
+	RectangleNode,
 	TextNode,
 } from '../../../nodes';
 
+export const createFrame = atom(null, (_, set, params: { x: number; y: number; width: number; height: number }) => {
+	const frame: FrameNode = {
+		id: v4(),
+		type: 'Frame',
+		nodes: [],
+		fillColor: null,
+		...params,
+	}
+
+	set(nodesStore.updateNodes, { nodes: prev => [...prev, frame] });
+})
+
 export const createRectangle = atom(
 	null,
-	(get, set, { x, y, height, width }: { x: number; y: number; width: number; height: number }) => {
+	(get, set, params: { x: number; y: number; width: number; height: number }) => {
 		const defaultStyles = get(nodeCustomizationStore.defaultShapeStylesAtom);
 		const id = v4();
 
-		const newNode: RectangleShape = {
+		const newNode: RectangleNode = {
 			id,
 			type: 'Rectangle',
-			x: x,
-			y: y,
-			width: width,
-			height: height,
 			rotation: 0,
 			text: [{ type: 'paragraph', children: [{ text: '' }] }],
+			...params,
 			...defaultStyles,
 		};
 
@@ -42,20 +52,17 @@ export const createEllipse = atom(
 	(
 		get,
 		set,
-		{ x, y, radiusX, radiusY }: { x: number; y: number; radiusX: number; radiusY: number }
+		params: { x: number; y: number; radiusX: number; radiusY: number }
 	) => {
 		const defaultStyles = get(nodeCustomizationStore.defaultShapeStylesAtom);
 
 		const id = v4();
-		const newNode: EllipseShape = {
+		const newNode: EllipseNode = {
 			id,
 			type: 'Ellipse',
-			x,
-			y,
-			radiusX,
-			radiusY,
 			rotation: 0,
 			text: [{ type: 'paragraph', children: [{ text: '' }] }],
+			...params,
 			...omit(defaultStyles, ['cornerRadius']),
 		};
 
@@ -115,18 +122,16 @@ export const createDrawnLine = atom(null, (get, set, points: number[][]) => {
 
 export const createText = atom(
 	null,
-	(get, set, { x, y, width }: { x: number; y: number; width: number }) => {
+	(get, set, params: { x: number; y: number; width: number }) => {
 		const defaultStyles = get(nodeCustomizationStore.defaultTextNodeStylesAtom);
 
 		const id = v4();
 		const newNode: TextNode = {
 			id,
 			type: 'Text',
-			x,
-			y,
-			width,
 			rotation: 0,
 			text: [{ type: 'paragraph', children: [{ text: 'Text' }] }],
+			...params,
 			...defaultStyles,
 		};
 

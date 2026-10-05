@@ -2,8 +2,11 @@ import React from 'react';
 import { useAtomValue } from 'jotai';
 import { Group, Shape } from 'react-konva';
 import { boardStore } from '@/features/board/model';
-import { backgroundStore, useVisibleRect } from '../model';
+import { useWindowSize } from '@/shared/lib/window-size';
+import { getVisibleRect } from '../helpers';
+import { backgroundStore } from '../model';
 import type { Rect } from '@/features/board/types';
+import { useBoardContext } from '@/features/board/board-context';
 
 function getOpacities(zoom: number) {
 	const k = 1.2;
@@ -111,15 +114,19 @@ const LineGridLayer = ({
 
 export const LineGrid = React.memo(function LineGrid() {
 	const { showGrid } = useAtomValue(boardStore.boardSettingsAtom);
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
-	const visibleRect = useVisibleRect();
+	const stageZoom = useAtomValue(backgroundStore.zoomAtom);
+	const stagePosition = useAtomValue(backgroundStore.backgroundPositionAtom);
+
+	const { windowWidth, windowHeight } = useWindowSize();
+
+	const visibleRect = getVisibleRect({ stagePosition, stageZoom, windowWidth, windowHeight });
 
 	if (!showGrid) {
 		return null;
-	}
+	} 
 
 	const steps = [5120, 1280, 320, 80, 20, 5];
-	const opacities = getOpacities(zoom);
+	const opacities = getOpacities(stageZoom);
 	const opacityKeys: (keyof typeof opacities)[] = [
 		'layer0',
 		'layer1',
@@ -137,7 +144,7 @@ export const LineGrid = React.memo(function LineGrid() {
 					step={step}
 					opacity={opacities[opacityKeys[index]]}
 					visibleRect={visibleRect}
-					zoom={zoom}
+					zoom={stageZoom}
 				/>
 			))}
 		</React.Fragment>

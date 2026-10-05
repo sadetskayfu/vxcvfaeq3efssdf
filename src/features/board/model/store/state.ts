@@ -4,6 +4,7 @@ import type {
 	BoardSettings,
 	ContextMenuType,
 	DrawingMode,
+	FrameCreationMode,
 	LineMode,
 	Mode,
 	PopoverType,
@@ -16,6 +17,7 @@ export const boardSettingsAtom = atom<BoardSettings>(DEFAULT_BOARD_SETTINGS);
 export const lastSelectedDrawingMode = atom<DrawingMode>('pen');
 export const lastSelectedShapeMode = atom<ShapeMode>('rectangle');
 export const lastSelectedLineMode = atom<LineMode>('line');
+export const lastFrameCreationModeAtom = atom<FrameCreationMode>('A4 Portrait')
 
 export const openedPopoverAtom = atom<PopoverType | null>(null);
 export const openedContextMenuAtom = atom<ContextMenuType | null>(null);

@@ -42,6 +42,9 @@ export {
 	Eraser,
 	Highlighter,
 	ClipboardPasteIcon,
+	Frame,
+	StickyNote,
 } from 'lucide-react';
 
 export { Corner } from './corner'
+export { Rectangle } from './rectangle'

@@ -1,10 +1,10 @@
 import * as React from 'react';
-import { Shape } from 'react-konva';
+import { Rect, Shape } from 'react-konva';
 import { drawLayout, layout } from 'render-tag';
 import type { ShapeConfig } from 'konva/lib/Shape';
 import type { LayoutResult } from 'render-tag';
 
-export const RichText = React.memo(function RichText({
+export function RichText({
 	id,
 	html,
 	width,
@@ -42,7 +42,7 @@ export const RichText = React.memo(function RichText({
 	}, [html, width, maxHeight, onTextHeightChange]);
 
 	if (!layoutResult) {
-		return null;
+		return <Rect width={width}/>
 	}
 
 	return (
@@ -78,4 +78,4 @@ export const RichText = React.memo(function RichText({
 			{...otherProps}
 		/>
 	);
-});
+}
