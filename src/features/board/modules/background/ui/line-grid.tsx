@@ -6,7 +6,6 @@ import { useWindowSize } from '@/shared/lib/window-size';
 import { getVisibleRect } from '../helpers';
 import { backgroundStore } from '../model';
 import type { Rect } from '@/features/board/types';
-import { useBoardContext } from '@/features/board/board-context';
 
 function getOpacities(zoom: number) {
 	const k = 1.2;

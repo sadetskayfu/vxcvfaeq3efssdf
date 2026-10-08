@@ -6,10 +6,9 @@ import { Icon } from '@/shared/ui/icons';
 import { Key } from '@/shared/ui/key';
 import { Popover } from '@/shared/ui/popover';
 import { Tooltip } from '@/shared/ui/tooltip';
-import { isFrameCreationMode } from '../../helpers/is-frame-creation-mode';
+import { isFrameMode } from '../../helpers/is-frame-mode';
 import { boardStore } from '../../model';
-import { useFrameCreation } from '../../modules/node-creation';
-import { FRAME_RATIO_KEYS, FRAME_RATIONS } from '../../modules/nodes';
+import { FRAME_RATIO_KEYS } from '../../modules/nodes';
 import { BoardToolbarMenuButton } from './board-toolbar-menu-button';
 
 export function BoardToolbarFramesPopover({
@@ -20,20 +19,19 @@ export function BoardToolbarFramesPopover({
 	const isOpen = useAtomValue(boardStore.isPopoverOpen('frames'));
 	const setOpenedPopover = useSetAtom(boardStore.openedPopoverAtom);
 	const mode = useAtomValue(boardStore.modeAtom);
-	const lastFrameCreationMode = useAtomValue(boardStore.lastFrameCreationModeAtom);
+	const lastSelectedMode = useAtomValue(boardStore.lastSelectedFrameModeAtom);
 	const toggleMode = useSetAtom(boardStore.toggleMode);
 
-	const isTriggerActive = isOpen || isFrameCreationMode(mode);
-
 	const { t } = useTranslation();
-	const { handleFrameCreate } = useFrameCreation();
+
+	const isTriggerActive = isOpen || isFrameMode(mode);
 
 	return (
 		<Popover.Root
 			open={isOpen}
 			onOpenChange={open => {
 				if (open) {
-					toggleMode(lastFrameCreationMode, false);
+					toggleMode(lastSelectedMode, false);
 				}
 
 				setOpenedPopover(open ? 'frames' : null);
@@ -59,7 +57,7 @@ export function BoardToolbarFramesPopover({
 						/>
 					}
 				>
-					<Icon.MoveUpRight />
+					<Icon.Frame />
 				</Popover.Trigger>
 			</Tooltip>
 			<Popover.Popup
@@ -73,9 +71,8 @@ export function BoardToolbarFramesPopover({
 						key={ratio}
 						pressed={mode === ratio}
 						onClick={() => toggleMode(ratio, false)}
-						className="flex flex-col"
+						className='justify-center'
 					>
-						<Icon.Rectangle ratio={FRAME_RATIONS[ratio]} />
 						{ratio}
 					</BoardToolbarMenuButton>
 				))}

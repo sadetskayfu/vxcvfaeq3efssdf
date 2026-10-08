@@ -4,6 +4,7 @@ import { hexToRgb, myBoardsStore, rgbToRgba } from '@/features/my-boards';
 import { nodeSelectionStore } from '../../../node-selection';
 import { isNodeSupportsRounding } from '../../../nodes';
 import {
+	copiedFrameStylesAtom,
 	copiedLineStylesAtom,
 	copiedShapesStylesAtom,
 	copiedTextNodeStylesAtom,
@@ -35,7 +36,9 @@ export const getColor = atomFamily(
 
 export const getLineStroke = atom(get => {
 	const lines = get(nodeSelectionStore.getSelectedLines);
-	const firstLine = lines[0];
+	const drawnLines = get(nodeSelectionStore.getSelectedDrawnLines);
+
+	const firstLine = lines.length > 0 ? lines[0] : drawnLines[0];
 
 	return {
 		color: firstLine?.strokeColor ?? 1,
@@ -87,32 +90,42 @@ export const getShapeColor = atom((get): { color: ColorValue | null; opacity: Op
 	};
 });
 
+export const getFrameColor = atom((get): ColorValue | null => {
+	const frames = get(nodeSelectionStore.getSelectedFrames);
+
+	if (frames.length > 0) {
+		return frames[0].fillColor
+	}
+
+	return null
+});
+
 export const getTextColor = atom((get): ColorValue => {
 	const shapes = get(nodeSelectionStore.getSelectedShapes);
-	const textNodes = get(nodeSelectionStore.getSelectedTextNodes)
+	const textNodes = get(nodeSelectionStore.getSelectedTextNodes);
 
-	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null
+	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null;
 
-	return node ? node.fontColor : 1
+	return node ? node.fontColor : 1;
 });
 
 export const getFontFamily = atom((get): FontFamilyValue => {
 	const shapes = get(nodeSelectionStore.getSelectedShapes);
-	const textNodes = get(nodeSelectionStore.getSelectedTextNodes)
+	const textNodes = get(nodeSelectionStore.getSelectedTextNodes);
 
-	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null
+	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null;
 
-	return node ? node.fontFamily : 'Arial'
-})
+	return node ? node.fontFamily : 'Arial';
+});
 
 export const getFontSize = atom((get): number => {
 	const shapes = get(nodeSelectionStore.getSelectedShapes);
-	const textNodes = get(nodeSelectionStore.getSelectedTextNodes)
+	const textNodes = get(nodeSelectionStore.getSelectedTextNodes);
 
-	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null
+	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null;
 
-	return node ? Math.round(node.fontSize) : 16
-})
+	return node ? Math.round(node.fontSize) : 16;
+});
 
 export const getHorizontalTextAlign = atom((get): HorizontalTextAlignValue => {
 	const shapes = get(nodeSelectionStore.getSelectedShapes);
@@ -157,6 +170,12 @@ export const hasCopiedTextNodeStyles = atom(get => {
 	return Boolean(copiedStyles);
 });
 
+export const hasCopiedFrameStyles = atom(get => {
+	const copiedStyles = get(copiedFrameStylesAtom);
+
+	return Boolean(copiedStyles);
+});
+
 export const isNodeEditing = atomFamily((nodeId: string) =>
 	atom(get => {
 		const editableNodeId = get(editableNodeIdAtom);
@@ -168,4 +187,3 @@ export const isNodeEditing = atomFamily((nodeId: string) =>
 export const hasEditableNode = atom(get => {
 	return Boolean(get(editableNodeIdAtom));
 });
-

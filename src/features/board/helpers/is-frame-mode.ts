@@ -1,6 +1,8 @@
 import type { Mode } from '../model';
 
-export function isFrameCreationMode(mode: Mode) {
+export function isFrameMode(
+	mode: Mode
+): mode is 'A4 Portrait' | 'A4 Landscape' | '16:9' | '4:3' | '1:1' {
 	return (
 		mode === 'A4 Portrait' ||
 		mode === 'A4 Landscape' ||

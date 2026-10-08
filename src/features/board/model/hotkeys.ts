@@ -6,6 +6,7 @@ type Operation =
 	| 'ellipse-creation'
 	| 'line-creation'
 	| 'text-creation'
+	| 'frame-creation'
 	| 'pen'
 	| 'eraser'
 	| 'undo'
@@ -22,8 +23,11 @@ export const HOTKEYS: Record<Operation, ApplyHotkeyParams> = {
 		meta: false,
 		shift: false,
 	},
+	'frame-creation': {
+		code: 'KeyF'
+	},
 	'rectangle-creation': {
-		code: 'KeyF',
+		code: 'KeyR',
 	},
 	'ellipse-creation': {
 		code: 'KeyO',

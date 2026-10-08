@@ -15,13 +15,14 @@ import type {
 	TextNode,
 } from '../../../nodes';
 
-export const createFrame = atom(null, (_, set, params: { x: number; y: number; width: number; height: number }) => {
+export const createFrame = atom(null, (get, set, params: { x: number; y: number; width: number; height: number }) => {
+	const defaultStyles = get(nodeCustomizationStore.defaultFrameStylesAtom);
+
 	const frame: FrameNode = {
 		id: v4(),
 		type: 'Frame',
-		nodes: [],
-		fillColor: null,
 		...params,
+		...defaultStyles
 	}
 
 	set(nodesStore.updateNodes, { nodes: prev => [...prev, frame] });

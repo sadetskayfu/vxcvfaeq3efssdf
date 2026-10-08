@@ -24,7 +24,7 @@ import {
 	TransformerRotationBadge,
 	TransformerSizeBadge,
 } from '../../modules/transformer';
-import { CreationLine, CreationShape, CreationSizeBadge, useLineCreation, useShapeCreation, useTextCreation } from '../../modules/node-creation';
+import { CreationLine, CreationShape, CreationSizeBadge, useFrameCreation, useLineCreation, useShapeCreation, useTextCreation } from '../../modules/node-creation';
 
 export const MainStage = React.memo(function MainStage() {
 	const mode = useAtomValue(boardStore.modeAtom);
@@ -39,6 +39,7 @@ export const MainStage = React.memo(function MainStage() {
 
 	useCursor();
 	const { handleSelectionRectPointerDown, handleSelectionRectPointerMove } = useSelectionRect();
+	const { handleFrameCreationPointerClick } = useFrameCreation()
 	const { handleShapeCreationPointerDown } = useShapeCreation()
 	const { handleLineCreationPointerDown } = useLineCreation()
 	const { handleTextCreationPointerDown } = useTextCreation()
@@ -83,6 +84,9 @@ export const MainStage = React.memo(function MainStage() {
 					clearSelectedNodes();
 					setOpenedContextMenu('board');
 				}
+			}}
+			onPointerClick={event => {
+				handleFrameCreationPointerClick(event)
 			}}
 			scaleX={zoom}
 			scaleY={zoom}

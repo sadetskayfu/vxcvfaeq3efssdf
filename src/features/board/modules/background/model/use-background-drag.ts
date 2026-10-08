@@ -4,6 +4,7 @@ import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { hasMinDragDistance } from '@/features/board/helpers/has-min-drag-distance';
 import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
+import { usePanLimits } from '../../map/model/use-pan-limits';
 import { nodeSelectionStore } from '../../node-selection';
 import { nodesStore } from '../../nodes';
 import { backgroundStore } from './store';
@@ -18,7 +19,9 @@ export function useBackgroundDrag() {
 		backgroundStore.backgroundPositionAtom
 	);
 	const setHasBackgroundDragged = useSetAtom(backgroundStore.hasBackgroundDraggedAtom);
-	const setIsDragAnimating = useSetAtom(backgroundStore.isBackgroundDragAnimatingAtom);
+	const [isDragAnimating, setIsDragAnimating] = useAtom(
+		backgroundStore.isBackgroundDragAnimatingAtom
+	);
 
 	const isNodesDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
 	const isNodesTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
@@ -27,6 +30,8 @@ export function useBackgroundDrag() {
 	const isSelection = useAtomValue(nodeSelectionStore.isSelectionAtom);
 
 	const mode = useAtomValue(boardStore.modeAtom);
+
+	const { clampPosition } = usePanLimits();
 
 	const [hasPointerDown, setHasPointerDown] = React.useState<boolean>(false);
 	const startCursorPositionRef = React.useRef<Position | null>(null);
@@ -90,10 +95,11 @@ export function useBackgroundDrag() {
 		const diffY = startCursorPosition.y - currentCursorPosition.y;
 		const newX = startBackgroundPosition.x - diffX;
 		const newY = startBackgroundPosition.y - diffY;
+		const clampedPosition = clampPosition({ x: newX, y: newY });
 
-		motionX.set(newX);
-		motionY.set(newY);
-		setBackgroundPosition({ x: newX, y: newY });
+		motionX.set(clampedPosition.x);
+		motionY.set(clampedPosition.y);
+		setBackgroundPosition(clampedPosition);
 	});
 
 	const handlePointerUp = useStableCallback(() => {
@@ -107,14 +113,14 @@ export function useBackgroundDrag() {
 					type: 'decay',
 					velocity: motionX.getVelocity() * 0.3,
 					timeConstant: 200,
-					onUpdate: x => setBackgroundPosition(prev => ({ ...prev, x })),
+					onUpdate: x => setBackgroundPosition(prev => clampPosition({ ...prev, x })),
 				});
 
 				const animY = animate(motionY, 0, {
 					type: 'decay',
 					velocity: motionY.getVelocity() * 0.3,
 					timeConstant: 200,
-					onUpdate: y => setBackgroundPosition(prev => ({ ...prev, y })),
+					onUpdate: y => setBackgroundPosition(prev => clampPosition({ ...prev, y })),
 				});
 
 				animationControl.current = [animX, animY];
@@ -140,6 +146,18 @@ export function useBackgroundDrag() {
 			};
 		}
 	}, [handlePointerMove, handlePointerUp, hasPointerDown]);
+
+	// The board position can change without the pointer (pan limits, board
+	// switching, zoom). Keep the motion values in sync so the inertia animation
+	// does not start from a stale position.
+	React.useEffect(() => {
+		if (isDragging || isDragAnimating) {
+			return;
+		}
+
+		motionX.set(backgroundPosition.x);
+		motionY.set(backgroundPosition.y);
+	}, [backgroundPosition, isDragging, isDragAnimating]);
 
 	return {
 		handleBackgroundDragPointerDown: handlePointerDown,

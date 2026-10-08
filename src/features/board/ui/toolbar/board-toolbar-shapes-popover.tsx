@@ -41,13 +41,13 @@ export function BoardToolbarShapesPopover({
 				side="right"
 				content={
 					<React.Fragment>
-						{t('Shapes')} <Key content="F" />
+						{t('Shapes')} <Key content="R" />
 					</React.Fragment>
 				}
 			>
 				<Popover.Trigger
 					aria-label={t('Shapes')}
-					aria-keyshortcuts="F"
+					aria-keyshortcuts="R"
 					render={
 						<Button
 							color={isTriggerActive ? 'accent' : 'secondary'}
@@ -66,7 +66,7 @@ export function BoardToolbarShapesPopover({
 				align="start"
 			>
 				<BoardToolbarMenuButton
-					hotkey="F"
+					hotkey="R"
 					pressed={mode === 'rectangle'}
 					onClick={() => toggleMode('rectangle', false)}
 				>

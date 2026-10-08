@@ -4,6 +4,7 @@ import { useTranslation } from '@/shared/lib/translation';
 import { BoardContext } from './board-context';
 import { useHotkeys } from './model';
 import { useBackgroundDrag, useZoom, ZoomToolbar } from './modules/background';
+import { BoardMap, useContentBounds, usePanLimitSync } from './modules/map';
 import { useSelectionOverlayRefs } from './modules/node-selection';
 import { useNodeRefs } from './modules/nodes';
 import {
@@ -78,6 +79,9 @@ export const Board = React.memo(function Board() {
 		onZoomStart: stopBackgroundDragAnimate,
 	});
 
+	useContentBounds({ nodeRefs });
+	usePanLimitSync();
+
 	const contextValue: BoardContext = React.useMemo(
 		() => ({
 			rootRef,
@@ -119,6 +123,7 @@ export const Board = React.memo(function Board() {
 				<BoardToolbar />
 				<NodesToolbar />
 				<ZoomToolbar />
+				<BoardMap />
 			</BoardContext.Provider>
 		</div>
 	);

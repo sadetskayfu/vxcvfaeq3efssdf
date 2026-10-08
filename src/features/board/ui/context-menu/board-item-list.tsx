@@ -7,7 +7,7 @@ import { boardStore } from '../../model';
 import { nodesStore } from '../../modules/nodes';
 
 export function BoardItemList() {
-	const { showGrid, showGuidelines, snapToGrid, snapToObject } = useAtomValue(
+	const { showGrid, showGuidelines, snapToGrid, snapToObject, showMap } = useAtomValue(
 		boardStore.boardSettingsAtom
 	);
 	const hasCopiedNodes = useAtomValue(nodesStore.hasCopiedNodes);
@@ -55,6 +55,13 @@ export function BoardItemList() {
 				onCheckedChange={checked => setBoardSettings({ showGuidelines: checked })}
 			>
 				{t('Show guidelines')}
+			</ContextMenu.SwitchItem>
+			<ContextMenu.SwitchItem
+				className="justify-between gap-x-10"
+				checked={showMap}
+				onCheckedChange={checked => setBoardSettings({ showMap: checked })}
+			>
+				{t('Show map')}
 			</ContextMenu.SwitchItem>
 		</React.Fragment>
 	);

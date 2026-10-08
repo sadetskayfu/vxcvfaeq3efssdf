@@ -47,4 +47,3 @@ export {
 } from 'lucide-react';
 
 export { Corner } from './corner'
-export { Rectangle } from './rectangle'

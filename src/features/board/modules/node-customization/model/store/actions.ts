@@ -6,6 +6,7 @@ import { removeMarks } from '@/shared/ui/editable';
 import { nodeSelectionStore } from '../../../node-selection';
 import {
 	isDrawnLineNode,
+	isFrameNode,
 	isLineNode,
 	isNodeSupportsRounding,
 	isNodeSupportsText,
@@ -14,14 +15,17 @@ import {
 	nodesStore,
 } from '../../../nodes';
 import {
+	copiedFrameStylesAtom,
 	copiedLineStylesAtom,
 	copiedShapesStylesAtom,
 	copiedTextNodeStylesAtom,
+	defaultFrameStylesAtom,
 	defaultLineStylesAtom,
 	defaultShapeStylesAtom,
 	defaultTextNodeStylesAtom,
 } from './state';
 import type {
+	FrameStyles,
 	LineStyles,
 	ShapeFont,
 	ShapeStyles,
@@ -124,6 +128,48 @@ export const setShapeStyles = atom(null, (get, set, styles: Partial<ShapeStyles>
 	}
 });
 
+export const setFrameStyles = atom(null, (get, set, styles: Partial<FrameStyles>) => {
+	const nodes = get(nodesStore.nodesAtom);
+	const selectedNodeIds = get(nodeSelectionStore.selectedNodeIdsAtom);
+
+	if (selectedNodeIds.size === 0) {
+		return;
+	}
+
+	let hasChanged: boolean = false;
+
+	const updatedNodes = nodes.map(node => {
+		if (!selectedNodeIds.has(node.id) || node.type !== 'Frame') {
+			return node;
+		}
+
+		const updatedNode = { ...node, ...styles };
+
+			if (isEqual(updatedNode, node)) {
+				return node;
+			}
+
+			hasChanged = true;
+
+			return updatedNode;
+	});
+
+	if (hasChanged) {
+		set(nodesStore.updateNodes, {
+			nodes: updatedNodes,
+			storageDelay: 1000,
+			historyDelay: 200,
+		});
+
+		set(defaultFrameStylesAtom, prev => {
+			const frameStyles: FrameStyles = { ...prev, ...styles };
+			set(localStorageStore.setDefaultFrameStyles, { frameStyles, delay: 1000 });
+
+			return frameStyles;
+		});
+	}
+});
+
 export const setTextStyles = atom(null, (get, set, textStyles: Partial<ShapeFont>) => {
 	const nodes = get(nodesStore.nodesAtom);
 	const selectedNodeIds = get(nodeSelectionStore.selectedNodeIdsAtom);
@@ -210,8 +256,19 @@ export const setTextStyles = atom(null, (get, set, textStyles: Partial<ShapeFont
 
 export const copyStyles = atom(null, (get, set) => {
 	const shapes = get(nodeSelectionStore.getSelectedShapes);
+	const frames = get(nodeSelectionStore.getSelectedFrames)
 	const lines = get(nodeSelectionStore.getSelectedLines);
+	const drawnLines = get(nodeSelectionStore.getSelectedDrawnLines)
 	const textNodes = get(nodeSelectionStore.getSelectedTextNodes);
+	const lineNodes = lines.length > 0 ? lines : drawnLines
+
+	if (frames.length > 0) {
+		const frame = frames[0]
+
+		set(copiedFrameStylesAtom, {
+			fillColor: frame.fillColor
+		})
+	}
 
 	if (textNodes.length > 0) {
 		const textNode = textNodes[0];
@@ -243,8 +300,8 @@ export const copyStyles = atom(null, (get, set) => {
 		});
 	}
 
-	if (lines.length > 0) {
-		const line = lines[0];
+	if (lineNodes.length > 0) {
+		const line = lineNodes[0];
 
 		set(copiedLineStylesAtom, {
 			strokeColor: line.strokeColor,
@@ -261,10 +318,11 @@ export const pasteStyles = atom(null, (get, set) => {
 	const copiedShapeStyles = get(copiedShapesStylesAtom);
 	const copiedLineStyles = get(copiedLineStylesAtom);
 	const copiedTextNodeStyles = get(copiedTextNodeStylesAtom);
+	const copiedFrameStyles = get(copiedFrameStylesAtom)
 
 	if (
 		selectedNodeIds.size === 0 ||
-		(!copiedLineStyles && !copiedShapeStyles && !copiedTextNodeStyles)
+		(!copiedLineStyles && !copiedShapeStyles && !copiedTextNodeStyles && !copiedFrameStyles)
 	) {
 		return;
 	}
@@ -274,6 +332,18 @@ export const pasteStyles = atom(null, (get, set) => {
 	const updatedNodes = nodes.map(node => {
 		if (!selectedNodeIds.has(node.id)) {
 			return node;
+		}
+
+		if (copiedFrameStyles && isFrameNode(node)) {
+			const updatedNode = { ...node, ...copiedFrameStyles };
+
+			if (isEqual(updatedNode, node)) {
+				return node;
+			}
+
+			hasChanged = true
+
+			return updatedNode
 		}
 
 		if (copiedLineStyles && (isLineNode(node) || isDrawnLineNode(node))) {
@@ -359,5 +429,13 @@ export const pasteStyles = atom(null, (get, set) => {
 			textNodeStyles: copiedTextNodeStyles,
 			delay: 1000,
 		});
+	}
+
+	if (copiedFrameStyles) {
+		set(defaultFrameStylesAtom, copiedFrameStyles)
+		set(localStorageStore.setDefaultFrameStyles, {
+			frameStyles: copiedFrameStyles,
+			delay: 1000
+		})
 	}
 });

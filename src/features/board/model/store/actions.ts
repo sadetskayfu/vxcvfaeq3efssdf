@@ -7,11 +7,13 @@ import { nodeSelectionStore } from '../../modules/node-selection';
 import {
 	boardSettingsAtom,
 	lastSelectedDrawingMode,
+	lastSelectedFrameModeAtom,
 	lastSelectedLineMode,
 	lastSelectedShapeMode,
 	modeAtom,
 } from './state';
 import type { BoardSettings, Mode } from '../types';
+import { isFrameMode } from '../../helpers/is-frame-mode';
 
 export const toggleMode = atom(
 	null,
@@ -35,6 +37,9 @@ export const toggleMode = atom(
 			}
 			if (isShapeMode(mode)) {
 				set(lastSelectedShapeMode, mode);
+			}
+			if (isFrameMode(mode)) {
+				set(lastSelectedFrameModeAtom, mode)
 			}
 		}
 	}

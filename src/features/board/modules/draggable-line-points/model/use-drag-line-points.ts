@@ -13,6 +13,7 @@ import type { Point } from '@/features/board/types';
 export function useDragLinePoints() {
 	const [isDragging, setIsDragging] = React.useState<boolean>(false);
 	const selectedLine = useAtomValue(nodeSelectionStore.getSoloSelectedLine);
+
 	const setIsNodeTransformating = useSetAtom(nodesStore.isNodesTransformatingAtom);
 	const setTransformativeNodeIds = useSetAtom(nodesStore.transformativeNodeIdsAtom);
 	const updateNodes = useSetAtom(nodesStore.updateNodes);

@@ -7,6 +7,7 @@ import { backgroundStore } from '../modules/background';
 import {
 	FontFamilySelect,
 	FontSizeInput,
+	FrameColorPopover,
 	LineStrokePopover,
 	nodeCustomizationStore,
 	ShapeColorPopover,
@@ -14,7 +15,7 @@ import {
 	TextAligmentPopover,
 	TextColorPopover,
 } from '../modules/node-customization';
-import { nodeSelectionStore } from '../modules/node-selection';
+import { nodeSelectionStore, SelectionFilterPopover } from '../modules/node-selection';
 import { nodesStore } from '../modules/nodes';
 import { transformerStore } from '../modules/transformer';
 import { NodesMenu } from './nodes-menu';
@@ -26,9 +27,12 @@ export function NodesToolbar() {
 	const isNodesTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
 	const transformerRect = useAtomValue(transformerStore.transformerRectAtom);
 	const hasSelectedShape = useAtomValue(nodeSelectionStore.hasSelectedShape);
+	const hasSelectedFrame = useAtomValue(nodeSelectionStore.hasSelectedFrame);
 	const hasSelectedLine = useAtomValue(nodeSelectionStore.hasSelectedLine);
+	const hasSelectedDrawnLine = useAtomValue(nodeSelectionStore.hasSelectedDrawnLine);
 	const hasNodeSupportsText = useAtomValue(nodeSelectionStore.hasNodeSupportsText);
 	const hasEditableNode = useAtomValue(nodeCustomizationStore.hasEditableNode);
+	const hasDiffSelectedNodes = useAtomValue(nodeSelectionStore.hasDiffSelectedNodes);
 	const setFontSectionPortalTarget = useSetAtom(nodeCustomizationStore.fontSectionPortalTargetAtom);
 
 	const anchorRef = React.useRef<HTMLDivElement>(null);
@@ -67,29 +71,35 @@ export function NodesToolbar() {
 					initialFocus={false}
 				>
 					<TooltipGroup>
-						{hasNodeSupportsText && (
+						{hasDiffSelectedNodes ? (
+							<SelectionFilterPopover />
+						) : (
 							<React.Fragment>
-								<div className="flex gap-x-1" ref={el => setFontSectionPortalTarget(el)}>
-									<FontFamilySelect />
-									<Separator className='mx-2' orientation='vertical' />
-									<FontSizeInput />
-									<Separator className='mx-2' orientation='vertical' />
-									<TextAligmentPopover />
-									{!hasEditableNode && <TextColorPopover />}
-								</div>
-								<Separator className="mx-2" orientation="vertical" />
+								{hasNodeSupportsText && (
+									<div className="flex gap-x-1" ref={el => setFontSectionPortalTarget(el)}>
+										<FontFamilySelect />
+										<Separator className="mx-2" orientation="vertical" />
+										<FontSizeInput />
+										<Separator className="mx-2" orientation="vertical" />
+										<TextAligmentPopover />
+										{!hasEditableNode && <TextColorPopover />}
+									</div>
+								)}
+
+								{(hasSelectedLine || hasSelectedDrawnLine) && <LineStrokePopover />}
+								{hasSelectedFrame && <FrameColorPopover />}
+								{hasSelectedShape && (
+									<React.Fragment>
+										<Separator className="mx-2" orientation="vertical" />
+										<div className="flex gap-x-1">
+											<ShapeColorPopover />
+											<ShapeStrokePopover />
+										</div>
+									</React.Fragment>
+								)}
 							</React.Fragment>
 						)}
-						{hasSelectedLine && <LineStrokePopover />}
-						{hasSelectedLine && hasSelectedShape && (
-							<Separator className="mx-2" orientation="vertical" />
-						)}
-						{hasSelectedShape && (
-							<div className="flex gap-x-1">
-								<ShapeColorPopover />
-								<ShapeStrokePopover />
-							</div>
-						)}
+
 						<Separator className="mx-2" orientation="vertical" />
 						<NodesMenu anchor={popupRef} />
 					</TooltipGroup>

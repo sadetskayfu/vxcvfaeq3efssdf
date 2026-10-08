@@ -15,6 +15,7 @@ export const BoardSettingsSchema = z.object({
 	snapToObject: z.boolean(),
 	showGrid: z.boolean(),
 	showGuidelines: z.boolean(),
+	showMap: z.boolean(),
 });
 
 export type BoardSettings = z.infer<typeof BoardSettingsSchema>;
@@ -24,4 +25,5 @@ export const DEFAULT_BOARD_SETTINGS: BoardSettings = {
 	snapToObject: true,
 	showGrid: true,
 	showGuidelines: true,
+	showMap: true,
 };

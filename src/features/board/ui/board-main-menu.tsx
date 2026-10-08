@@ -9,7 +9,7 @@ import { boardStore } from '../model';
 import { nodesStore } from '../modules/nodes';
 
 export function BoardMainMenu({ anchor }: { anchor?: React.RefObject<HTMLElement | null> }) {
-	const { showGrid, showGuidelines, snapToGrid, snapToObject } = useAtomValue(
+	const { showGrid, showGuidelines, snapToGrid, snapToObject, showMap } = useAtomValue(
 		boardStore.boardSettingsAtom
 	);
 	const hasCopiedNodes = useAtomValue(nodesStore.hasCopiedNodes);
@@ -63,6 +63,13 @@ export function BoardMainMenu({ anchor }: { anchor?: React.RefObject<HTMLElement
 					onCheckedChange={checked => setBoardSettings({ showGuidelines: checked })}
 				>
 					{t('Show guidelines')}
+				</Menu.SwitchItem>
+				<Menu.SwitchItem
+					className="justify-between gap-x-10"
+					checked={showMap}
+					onCheckedChange={checked => setBoardSettings({ showMap: checked })}
+				>
+					{t('Show map')}
 				</Menu.SwitchItem>
 			</Menu.Popup>
 		</Menu.Root>

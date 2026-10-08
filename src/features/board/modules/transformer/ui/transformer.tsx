@@ -6,6 +6,7 @@ import { useTransformer } from '../model';
 export const Transformer = React.memo(() => {
 	const {
 		isVisible,
+		isRotateEnabled,
 		enabledAnchors,
 		applyPointSnap,
 		handleClick,
@@ -38,6 +39,7 @@ export const Transformer = React.memo(() => {
 			shouldOverdrawWholeArea={true}
 			enabledAnchors={enabledAnchors}
 			flipEnabled={false}
+			rotateEnabled={isRotateEnabled}
 			keepRatio={
 				enabledAnchors.includes('top-center')
 					? false

@@ -94,5 +94,13 @@
 	"Font": "Шрифт",
 	"Font size": "Размер шрифта",
 	"Increase font size": "Увеличить размер шрифта",
-	"Decrease font size": "Уменьшить размер шрифта"
+	"Decrease font size": "Уменьшить размер шрифта",
+	"Map": "Карта",
+	"Show map": "Показать карту",
+	"Frame": "Рамка",
+	"Frames": "Рамки",
+	"Shape": "Фигура",
+	"Text": "Текст",
+	"Filter": "Фильтр",
+	"Frame fill color": "Цвет заполнения рамки"
 }

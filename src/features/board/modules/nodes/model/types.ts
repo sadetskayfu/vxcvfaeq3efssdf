@@ -1,5 +1,5 @@
 import z from 'zod';
-import { ColorSchema, CornerRadiusSchema, LineStylesSchema, ShapeStylesSchema, TextNodeStylesSchema } from '../../node-customization';
+import { CornerRadiusSchema, FrameStylesSchema, LineStylesSchema, ShapeStylesSchema, TextNodeStylesSchema } from '../../node-customization';
 import { EditableValueSchema } from '@/shared/ui/editable';
 
 export const NodeType = {
@@ -91,10 +91,9 @@ const DrawnLineSchema = z.object({
 const FrameSchema = z.object({
 	...PositionSchema.shape,
 	...DimensionsSchema.shape,
+	...FrameStylesSchema.shape,
 	id: z.string(),
 	type: z.literal(NodeType.Frame),
-	fillColor: ColorSchema.nullable(),
-	nodes: z.array(z.discriminatedUnion('type', [RectangleSchema, EllipseSchema, LineSchema, ArrowSchema, DrawnLineSchema, TextSchema]))
 })
 
 const NodeSchema = z.discriminatedUnion('type', [

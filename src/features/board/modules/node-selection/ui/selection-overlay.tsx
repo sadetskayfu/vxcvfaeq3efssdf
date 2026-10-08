@@ -59,6 +59,20 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								{...props}
 							/>
 						);
+					case 'Frame':
+						return (
+							<Rect
+								key={node.id}
+								ref={ref => {
+									setSelectionOverlayRef(node.id, ref);
+								}}
+								x={node.x}
+								y={node.y}
+								width={node.width}
+								height={node.height}
+								{...props}
+							/>
+						);
 					case 'Rectangle':
 						return (
 							<Rect

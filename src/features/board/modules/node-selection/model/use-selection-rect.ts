@@ -5,8 +5,8 @@ import { useBoardContext } from '@/features/board/board-context';
 import { hasMinDragDistance } from '@/features/board/helpers/has-min-drag-distance';
 import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { isDrawnLineNode, isLineNode, nodesStore, NodeType } from '../../nodes';
-import { lineIntersectsRect } from './helpers';
+import { isDrawnLineNode, isFrameNode, isLineNode, nodesStore, NodeType } from '../../nodes';
+import { isRectInsideRect, lineIntersectsRect } from './helpers';
 import { nodeSelectionStore } from './store';
 import type { Rect, SelectionRect } from '@/features/board/types';
 
@@ -28,11 +28,14 @@ export function useSelectionRect() {
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (
 			!stageRef.current ||
-			(event.target !== stageRef.current && (event.target.name() as NodeType) !== 'Frame') ||
 			mode !== 'selection' ||
 			event.evt.button !== 0
 		) {
 			return;
+		}
+
+		if (event.target !== stageRef.current && event.target.name() as NodeType !== 'Frame') {
+			return
 		}
 
 		const position = stageRef.current.getPointerPosition();
@@ -79,15 +82,18 @@ export function useSelectionRect() {
 
 		const newSelectionRect = { ...selectionRect, x2: position.x, y2: position.y };
 
+		const selectionBox: Rect = {
+			x: Math.min(newSelectionRect.x1, newSelectionRect.x2),
+			y: Math.min(newSelectionRect.y1, newSelectionRect.y2),
+			width: Math.abs(newSelectionRect.x2 - newSelectionRect.x1),
+			height: Math.abs(newSelectionRect.y2 - newSelectionRect.y1),
+		};
+
 		const newCandidateNodeIds: Set<string> = new Set(
 			event.evt.ctrlKey || event.evt.shiftKey ? selectedNodeIds : []
 		);
 
 		nodes.forEach(node => {
-			if (node.type === 'Frame') {
-				return;
-			}
-
 			const nodeRef = nodeRefs.current.get(node.id);
 
 			if (!nodeRef) {
@@ -143,15 +149,12 @@ export function useSelectionRect() {
 						break;
 					}
 				}
+			} else if (isFrameNode(node)) {
+				if (isRectInsideRect(nodeRef.getClientRect(), selectionBox)) {
+					newCandidateNodeIds.add(node.id);
+				}
 			} else {
-				const box: Rect = {
-					x: Math.min(newSelectionRect.x1, newSelectionRect.x2),
-					y: Math.min(newSelectionRect.y1, newSelectionRect.y2),
-					width: Math.abs(newSelectionRect.x2 - newSelectionRect.x1),
-					height: Math.abs(newSelectionRect.y2 - newSelectionRect.y1),
-				};
-
-				if (Konva.Util.haveIntersection(box, nodeRef.getClientRect())) {
+				if (Konva.Util.haveIntersection(selectionBox, nodeRef.getClientRect())) {
 					newCandidateNodeIds.add(node.id);
 				}
 			}

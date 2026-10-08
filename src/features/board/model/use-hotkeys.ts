@@ -22,9 +22,9 @@ export function useHotkeys() {
 	const drawingPresetIndexList = useAtomValue(drawingStore.drawingPresetsIndexListAtom);
 	const selectDrawingPreset = useSetAtom(drawingStore.activeDrawingPresetIndexAtom);
 	const setOpenedPopover = useSetAtom(boardStore.openedPopoverAtom);
-	const setIsOpenContextMenu = useSetAtom(boardStore.isOpenContextMenuAtom);
 	const isNodeDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
 	const isNodeTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
+	const lastSelectedFrameMode = useAtomValue(boardStore.lastSelectedFrameModeAtom)
 
 	const handleHotkeys = useStableCallback((event: React.KeyboardEvent) => {
 		if (event.repeat || isNodeDragging || isNodeTransformating) {
@@ -35,7 +35,6 @@ export function useHotkeys() {
 			event.stopPropagation();
 			toggleMode('selection', false);
 			setOpenedPopover(null);
-			setIsOpenContextMenu(false);
 		}
 
 		applyHotkey(
@@ -43,7 +42,6 @@ export function useHotkeys() {
 			() => {
 				toggleMode('selection');
 				setOpenedPopover(null);
-				setIsOpenContextMenu(false);
 			},
 			HOTKEYS['selection']
 		);
@@ -51,8 +49,15 @@ export function useHotkeys() {
 		applyHotkey(
 			event,
 			() => {
+				setOpenedPopover('frames');
+				toggleMode(lastSelectedFrameMode, false)
+			},
+			HOTKEYS['frame-creation']
+		);
+		applyHotkey(
+			event,
+			() => {
 				setOpenedPopover('shapes');
-				setIsOpenContextMenu(false);
 				toggleMode('rectangle', false);
 			},
 			HOTKEYS['rectangle-creation']
@@ -61,7 +66,6 @@ export function useHotkeys() {
 			event,
 			() => {
 				setOpenedPopover('shapes');
-				setIsOpenContextMenu(false);
 				toggleMode('ellipse', false);
 			},
 			HOTKEYS['ellipse-creation']
@@ -70,7 +74,6 @@ export function useHotkeys() {
 			event,
 			() => {
 				setOpenedPopover('lines');
-				setIsOpenContextMenu(false);
 				toggleMode('line', false);
 			},
 			HOTKEYS['line-creation']
@@ -80,7 +83,6 @@ export function useHotkeys() {
 			event,
 			() => {
 				setOpenedPopover('drawing');
-				setIsOpenContextMenu(false);
 				toggleMode('pen', false);
 			},
 			HOTKEYS['pen']
@@ -89,7 +91,6 @@ export function useHotkeys() {
 			event,
 			() => {
 				setOpenedPopover('drawing');
-				setIsOpenContextMenu(false);
 				toggleMode('eraser', false);
 			},
 			HOTKEYS['eraser']
@@ -98,7 +99,6 @@ export function useHotkeys() {
 			event,
 			() => {
 				setOpenedPopover(null);
-				setIsOpenContextMenu(false);
 				toggleMode('text', false);
 			},
 			HOTKEYS['text-creation']

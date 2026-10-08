@@ -12,9 +12,12 @@ export function NodesMenu({ anchor }: { anchor?: React.RefObject<HTMLElement | n
 	const hasCopiedLineStyles = useAtomValue(nodeCustomizationStore.hasCopiedLineStyles);
 	const hasCopiedShapeStyles = useAtomValue(nodeCustomizationStore.hasCopiedShapeStyles);
 	const hasCopiedTextNodeStyles = useAtomValue(nodeCustomizationStore.hasCopiedTextNodeStyles);
+	const hasCopiedFrameStyles = useAtomValue(nodeCustomizationStore.hasCopiedFrameStyles);
 	const hasSelectedLine = useAtomValue(nodeSelectionStore.hasSelectedLine);
+	const hasSelectedDrawnLine = useAtomValue(nodeSelectionStore.hasSelectedDrawnLine)
 	const hasSelectedShape = useAtomValue(nodeSelectionStore.hasSelectedShape);
 	const hasSelectedTextNode = useAtomValue(nodeSelectionStore.hasSelectedTextNode);
+	const hasSelectedFrame = useAtomValue(nodeSelectionStore.hasSelectedFrame);
 	const deleteNodes = useSetAtom(nodesStore.deleteNodes);
 	const copyNodes = useSetAtom(nodesStore.copyNodes);
 	const copyStyles = useSetAtom(nodeCustomizationStore.copyStyles);
@@ -23,7 +26,8 @@ export function NodesMenu({ anchor }: { anchor?: React.RefObject<HTMLElement | n
 	const { t } = useTranslation();
 
 	const isPasteStyleEnabled =
-		(hasCopiedLineStyles && hasSelectedLine) ||
+		(hasSelectedFrame && hasCopiedFrameStyles) ||
+		(hasCopiedLineStyles && (hasSelectedLine || hasSelectedDrawnLine)) ||
 		(hasCopiedShapeStyles && hasSelectedShape) ||
 		(hasCopiedTextNodeStyles && hasSelectedTextNode);
 

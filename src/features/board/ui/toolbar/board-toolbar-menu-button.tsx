@@ -8,7 +8,7 @@ export function BoardToolbarMenuButton({
 }: Button.Props & { hotkey?: string; pressed: boolean }) {
 	return (
 		<Button
-			className="justify-between gap-x-4"
+			className="flex justify-between gap-x-4"
 			aria-keyshortcuts={hotkey}
 			aria-pressed={pressed ? 'true' : 'false'}
 			variant={pressed ? 'ghost' : 'clear'}

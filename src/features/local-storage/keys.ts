@@ -18,6 +18,9 @@ export function getDefaultLineStylesLocalStorageKey(boardId: string) {
 export function getDefaultTextNodeStylesLocalStorageKey(boardId: string) {
 	return `${LOCAL_STORAGE_KEY}_default-text-node-styles_${boardId}`;
 }
+export function getDefaultFrameStylesLocalStorageKey(boardId: string) {
+	return `${LOCAL_STORAGE_KEY}_default-frame-styles_${boardId}`;
+}
 export function getColorsLocalStorageKey(boardId: string) {
 	return `${LOCAL_STORAGE_KEY}_colors_${boardId}`;
 }

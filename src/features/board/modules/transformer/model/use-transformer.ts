@@ -3,6 +3,7 @@ import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { isEqual } from 'lodash';
 import { useBoardContext } from '@/features/board/board-context';
 import { boardStore } from '@/features/board/model';
+import { roundToStep } from '@/shared/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { backgroundStore } from '../../background';
 import { useGuidelines } from '../../guidlines';
@@ -15,6 +16,7 @@ import {
 	isKonvaLine,
 	isKonvaShape,
 	isLineNode,
+	isShapeNode,
 	nodesStore,
 	transformPoints,
 } from '../../nodes';
@@ -23,7 +25,6 @@ import { getEnabledAnchors, getTransformerRect } from '../helpers';
 import { transformerStore } from './store';
 import type { LinePoint, NodeType } from '../../nodes';
 import type Konva from 'konva';
-import { roundToStep } from '@/shared/helpers';
 
 export function useTransformer() {
 	const [isTransformer, setIsTransformer] = useAtom(transformerStore.isTransformerAtom);
@@ -35,8 +36,9 @@ export function useTransformer() {
 	const selectedNodeIds = useAtomValue(nodeSelectionStore.selectedNodeIdsAtom);
 	const selectedNodes = useAtomValue(nodeSelectionStore.getSelectedNodes);
 	const isSoloLineSelected = useAtomValue(nodeSelectionStore.isSoloLineSelected);
+	const hasSelectedFrame = useAtomValue(nodeSelectionStore.hasSelectedFrame)
 	const selectNodes = useSetAtom(nodeSelectionStore.selectNodes);
-	const clearSelectedNodes = useSetAtom(nodeSelectionStore.clearSelectedNodes)
+	const clearSelectedNodes = useSetAtom(nodeSelectionStore.clearSelectedNodes);
 
 	const updateNodes = useSetAtom(nodesStore.updateNodes);
 	const setIsNodeDragging = useSetAtom(nodesStore.isNodesDraggingAtom);
@@ -63,6 +65,7 @@ export function useTransformer() {
 	);
 
 	const isVisible = !isSoloLineSelected && !hasEditableNode;
+	const isRotateEnabled = !hasSelectedFrame
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (event.evt.button !== 0) {
@@ -121,7 +124,7 @@ export function useTransformer() {
 				setEditableNodeId(nodeId);
 			}
 			if (nodeType === 'Frame') {
-				clearSelectedNodes()
+				clearSelectedNodes();
 			}
 		} else {
 			selectNodes([nodeId], event.evt.ctrlKey || event.evt.shiftKey ? 'toggle' : 'replace');
@@ -263,7 +266,7 @@ export function useTransformer() {
 					return node;
 				}
 
-				hasChanged = true
+				hasChanged = true;
 
 				return { ...node, points: newPoints };
 			} else {
@@ -306,7 +309,7 @@ export function useTransformer() {
 			if (isKonvaGroup(node)) {
 				const type = node.name() as NodeType;
 
-				if (type === 'Rectangle' || type === 'Ellipse') {
+				if (type === 'Rectangle' || type === 'Ellipse' || type === 'Frame') {
 					const shape = node.findOne(`#${id}__shape`);
 
 					if (shape) {
@@ -375,6 +378,7 @@ export function useTransformer() {
 
 				if (initialSize) {
 					switch (type) {
+						case 'Frame':
 						case 'Rectangle':
 							if (isKonvaShape(shape)) {
 								shape.setAttrs({
@@ -447,8 +451,8 @@ export function useTransformer() {
 				const x = roundToStep(updatedNode.x(), 0.01);
 				const y = roundToStep(updatedNode.y(), 0.01);
 				const rotation = roundToStep(updatedNode.rotation(), 0.01);
-				const scaleX = updatedNode.scaleX()
-				const scaleY = updatedNode.scaleY()
+				const scaleX = updatedNode.scaleX();
+				const scaleY = updatedNode.scaleY();
 
 				const shape = updatedNode.findOne(`#${node.id}__shape`);
 
@@ -479,8 +483,8 @@ export function useTransformer() {
 							});
 						}
 
-						const width = roundToStep(Math.max(node.width * scaleX, 8), 0.01)
-						const fontSize = roundToStep(Math.max(node.fontSize * scaleY, 8), 0.01)
+						const width = roundToStep(Math.max(node.width * scaleX, 8), 0.01);
+						const fontSize = roundToStep(Math.max(node.fontSize * scaleY, 8), 0.01);
 
 						if (
 							node.width === width &&
@@ -495,6 +499,7 @@ export function useTransformer() {
 						hasChanged = true;
 
 						return { ...node, width, x, y, rotation, fontSize };
+					case 'Frame':
 					case 'Rectangle':
 					case 'Ellipse':
 						updatedNode.setAttrs({
@@ -515,7 +520,7 @@ export function useTransformer() {
 							const adjustedSize = adjustShapeSize({
 								width,
 								height,
-								strokeWidth: node.strokeWidth,
+								strokeWidth: isShapeNode(node) ? node.strokeWidth : 2,
 							});
 
 							shape.setAttrs({
@@ -524,6 +529,27 @@ export function useTransformer() {
 								width: adjustedSize.width,
 								height: adjustedSize.height,
 							});
+
+							if (node.type === 'Frame') {
+								if (
+									node.width === adjustedSize.width &&
+									node.height === adjustedSize.height &&
+									node.x === x &&
+									node.y === y
+								) {
+									return node;
+								}
+
+								hasChanged = true;
+
+								return {
+									...node,
+									width: adjustedSize.width,
+									height: adjustedSize.height,
+									x,
+									y,
+								};
+							}
 
 							if (node.type === 'Ellipse') {
 								const radiusX = adjustedSize.width / 2;
@@ -690,6 +716,7 @@ export function useTransformer() {
 
 	return {
 		isVisible,
+		isRotateEnabled,
 		enabledAnchors,
 		handleClick,
 		handlePointerDown,

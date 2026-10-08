@@ -9,6 +9,7 @@ import { useDragLinePoints } from '../model';
 export const DraggableLinePoints = React.memo(function DraggableLinePoints() {
 	const zoom = useAtomValue(backgroundStore.zoomAtom);
 	const selectedLine = useAtomValue(nodeSelectionStore.getSoloSelectedLine);
+
 	const isNodesDraggingAtom = useAtomValue(nodesStore.isNodesDraggingAtom);
 
 	const { isDragging, handleDragLinePointsPointerDown } = useDragLinePoints();

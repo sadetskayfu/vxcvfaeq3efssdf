@@ -15,6 +15,7 @@ export function useInitBoards() {
 	const setDefaultShapeStyles = useSetAtom(nodeCustomizationStore.defaultShapeStylesAtom);
 	const setDefaultTextNodeStyles = useSetAtom(nodeCustomizationStore.defaultTextNodeStylesAtom);
 	const setDefaultLineStyles = useSetAtom(nodeCustomizationStore.defaultLineStylesAtom);
+	const setDefaultFrameStyles = useSetAtom(nodeCustomizationStore.defaultFrameStylesAtom);
 	const setDrawingPresets = useSetAtom(drawingStore.drawingPresetsAtom);
 	const setBoardSettings = useSetAtom(boardStore.boardSettingsAtom)
 
@@ -38,6 +39,7 @@ export function useInitBoards() {
 			const defaultShapeStyles = localStorageStore.loadDefaultShapeStyles(activeBoardId);
 			const defaultLineStyles = localStorageStore.loadDefaultLineStyles(activeBoardId);
 			const defaultTextNodeStyles = localStorageStore.loadDefaultTextNodeStyles(activeBoardId);
+			const defaultFrameStyles = localStorageStore.loadDefaultFrameStyles(activeBoardId);
 			const boardSettings = localStorageStore.loadBoardSettings()
 
 			const updatedBoards = storedBoards.map(board => {
@@ -67,6 +69,9 @@ export function useInitBoards() {
 			}
 			if (defaultTextNodeStyles) {
 				setDefaultTextNodeStyles(defaultTextNodeStyles);
+			}
+			if (defaultFrameStyles) {
+				setDefaultFrameStyles(defaultFrameStyles)
 			}
 			if (boardSettings) {
 				setBoardSettings(boardSettings)

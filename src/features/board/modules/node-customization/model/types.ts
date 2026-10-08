@@ -73,6 +73,10 @@ export const ShapeStylesSchema = z.object({
 	...ShapeFontSchema.shape
 });
 
+export const FrameStylesSchema = z.object({
+	fillColor: ColorSchema.nullable(),
+})
+
 export const LineStylesSchema = z.object({
 	...LineStrokeSchema.shape,
 });
@@ -89,6 +93,7 @@ export type FontSizeValue = z.infer<typeof FontSizeSchema>;
 export type ShapeStyles = z.infer<typeof ShapeStylesSchema>;
 export type LineStyles = z.infer<typeof LineStylesSchema>;
 export type TextNodeStyles = z.infer<typeof TextNodeStylesSchema>;
+export type FrameStyles = z.infer<typeof FrameStylesSchema>
 export type TextFont = z.infer<typeof TextFontSchema>
 export type ShapeFont = z.infer<typeof ShapeFontSchema>
 export type LineStroke = z.infer<typeof LineStrokeSchema>
@@ -122,3 +127,7 @@ export const DEFAULT_LINE_STYLES: LineStyles = {
 	strokeStyle: 'solid',
 	strokeWidth: 1,
 };
+
+export const DEFAULT_FRAME_STYLES: FrameStyles = {
+	fillColor: null
+}
