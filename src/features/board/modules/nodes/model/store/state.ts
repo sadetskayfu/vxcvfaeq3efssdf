@@ -1,7 +1,9 @@
 import { atom } from 'jotai';
 import type { Node } from '../types';
+import type { Rect } from '@/features/board/types';
 
 export const nodesAtom = atom<Node[]>([]);
+export const nodeRectsAtom = atom<Record<string, Rect>>({});
 export const copiedNodesAtom = atom<Node[]>([]);
 
 export const transformativeNodeIdsAtom = atom(new Set<string>());

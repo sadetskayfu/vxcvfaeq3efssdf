@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { useAtom } from 'jotai';
+import { useAtomValue } from 'jotai';
 import { Group, Rect, Text } from 'react-konva';
-import { backgroundStore } from '../modules/background';
+import { zoomStore } from '../modules/zoom';
 import type Konva from 'konva';
 
 export function TextBadge({
@@ -13,7 +13,7 @@ export function TextBadge({
 	dependency = [],
 	color = 'green',
 	paddingX = 10,
-	paddingY = 10
+	paddingY = 10,
 }: {
 	text: number | string;
 	x: number;
@@ -22,10 +22,10 @@ export function TextBadge({
 	offsetY?: number | ((textHeight: number, textPadding: number) => number);
 	dependency?: any[];
 	color?: 'green' | 'gray';
-	paddingX?: number
-	paddingY?: number
+	paddingX?: number;
+	paddingY?: number;
 }) {
-	const [zoom] = useAtom(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const [textSize, setTextSize] = React.useState<{ width: number; height: number }>({
 		height: 0,
 		width: 0,

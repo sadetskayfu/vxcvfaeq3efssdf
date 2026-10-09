@@ -7,3 +7,4 @@ export { isMetaKey } from './is-meta-key';
 export { applyHotkey, type ApplyHotkeyParams } from './apply-hotkey';
 export { omit } from './omit';
 export { getRelativeTimeLabel } from './get-relative-time-label';
+export { loadImage } from './load-image';

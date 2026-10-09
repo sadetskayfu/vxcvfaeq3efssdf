@@ -2,15 +2,15 @@ import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { Arrow } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
-import { backgroundStore } from '../../../background';
 import { nodeCustomizationStore } from '../../../node-customization';
 import { nodeSelectionStore } from '../../../node-selection';
+import { zoomStore } from '../../../zoom';
 import { getLineDash, isLineNode } from '../../helpers';
 import { nodesStore } from '../../model';
 import type { NodeProps } from './node-props';
 
 export const ArrowNode = React.memo(function ArrowNode({ id, ...otherProps }: NodeProps) {
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const node = useAtomValue(nodesStore.getNodeById(id));
 	const isSelected = useAtomValue(nodeSelectionStore.isSelected(id));
 

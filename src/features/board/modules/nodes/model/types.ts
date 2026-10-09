@@ -9,7 +9,8 @@ export const NodeType = {
 	Arrow: 'Arrow',
 	DrawnLine: 'DrawnLine',
 	Text: 'Text',
-	Frame: 'Frame'
+	Frame: 'Frame',
+	Image: 'Image'
 } as const;
 
 const NodeTypeSchema = z.enum([
@@ -20,6 +21,7 @@ const NodeTypeSchema = z.enum([
 	NodeType.DrawnLine,
 	NodeType.Text,
 	NodeType.Frame,
+	NodeType.Image,
 ]);
 
 const PositionSchema = z.object({
@@ -96,6 +98,16 @@ const FrameSchema = z.object({
 	type: z.literal(NodeType.Frame),
 })
 
+const ImageSchema = z.object({
+	...PositionSchema.shape,
+	...DimensionsSchema.shape,
+	id: z.string(),
+	type: z.literal(NodeType.Image),
+	rotation: z.number(),
+	assetId: z.string().optional(),
+	src: z.string().optional(),
+})
+
 const NodeSchema = z.discriminatedUnion('type', [
 	FrameSchema,
 	RectangleSchema,
@@ -104,6 +116,7 @@ const NodeSchema = z.discriminatedUnion('type', [
 	ArrowSchema,
 	DrawnLineSchema,
 	TextSchema,
+	ImageSchema,
 ]);
 
 export const NodesArraySchema = z.array(NodeSchema);
@@ -119,5 +132,6 @@ export type ShapeNode = RectangleNode | EllipseNode;
 export type LineNode = z.infer<typeof LineSchema> | z.infer<typeof ArrowSchema>;
 export type DrawnLineNode = z.infer<typeof DrawnLineSchema>;
 export type TextNode = z.infer<typeof TextSchema>
+export type ImageNode = z.infer<typeof ImageSchema>
 
 

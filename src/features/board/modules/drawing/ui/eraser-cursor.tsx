@@ -1,11 +1,11 @@
 import { useAtomValue } from 'jotai';
 import { Circle } from 'react-konva';
 import { useCursorPosition } from '@/shared/lib/cursor-position';
-import { backgroundStore } from '../../background';
+import { zoomStore } from '../../zoom';
 import { drawingStore } from '../model';
 
 export function EraserCursor() {
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const size = useAtomValue(drawingStore.eraserSizeAtom);
 
 	const { cursorPosition } = useCursorPosition();

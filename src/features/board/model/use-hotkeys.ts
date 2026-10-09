@@ -9,14 +9,13 @@ import { nodesStore } from '../modules/nodes';
 import { HOTKEYS } from './hotkeys';
 import { boardStore } from './store';
 
-export function useHotkeys() {
+export function useHotkeys(paste: () => void) {
 	const mode = useAtomValue(boardStore.modeAtom);
 	const toggleMode = useSetAtom(boardStore.toggleMode);
 	const undo = useSetAtom(historyStore.undo);
 	const redo = useSetAtom(historyStore.redo);
 	const deleteNodes = useSetAtom(nodesStore.deleteNodes);
 	const copyNodes = useSetAtom(nodesStore.copyNodes);
-	const pasteNodes = useSetAtom(nodesStore.pasteNodes);
 	const copyStyles = useSetAtom(nodeCustomizationStore.copyStyles);
 	const pasteStyles = useSetAtom(nodeCustomizationStore.pasteStyles);
 	const drawingPresetIndexList = useAtomValue(drawingStore.drawingPresetsIndexListAtom);
@@ -106,8 +105,21 @@ export function useHotkeys() {
 
 		applyHotkey(event, undo, HOTKEYS['undo']);
 		applyHotkey(event, redo, HOTKEYS['redo']);
-		applyHotkey(event, copyNodes, HOTKEYS['copy-nodes']);
-		applyHotkey(event, pasteNodes, HOTKEYS['paste-nodes']);
+		applyHotkey(
+			event,
+			() => {
+				copyNodes();
+			},
+			HOTKEYS['copy-nodes']
+		);
+		applyHotkey(
+			event,
+			() => {
+				paste();
+			},
+			HOTKEYS['paste-nodes']
+		);
+
 		applyHotkey(event, deleteNodes, HOTKEYS['delete-nodes']);
 		applyHotkey(event, copyStyles, HOTKEYS['copy-styles']);
 		applyHotkey(event, pasteStyles, HOTKEYS['paste-styles']);

@@ -8,7 +8,8 @@ export {
 	type DrawingPreset,
 } from './modules/drawing';
 export { historyStore } from './modules/history';
-export { backgroundStore } from './modules/background';
+export { panStore } from './modules/pan';
+export { zoomStore } from './modules/zoom'
 export { nodeSelectionStore } from './modules/node-selection';
 export { nodesStore, NodesArraySchema, type Node } from './modules/nodes';
 export {

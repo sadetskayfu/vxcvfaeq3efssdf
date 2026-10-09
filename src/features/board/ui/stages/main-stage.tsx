@@ -4,7 +4,6 @@ import { Layer, Stage } from 'react-konva';
 import { useWindowSize } from '@/shared/lib/window-size';
 import { useBoardContext } from '../../board-context';
 import { boardStore, useCursor } from '../../model';
-import { backgroundStore, LineGrid } from '../../modules/background';
 import { DraggableLinePoints } from '../../modules/draggable-line-points';
 import {
 	CreationDrawnLine,
@@ -14,35 +13,46 @@ import {
 } from '../../modules/drawing';
 import { Guidelines } from '../../modules/guidlines';
 import {
+	CreationLine,
+	CreationShape,
+	CreationSizeBadge,
+	useFrameCreation,
+	useLineCreation,
+	useShapeCreation,
+	useTextCreation,
+} from '../../modules/node-creation';
+import {
 	nodeSelectionStore,
 	SelectionOverlay,
 	useSelectionRect,
 } from '../../modules/node-selection';
 import { NodeList } from '../../modules/nodes';
+import { panStore } from '../../modules/pan';
 import {
 	Transformer,
 	TransformerRotationBadge,
 	TransformerSizeBadge,
 } from '../../modules/transformer';
-import { CreationLine, CreationShape, CreationSizeBadge, useFrameCreation, useLineCreation, useShapeCreation, useTextCreation } from '../../modules/node-creation';
+import { zoomStore } from '../../modules/zoom';
+import { LineGrid } from '../grid';
 
 export const MainStage = React.memo(function MainStage() {
 	const mode = useAtomValue(boardStore.modeAtom);
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
-	const backgroundPosition = useAtomValue(backgroundStore.backgroundPositionAtom);
-	const hasBackgroundDragged = useAtomValue(backgroundStore.hasBackgroundDraggedAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
+	const stagePosition = useAtomValue(panStore.stagePositionAtom);
+	const hasStageDragged = useAtomValue(panStore.hasStageDraggedAtom);
 	const clearSelectedNodes = useSetAtom(nodeSelectionStore.clearSelectedNodes);
 	const setOpenedContextMenu = useSetAtom(boardStore.openedContextMenuAtom);
 
-	const { stageRef, handleBackgroundDragPointerDown } = useBoardContext();
+	const { stageRef, handleStageDragPointerDown } = useBoardContext();
 	const { windowHeight, windowWidth } = useWindowSize();
 
 	useCursor();
 	const { handleSelectionRectPointerDown, handleSelectionRectPointerMove } = useSelectionRect();
-	const { handleFrameCreationPointerClick } = useFrameCreation()
-	const { handleShapeCreationPointerDown } = useShapeCreation()
-	const { handleLineCreationPointerDown } = useLineCreation()
-	const { handleTextCreationPointerDown } = useTextCreation()
+	const { handleFrameCreationPointerClick } = useFrameCreation();
+	const { handleShapeCreationPointerDown } = useShapeCreation();
+	const { handleLineCreationPointerDown } = useLineCreation();
+	const { handleTextCreationPointerDown } = useTextCreation();
 	const { handleDrawingPointerDown } = useDrawing();
 	const { handleErasingPointerDown } = useErasing();
 	const { handlePrecisionErasingPointerDown } = usePrecisionErasing();
@@ -54,11 +64,11 @@ export const MainStage = React.memo(function MainStage() {
 			width={windowWidth}
 			height={windowHeight}
 			onPointerDown={event => {
-				handleBackgroundDragPointerDown(event);
+				handleStageDragPointerDown(event);
 				handleSelectionRectPointerDown(event);
 				handleShapeCreationPointerDown(event);
-				handleLineCreationPointerDown(event)
-				handleTextCreationPointerDown(event)
+				handleLineCreationPointerDown(event);
+				handleTextCreationPointerDown(event);
 				handleDrawingPointerDown(event);
 				handleErasingPointerDown(event);
 				handlePrecisionErasingPointerDown(event);
@@ -78,7 +88,7 @@ export const MainStage = React.memo(function MainStage() {
 			onPointerUp={event => {
 				if (
 					event.evt.button === 2 &&
-					!hasBackgroundDragged &&
+					!hasStageDragged &&
 					event.target === event.target.getStage()
 				) {
 					clearSelectedNodes();
@@ -86,12 +96,12 @@ export const MainStage = React.memo(function MainStage() {
 				}
 			}}
 			onPointerClick={event => {
-				handleFrameCreationPointerClick(event)
+				handleFrameCreationPointerClick(event);
 			}}
 			scaleX={zoom}
 			scaleY={zoom}
-			x={backgroundPosition.x}
-			y={backgroundPosition.y}
+			x={stagePosition.x}
+			y={stagePosition.y}
 		>
 			<Layer listening={false}>
 				<LineGrid />

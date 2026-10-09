@@ -2,14 +2,14 @@ import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { Arrow, Line } from 'react-konva';
 import { boardStore } from '@/features/board/model';
-import { backgroundStore } from '../../background';
 import { nodeCustomizationStore } from '../../node-customization';
 import { nodeCreationStore } from '../model';
 import type { ArrowConfig } from 'konva/lib/shapes/Arrow';
 import type { LineConfig } from 'konva/lib/shapes/Line';
+import { zoomStore } from '../../zoom';
 
 export const CreationLine = React.memo(function CreationLine() {
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const mode = useAtomValue(boardStore.modeAtom);
 	const creationRect = useAtomValue(nodeCreationStore.creationRectAtom);
 	const isLineCreation = useAtomValue(nodeCreationStore.isLineCreationAtom);

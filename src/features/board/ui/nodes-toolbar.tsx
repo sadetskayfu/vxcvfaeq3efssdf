@@ -3,7 +3,6 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { Popover } from '@/shared/ui/popover';
 import { Separator } from '@/shared/ui/separator';
 import { TooltipGroup } from '@/shared/ui/tooltip';
-import { backgroundStore } from '../modules/background';
 import {
 	FontFamilySelect,
 	FontSizeInput,
@@ -17,12 +16,13 @@ import {
 } from '../modules/node-customization';
 import { nodeSelectionStore, SelectionFilterPopover } from '../modules/node-selection';
 import { nodesStore } from '../modules/nodes';
+import { panStore } from '../modules/pan';
 import { transformerStore } from '../modules/transformer';
 import { NodesMenu } from './nodes-menu';
 
 export function NodesToolbar() {
-	const isBackgroundDragging = useAtomValue(backgroundStore.isBackgroundDraggingAtom);
-	const isBackgroundDragAnimating = useAtomValue(backgroundStore.isBackgroundDragAnimatingAtom);
+	const isStageDragging = useAtomValue(panStore.isStageDraggingAtom);
+	const isStageDragAnimating = useAtomValue(panStore.isStageDragAnimatingAtom);
 	const isNodesDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
 	const isNodesTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
 	const transformerRect = useAtomValue(transformerStore.transformerRectAtom);
@@ -42,8 +42,8 @@ export function NodesToolbar() {
 		transformerRect &&
 		!isNodesDragging &&
 		!isNodesTransformating &&
-		!isBackgroundDragging &&
-		!isBackgroundDragAnimating
+		!isStageDragging &&
+		!isStageDragAnimating
 	);
 
 	return (

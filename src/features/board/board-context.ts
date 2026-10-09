@@ -15,9 +15,10 @@ export type BoardContext = {
 	invertPointToStage: (point: Position) => Position;
 	invertPointToViewport: (point: Position) => Position;
 	getAbsoluteRect: (clientRect: Rect) => Rect;
+	paste: () => Promise<void>
 	handleZoomIn: () => void;
 	handleZoomOut: () => void;
-	handleBackgroundDragPointerDown: (event: Konva.KonvaEventObject<PointerEvent>) => void;
+	handleStageDragPointerDown: (event: Konva.KonvaEventObject<PointerEvent>) => void;
 	isEditableElement: (element: EventTarget | null) => boolean
 };
 

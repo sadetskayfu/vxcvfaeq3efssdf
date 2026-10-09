@@ -8,7 +8,6 @@ import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { Editable } from '@/shared/ui/editable';
 import { TooltipGroup } from '@/shared/ui/tooltip';
 import { useBoardContext } from '../board-context';
-import { backgroundStore } from '../modules/background';
 import {
 	EditableFontStylePopover,
 	EditableTextColorPopover,
@@ -27,15 +26,17 @@ import {
 import type { ColorValue } from '../modules/node-customization';
 import type { EditableValue } from '@/shared/ui/editable/editable-types';
 import type Konva from 'konva';
+import { zoomStore } from '../modules/zoom';
+import { panStore } from '../modules/pan';
 
 export function NodesEditableText() {
 	const nodeId = useAtomValue(nodeCustomizationStore.editableNodeIdAtom);
 	const node = useAtomValue(nodesStore.getNodeById(nodeId));
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
-	const bgPosition = useAtomValue(backgroundStore.backgroundPositionAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
+	const stagePosition = useAtomValue(panStore.stagePositionAtom);
 	const colors = useAtomValue(myBoardsStore.boardColorsAtom);
 	const updateNodes = useSetAtom(nodesStore.updateNodes);
-	const setBackgroundPosition = useSetAtom(backgroundStore.backgroundPositionAtom);
+	const setStagePosition = useSetAtom(panStore.stagePositionAtom);
 	const fontSectionPortalTarget = useAtomValue(nodeCustomizationStore.fontSectionPortalTargetAtom);
 
 	const { nodeRefs, editableRef } = useBoardContext();
@@ -101,8 +102,8 @@ export function NodesEditableText() {
 
 	const width = contentRef.width() * zoom;
 	const height = contentRef.height() * zoom;
-	const x = nodeRef.x() * zoom + bgPosition.x;
-	const y = nodeRef.y() * zoom + bgPosition.y;
+	const x = nodeRef.x() * zoom + stagePosition.x;
+	const y = nodeRef.y() * zoom + stagePosition.y;
 	const rotation = nodeRef.rotation();
 	const strokeWidth = isShapeNode(node) ? node.strokeWidth * zoom : 0;
 
@@ -115,7 +116,7 @@ export function NodesEditableText() {
 			}}
 			getColorHex={getColorHex}
 			onScrollSelectionIntoView={(offsetX, offsetY) => {
-				setBackgroundPosition(prev => ({ x: prev.x - offsetX, y: prev.y - offsetY }));
+				setStagePosition(prev => ({ x: prev.x - offsetX, y: prev.y - offsetY }));
 			}}
 			className={cn(
 				'absolute left-0 top-0 text-center origin-top-left flex flex-col justify-start',

@@ -2,8 +2,8 @@ import { useAtomValue } from 'jotai';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useBoardContext } from '../../board-context';
 import { boardStore } from '../../model';
-import { backgroundStore } from '../background';
 import { MIN_SHAPE_SIZE, nodesStore } from '../nodes';
+import { zoomStore } from '../zoom';
 import { getGroupSnapPoints } from './get-group-snap-points';
 import { getSnapPoints as getSnapPointsFn } from './get-snap-points';
 import { getSnapThreshold } from './get-snap-threshold';
@@ -13,7 +13,7 @@ import type { SnapPoints } from './types';
 import type Konva from 'konva';
 
 export function useSnappable() {
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const transformativeNodeIds = useAtomValue(nodesStore.transformativeNodeIdsAtom);
 	const boardSettings = useAtomValue(boardStore.boardSettingsAtom);
 
@@ -98,7 +98,10 @@ export function useSnappable() {
 	);
 
 	const applyRectSnap = useStableCallback(
-		(viewportPoint: Point, viewportRect: Rect): { snappedViewportPoint: Point; snappedStagePoint: Point } => {
+		(
+			viewportPoint: Point,
+			viewportRect: Rect
+		): { snappedViewportPoint: Point; snappedStagePoint: Point } => {
 			const point = invertPointToStage(viewportPoint);
 			const roundedPoint = roundPointToGrid(point, snapThreshold, boardSettings.snapToGrid);
 			const snapPoints = getSnapPoints();

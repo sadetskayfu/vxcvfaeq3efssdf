@@ -9,6 +9,7 @@ import type {
 	DrawnLineNode,
 	EllipseNode,
 	FrameNode,
+	ImageNode,
 	LineNode,
 	LinePoint,
 	RectangleNode,
@@ -27,6 +28,41 @@ export const createFrame = atom(null, (get, set, params: { x: number; y: number;
 
 	set(nodesStore.updateNodes, { nodes: prev => [...prev, frame] });
 })
+
+export const createImage = atom(
+	null,
+	(
+		_,
+		set,
+		params: {
+			x: number;
+			y: number;
+			width: number;
+			height: number;
+			/** Key of the stored file, preferred over the inline bitmap. */
+			assetId?: string;
+			/** Inline bitmap, written when the browser has no file storage. */
+			src?: string;
+		}
+	) => {
+		const id = v4();
+
+		const newNode: ImageNode = {
+			id,
+			type: 'Image',
+			rotation: 0,
+			x: params.x,
+			y: params.y,
+			width: params.width,
+			height: params.height,
+			...(params.assetId ? { assetId: params.assetId } : {}),
+			...(params.src ? { src: params.src } : {}),
+		};
+
+		set(nodesStore.updateNodes, { nodes: prev => [...prev, newNode] });
+		set(nodeSelectionStore.selectedNodeIdsAtom, new Set([id]));
+	}
+);
 
 export const createRectangle = atom(
 	null,

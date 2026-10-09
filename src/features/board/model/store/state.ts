@@ -22,3 +22,6 @@ export const lastSelectedFrameModeAtom = atom<FrameCreationMode>('A4 Portrait');
 export const openedPopoverAtom = atom<PopoverType | null>(null);
 export const openedContextMenuAtom = atom<ContextMenuType | null>(null);
 export const isOpenContextMenuAtom = atom<boolean>(false);
+
+export const isInternalCopyLatestAtom = atom<boolean>(false);
+

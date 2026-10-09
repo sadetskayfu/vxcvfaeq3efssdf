@@ -5,7 +5,6 @@ import { useBoardContext } from '@/features/board/board-context';
 import { boardStore } from '@/features/board/model';
 import { roundToStep } from '@/shared/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { backgroundStore } from '../../background';
 import { useGuidelines } from '../../guidlines';
 import { nodeCustomizationStore } from '../../node-customization';
 import { nodeSelectionStore } from '../../node-selection';
@@ -25,6 +24,8 @@ import { getEnabledAnchors, getTransformerRect } from '../helpers';
 import { transformerStore } from './store';
 import type { LinePoint, NodeType } from '../../nodes';
 import type Konva from 'konva';
+import { zoomStore } from '../../zoom';
+import { panStore } from '../../pan';
 
 export function useTransformer() {
 	const [isTransformer, setIsTransformer] = useAtom(transformerStore.isTransformerAtom);
@@ -45,10 +46,10 @@ export function useTransformer() {
 	const setIsNodeTransformating = useSetAtom(nodesStore.isNodesTransformatingAtom);
 	const setTransformativeNodeIds = useSetAtom(nodesStore.transformativeNodeIdsAtom);
 
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
-	const isBackgroundDragging = useAtomValue(backgroundStore.isBackgroundDraggingAtom);
-	const isBackgroundDragAnimating = useAtomValue(backgroundStore.isBackgroundDragAnimatingAtom);
-	const hasBackgroundDragged = useAtomValue(backgroundStore.hasBackgroundDraggedAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
+	const isStageDragging = useAtomValue(panStore.isStageDraggingAtom);
+	const isStageDragAnimating = useAtomValue(panStore.isStageDragAnimatingAtom);
+	const hasStageDragged = useAtomValue(panStore.hasStageDraggedAtom);
 
 	const hasEditableNode = useAtomValue(nodeCustomizationStore.hasEditableNode);
 	const setEditableNodeId = useSetAtom(nodeCustomizationStore.editableNodeIdAtom);
@@ -76,7 +77,7 @@ export function useTransformer() {
 	});
 
 	const handlePointerUp = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (event.evt.button === 2 && !hasBackgroundDragged) {
+		if (event.evt.button === 2 && !hasStageDragged) {
 			setOpenedContextMenu('nodes');
 		}
 	});
@@ -309,7 +310,12 @@ export function useTransformer() {
 			if (isKonvaGroup(node)) {
 				const type = node.name() as NodeType;
 
-				if (type === 'Rectangle' || type === 'Ellipse' || type === 'Frame') {
+				if (
+					type === 'Rectangle' ||
+					type === 'Ellipse' ||
+					type === 'Frame' ||
+					type === 'Image'
+				) {
 					const shape = node.findOne(`#${id}__shape`);
 
 					if (shape) {
@@ -379,6 +385,7 @@ export function useTransformer() {
 				if (initialSize) {
 					switch (type) {
 						case 'Frame':
+						case 'Image':
 						case 'Rectangle':
 							if (isKonvaShape(shape)) {
 								shape.setAttrs({
@@ -500,6 +507,7 @@ export function useTransformer() {
 
 						return { ...node, width, x, y, rotation, fontSize };
 					case 'Frame':
+					case 'Image':
 					case 'Rectangle':
 					case 'Ellipse':
 						updatedNode.setAttrs({
@@ -517,11 +525,13 @@ export function useTransformer() {
 						if (shape) {
 							const width = roundToStep(shape.width(), 0.01);
 							const height = roundToStep(shape.height(), 0.01);
-							const adjustedSize = adjustShapeSize({
-								width,
-								height,
-								strokeWidth: isShapeNode(node) ? node.strokeWidth : 2,
-							});
+							// Frames keep room for their border, images have none.
+							const strokeWidth = isShapeNode(node)
+								? node.strokeWidth
+								: node.type === 'Image'
+									? 0
+									: 2;
+							const adjustedSize = adjustShapeSize({ width, height, strokeWidth });
 
 							shape.setAttrs({
 								scaleX: 1,
@@ -704,15 +714,15 @@ export function useTransformer() {
 	}, [selectedNodes]);
 
 	React.useEffect(() => {
-		if (isTransformer && !isBackgroundDragging && !isBackgroundDragAnimating) {
+		if (isTransformer && !isStageDragging && !isStageDragAnimating) {
 			setTimeout(() => {
 				if (transformerRef.current) {
-					console.log('Transformer rect is updated after zoom and background dragging');
+					console.log('Transformer rect is updated after zoom and stage dragging');
 					setTransformerRect(getTransformerRect(transformerRef.current));
 				}
 			}, 0);
 		}
-	}, [zoom, isBackgroundDragging, isBackgroundDragAnimating, isTransformer]);
+	}, [zoom, isStageDragging, isStageDragAnimating, isTransformer]);
 
 	return {
 		isVisible,

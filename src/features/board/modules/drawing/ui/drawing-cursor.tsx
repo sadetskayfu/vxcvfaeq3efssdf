@@ -1,16 +1,16 @@
 import { useAtomValue } from 'jotai';
 import { boardStore } from '@/features/board/model';
 import { useCursorPosition } from '@/shared/lib/cursor-position';
-import { backgroundStore } from '../../background';
 import { EraserCursor } from './eraser-cursor';
 import { PenCursor } from './pen-cursor';
+import { panStore } from '../../pan';
 
 export function DrawingCursor() {
 	const mode = useAtomValue(boardStore.modeAtom);
-	const isBackgroundDragging = useAtomValue(backgroundStore.isBackgroundDraggingAtom);
+	const isStageDragging = useAtomValue(panStore.isStageDraggingAtom);
 	const { isVisibleCursor } = useCursorPosition();
 
-	if (!isVisibleCursor || isBackgroundDragging) {
+	if (!isVisibleCursor || isStageDragging) {
 		return null;
 	}
 

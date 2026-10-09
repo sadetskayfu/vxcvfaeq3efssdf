@@ -6,17 +6,16 @@ import { Menu } from '@/shared/ui/menu';
 import { Separator } from '@/shared/ui/separator';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { boardStore } from '../model';
-import { nodesStore } from '../modules/nodes';
+import { useBoardContext } from '../board-context';
 
 export function BoardMainMenu({ anchor }: { anchor?: React.RefObject<HTMLElement | null> }) {
 	const { showGrid, showGuidelines, snapToGrid, snapToObject, showMap } = useAtomValue(
 		boardStore.boardSettingsAtom
 	);
-	const hasCopiedNodes = useAtomValue(nodesStore.hasCopiedNodes);
 	const setBoardSettings = useSetAtom(boardStore.setBoardSettings);
-	const pasteNodes = useSetAtom(nodesStore.pasteNodes);
-
+	
 	const { t } = useTranslation();
+	const { paste } = useBoardContext()
 
 	return (
 		<Menu.Root modal={false}>
@@ -26,11 +25,7 @@ export function BoardMainMenu({ anchor }: { anchor?: React.RefObject<HTMLElement
 				</Menu.Trigger>
 			</Tooltip>
 			<Menu.Popup className="p-2" side="right" align="start" anchor={anchor}>
-				<Menu.Item
-					className="justify-between gap-x-10"
-					onClick={pasteNodes}
-					disabled={!hasCopiedNodes}
-				>
+				<Menu.Item className="justify-between gap-x-10" onClick={paste}>
 					{t('Paste')}
 					<span className="text-neutral-500 text-xs">Ctrl + V</span>
 				</Menu.Item>

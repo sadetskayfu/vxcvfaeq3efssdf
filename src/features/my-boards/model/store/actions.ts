@@ -1,7 +1,6 @@
 import { atom } from 'jotai';
 import { v4 } from 'uuid';
 import {
-	backgroundStore,
 	boardStore,
 	DEFAULT_DRAWING_PRESETS,
 	DEFAULT_LINE_STYLES,
@@ -11,6 +10,8 @@ import {
 	nodeCustomizationStore,
 	nodeSelectionStore,
 	nodesStore,
+	panStore,
+	zoomStore,
 } from '@/features/board';
 import { localStorageStore } from '@/features/local-storage';
 import { BOARD_DEFAULT_COLORS } from '../types';
@@ -30,7 +31,8 @@ const onBoardChange = atom(null, (_, set, boardId: string) => {
 	const defaultLineStyles = localStorageStore.loadDefaultLineStyles(boardId) || DEFAULT_LINE_STYLES;
 
 	set(boardStore.modeAtom, 'selection');
-	set(backgroundStore.resetBackground);
+	set(zoomStore.resetZoom);
+	set(panStore.resetStagePosition);
 	set(nodeSelectionStore.clearSelectedNodes);
 	set(historyStore.historyAtom, [nodes]);
 	set(historyStore.historyIndexAtom, 0);

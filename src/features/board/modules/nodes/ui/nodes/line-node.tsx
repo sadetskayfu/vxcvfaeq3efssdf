@@ -2,16 +2,16 @@ import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { Line } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
-import { backgroundStore } from '../../../background';
 import { nodeCustomizationStore } from '../../../node-customization';
 import { nodeSelectionStore } from '../../../node-selection';
+import { zoomStore } from '../../../zoom';
 import { getLineDash, isLineNode } from '../../helpers';
 import { nodesStore } from '../../model';
 import type { NodeProps } from './node-props';
 
 export const LineNode = React.memo(function LineNode({ id, ...otherProps }: NodeProps) {
 	const node = useAtomValue(nodesStore.getNodeById(id));
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const isSelected = useAtomValue(nodeSelectionStore.isSelected(id));
 
 	const isLine = isLineNode(node);

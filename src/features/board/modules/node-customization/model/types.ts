@@ -1,5 +1,4 @@
 import z from 'zod';
-import { BOARD_COLOR_VALUES } from '@/features/my-boards';
 
 export const FONT_FAMILY_VALUES = [
 	'Arial',
@@ -16,7 +15,7 @@ export const VERTICAL_TEXT_ALIGN_VALUES = ['top', 'middle', 'bottom'] as const;
 export const HORIZONTAL_TEXT_ALIGN_VALUES = ['left', 'center', 'right', 'justify'] as const;
 export const STROKE_WIDTH_VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export const STROKE_STYLE_VALUES = ['solid', 'dashed', 'dotted'] as const;
-export const COLOR_VALUES = BOARD_COLOR_VALUES;
+export const COLOR_VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 export const OPACITY_VALUES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] as const;
 
 export const FontFamilySchema = z.union(FONT_FAMILY_VALUES.map(value => z.literal(value)));

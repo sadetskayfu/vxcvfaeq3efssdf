@@ -1,25 +1,25 @@
 import * as React from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { isEqual } from 'lodash';
 import { useBoardContext } from '@/features/board/board-context';
 import { boardStore } from '@/features/board/model';
+import { roundToStep } from '@/shared/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { backgroundStore } from '../../background';
 import { useGuidelines } from '../../guidlines';
 import { nodeSelectionStore } from '../../node-selection';
+import { panStore } from '../../pan';
 import { useSnappable } from '../../snappable';
 import { transformerStore } from '../../transformer';
 import { isKonvaLine, isLineNode, transformPoints } from '../helpers';
 import { nodesStore } from './store';
 import type { LinePoint, NodeType } from './types';
 import type Konva from 'konva';
-import { isEqual } from 'lodash';
-import { roundToStep } from '@/shared/helpers';
 
 export function useNodeList() {
-	const nodes = useAtomValue(nodesStore.nodesAtom)
+	const nodes = useAtomValue(nodesStore.nodesAtom);
 	const selectedNodeIds = useAtomValue(nodeSelectionStore.selectedNodeIdsAtom);
 	const isTransformer = useAtomValue(transformerStore.isTransformerAtom);
-	const hasBackgroundDragged = useAtomValue(backgroundStore.hasBackgroundDraggedAtom);
+	const hasStageDragged = useAtomValue(panStore.hasStageDraggedAtom);
 	const setIsNodeDragging = useSetAtom(nodesStore.isNodesDraggingAtom);
 	const selectNodes = useSetAtom(nodeSelectionStore.selectNodes);
 	const updateNodes = useSetAtom(nodesStore.updateNodes);
@@ -43,9 +43,9 @@ export function useNodeList() {
 			return;
 		}
 
-		if (node.name() as NodeType === 'Frame') {
-			node.stopDrag()
-			return
+		if ((node.name() as NodeType) === 'Frame') {
+			node.stopDrag();
+			return;
 		}
 
 		clearGuidelines();
@@ -88,67 +88,66 @@ export function useNodeList() {
 
 		const nodeRef = event.currentTarget;
 		const id = nodeRef.id();
-		const x = roundToStep(nodeRef.x(), 0.01)
-		const y = roundToStep(nodeRef.y(), 0.01)
+		const x = roundToStep(nodeRef.x(), 0.01);
+		const y = roundToStep(nodeRef.y(), 0.01);
 
-		let hasChanged: boolean = false
+		let hasChanged: boolean = false;
 
 		const updatedNodes = nodes.map(node => {
-				if (node.id !== id) {
-						return node;
-					}
+			if (node.id !== id) {
+				return node;
+			}
 
-					if (isLineNode(node)) {
-						if (!isKonvaLine(nodeRef)) {
-							return node
-						}
+			if (isLineNode(node)) {
+				if (!isKonvaLine(nodeRef)) {
+					return node;
+				}
 
-						const points = transformPoints(nodeRef.points());
-						const oldPoints = node.points;
-						const newPoints: LinePoint[] = [];
+				const points = transformPoints(nodeRef.points());
+				const oldPoints = node.points;
+				const newPoints: LinePoint[] = [];
 
-						for (let i = 0; i < points.length; i++) {
-							const oldPoint = oldPoints[i];
-							const point = points[i];
+				for (let i = 0; i < points.length; i++) {
+					const oldPoint = oldPoints[i];
+					const point = points[i];
 
-							newPoints.push({ ...oldPoint, x: point.x + x, y: point.y + y });
-						}
+					newPoints.push({ ...oldPoint, x: point.x + x, y: point.y + y });
+				}
 
-						const flatPoints = newPoints.flatMap(point => [point.x, point.y]);
+				const flatPoints = newPoints.flatMap(point => [point.x, point.y]);
 
-						nodeRef.x(0);
-						nodeRef.y(0);
-						nodeRef.points(flatPoints);
+				nodeRef.x(0);
+				nodeRef.y(0);
+				nodeRef.points(flatPoints);
 
-						const overlay = selectionOverlayRefs.current.get(id);
+				const overlay = selectionOverlayRefs.current.get(id);
 
-						if (isKonvaLine(overlay)) {
-							overlay.x(0);
-							overlay.y(0);
-							overlay.points(flatPoints);
-						}
+				if (isKonvaLine(overlay)) {
+					overlay.x(0);
+					overlay.y(0);
+					overlay.points(flatPoints);
+				}
 
-						if (isEqual(node.points, newPoints)) {
-							return node
-						}
+				if (isEqual(node.points, newPoints)) {
+					return node;
+				}
 
-						hasChanged = true
+				hasChanged = true;
 
-						return { ...node, points: newPoints };
-					} else {
-						if (node.x === x && node.y === y) {
-							return node
-						}
+				return { ...node, points: newPoints };
+			} else {
+				if (node.x === x && node.y === y) {
+					return node;
+				}
 
-						hasChanged = true
+				hasChanged = true;
 
-						return { ...node, x: x, y: y };
-					}
-
-		})
+				return { ...node, x: x, y: y };
+			}
+		});
 
 		if (hasChanged) {
-			updateNodes({nodes: updatedNodes})
+			updateNodes({ nodes: updatedNodes });
 		}
 
 		clearGuidelines();
@@ -162,13 +161,18 @@ export function useNodeList() {
 
 	const handleClick = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (event.evt.button === 0) {
-			const node = event.currentTarget
+			const node = event.currentTarget;
 			const nodeId = node.id();
-			const nodeType = node.name() as NodeType
+			const nodeType = node.name() as NodeType;
 
-			if (nodeType === 'Frame' && selectedNodeIds.size > 0 && !event.evt.ctrlKey && !event.evt.shiftKey) {
-				clearSelectedNodes()
-				return
+			if (
+				nodeType === 'Frame' &&
+				selectedNodeIds.size > 0 &&
+				!event.evt.ctrlKey &&
+				!event.evt.shiftKey
+			) {
+				clearSelectedNodes();
+				return;
 			}
 
 			if (nodeId) {
@@ -178,7 +182,7 @@ export function useNodeList() {
 	});
 
 	const handlePointerUp = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (event.evt.button === 2 && !hasBackgroundDragged) {
+		if (event.evt.button === 2 && !hasStageDragged) {
 			const nodeId = event.currentTarget.id();
 
 			if (nodeId) {

@@ -1,25 +1,22 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { useBoardContext } from '@/features/board/board-context';
+import { getVisibleRect } from '@/features/board/helpers/get-visible-rect';
 import { isFrameMode } from '@/features/board/helpers/is-frame-mode';
 import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useWindowSize } from '@/shared/lib/window-size';
-import { backgroundStore, getVisibleRect } from '../../background';
-import {
-	adjustRectToRatio,
-	FRAME_RATIONS,
-	isNodeVisible,
-	nodesStore,
-} from '../../nodes';
+import { adjustRectToRatio, FRAME_RATIONS, isNodeVisible, nodesStore } from '../../nodes';
+import { panStore } from '../../pan';
 import { useSnappable } from '../../snappable';
+import { zoomStore } from '../../zoom';
 import { nodeCreationStore } from './store';
 import type { Rect } from '@/features/board/types';
 import type Konva from 'konva';
 
 export function useFrameCreation() {
 	const frames = useAtomValue(nodesStore.getFrameNodes);
-	const stageZoom = useAtomValue(backgroundStore.zoomAtom);
-	const stagePosition = useAtomValue(backgroundStore.backgroundPositionAtom);
+	const stageZoom = useAtomValue(zoomStore.zoomAtom);
+	const stagePosition = useAtomValue(panStore.stagePositionAtom);
 	const createFrame = useSetAtom(nodeCreationStore.createFrame);
 	const [mode, setMode] = useAtom(boardStore.modeAtom);
 
@@ -69,7 +66,7 @@ export function useFrameCreation() {
 			frameRect.y = snappedStagePoint.y;
 
 			createFrame(frameRect);
-			setMode('selection')
+			setMode('selection');
 		}
 	);
 

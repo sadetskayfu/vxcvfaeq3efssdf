@@ -1,13 +1,13 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { Line } from 'react-konva';
-import { backgroundStore } from '../../background';
 import { nodeCustomizationStore } from '../../node-customization';
 import { getLineDash } from '../../nodes';
 import { drawingStore } from '../model';
+import { zoomStore } from '../../zoom';
 
 export const CreationDrawnLine = React.memo(function CreationDrawnLine() {
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const isDrawing = useAtomValue(drawingStore.isDrawingAtom);
 	const drawingPoints = useAtomValue(drawingStore.drawingPointsAtom);
 	const activePreset = useAtomValue(drawingStore.getActivePreset);

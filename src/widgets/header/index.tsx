@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { BoardMainMenu } from '@/features/board';
 import { AddNewBoardButton, BoardSelect } from '@/features/my-boards';
 import { Separator } from '@/shared/ui/separator';
 import { TooltipGroup } from '@/shared/ui/tooltip';
@@ -19,7 +18,6 @@ export const Header = React.memo(function Header() {
 						<AddNewBoardButton />
 					</div>
 					<Separator className="mx-2" orientation="vertical" />
-					<BoardMainMenu anchor={headerRef} />
 				</TooltipGroup>
 			</div>
 		</header>

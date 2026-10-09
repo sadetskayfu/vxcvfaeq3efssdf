@@ -3,11 +3,25 @@ import { v4 } from 'uuid';
 import { localStorageStore } from '@/features/local-storage';
 import { historyStore } from '../../../history';
 import { nodeSelectionStore } from '../../../node-selection';
-import { copiedNodesAtom, nodesAtom } from './state';
+import { offsetNode } from '../../helpers/offset-node';
+import { copiedNodesAtom, nodeRectsAtom, nodesAtom } from './state';
 import type {
 	Node,
 } from '../types';
 import { isNotEmptyText } from '@/shared/ui/editable';
+import { boardStore } from '@/features/board/model';
+import type { Position, Rect } from '@/features/board/types';
+import { isEqual } from 'lodash';
+
+export const setNodeRects = atom(null, (get, set, rects: Record<string, Rect>) => {
+	const nodeRects = get(nodeRectsAtom)
+
+	if (isEqual(nodeRects, rects)) {
+		return;
+	}
+
+	set(nodeRectsAtom, rects);
+});
 
 export const updateNodes = atom(
 	null,
@@ -77,9 +91,10 @@ export const copyNodes = atom(null, (get, set) => {
 	const copiedNodes = nodes.filter(node => selectedNodeIds.has(node.id));
 
 	set(copiedNodesAtom, copiedNodes);
+	set(boardStore.isInternalCopyLatestAtom, true)
 });
 
-export const pasteNodes = atom(null, (get, set) => {
+export const pasteNodes = atom(null, (get, set, params?: { offset?: Position }) => {
 	const nodes = get(nodesAtom);
 	const copiedNodes = get(copiedNodesAtom);
 
@@ -87,11 +102,13 @@ export const pasteNodes = atom(null, (get, set) => {
 		return;
 	}
 
+	const offset = params?.offset;
+
 	const selectedIds = new Set<string>();
 	const nodesToPaste = copiedNodes.map(node => {
 		const id = v4();
 		selectedIds.add(id);
-		return { ...node, id };
+		return { ...(offset ? offsetNode(node, offset) : node), id };
 	});
 
 	console.log('Paste nodes');

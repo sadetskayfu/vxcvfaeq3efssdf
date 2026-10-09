@@ -1,0 +1,1 @@
+export { usePasteImage } from './use-paste-image'

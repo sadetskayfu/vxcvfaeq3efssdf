@@ -2,7 +2,6 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { useBoardContext } from '@/features/board/board-context';
 import { boardStore } from '@/features/board/model';
 import { areEqualWithTolerance } from '@/shared/helpers';
-import { backgroundStore } from '../../background';
 import { nodesStore } from '../../nodes';
 import { getGroupSnapPoints, getSnapThreshold } from '../../snappable';
 import { getGroupRect } from './get-group-rect';
@@ -18,6 +17,7 @@ import type {
 } from './types';
 import type { Point } from '@/features/board/types';
 import type Konva from 'konva';
+import { zoomStore } from '../../zoom';
 
 const verticalPair: SnapPointPosition[][] = [
 	['top-left', 'bottom-left'],
@@ -31,7 +31,7 @@ const horizontalPair: SnapPointPosition[][] = [
 ];
 
 export function useGuidelines() {
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const boardSettings = useAtomValue(boardStore.boardSettingsAtom);
 	const transformativeNodeIds = useAtomValue(nodesStore.transformativeNodeIdsAtom);
 	const setGuidlines = useSetAtom(guidelinesStore.guidelinesAtom);

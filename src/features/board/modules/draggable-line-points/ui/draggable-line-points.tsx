@@ -1,13 +1,13 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { Circle } from 'react-konva';
-import { backgroundStore } from '../../background';
 import { nodeSelectionStore } from '../../node-selection';
 import { nodesStore } from '../../nodes';
+import { zoomStore } from '../../zoom';
 import { useDragLinePoints } from '../model';
 
 export const DraggableLinePoints = React.memo(function DraggableLinePoints() {
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const selectedLine = useAtomValue(nodeSelectionStore.getSoloSelectedLine);
 
 	const isNodesDraggingAtom = useAtomValue(nodesStore.isNodesDraggingAtom);

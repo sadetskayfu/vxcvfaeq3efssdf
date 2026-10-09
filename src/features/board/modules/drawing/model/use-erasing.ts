@@ -4,15 +4,15 @@ import Konva from 'konva';
 import { useBoardContext } from '@/features/board/board-context';
 import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { backgroundStore } from '../../background';
 import { nodesStore } from '../../nodes';
+import { zoomStore } from '../../zoom';
 import { discretizeSplineSegment } from './helpers/discretize-spline-segment';
 import { rectsIntersect } from './helpers/rects-intersect';
 import { drawingStore } from './store';
 
 export function useErasing() {
 	const mode = useAtomValue(boardStore.modeAtom);
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const drawnLineNodes = useAtomValue(nodesStore.getDrawnLineNodes);
 	const [isErasing, setIsErasing] = useAtom(drawingStore.isErasingAtom);
 	const [trailPoints, setTrailPoints] = useAtom(drawingStore.eraserTrailPointsAtom);

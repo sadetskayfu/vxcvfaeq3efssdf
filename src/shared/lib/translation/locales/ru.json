@@ -102,5 +102,6 @@
 	"Shape": "Фигура",
 	"Text": "Текст",
 	"Filter": "Фильтр",
-	"Frame fill color": "Цвет заполнения рамки"
+	"Frame fill color": "Цвет заполнения рамки",
+	"Couldn't insert the image": "Не удалось вставить изображение"
 }

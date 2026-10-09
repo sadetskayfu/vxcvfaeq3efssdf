@@ -8,7 +8,7 @@ import { Icon } from '@/shared/ui/icons';
 import { nodeCustomizationStore } from '../../model';
 import type { CornerRadiusValue } from '../../model';
 
-const CORNERS = ['top-left', 'top-right', 'bottom-right', 'bottom-left'] as const;
+const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
 
 type Corner = (typeof CORNERS)[number];
 

@@ -4,18 +4,18 @@ import { useBoardContext } from '@/features/board/board-context';
 import { boardStore } from '@/features/board/model';
 import { isMetaKey } from '@/shared/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { backgroundStore } from '../../background';
 import { nodeCreationStore } from '../../node-creation';
 import { getSnapThreshold } from '../../snappable';
 import { simplifyPath } from './helpers/simplify-path';
 import { drawingStore } from './store';
 import type { Point } from '@/features/board/types';
 import type Konva from 'konva';
+import { zoomStore } from '../../zoom';
 
 export function useDrawing() {
 	const [drawingPoints, setDrawingPoints] = useAtom(drawingStore.drawingPointsAtom);
 	const mode = useAtomValue(boardStore.modeAtom);
-	const zoom = useAtomValue(backgroundStore.zoomAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const createDrawnLine = useSetAtom(nodeCreationStore.createDrawnLine);
 
 	const [isDrawing, setIsDrawing] = useAtom(drawingStore.isDrawingAtom);

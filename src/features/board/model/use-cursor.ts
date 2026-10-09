@@ -9,12 +9,12 @@ import { createPenCursorUrl } from '../helpers/create-pen-cursor-url';
 import { createPlusCursorUrl } from '../helpers/create-plus-cursor-url';
 import { createTextCursorUrl } from '../helpers/create-text-cursor-url';
 import { isFrameMode } from '../helpers/is-frame-mode';
-import { backgroundStore } from '../modules/background';
+import { panStore } from '../modules/pan';
 import { boardStore } from './store';
 
 export function useCursor() {
 	const mode = useAtomValue(boardStore.modeAtom);
-	const isBackgrounsDragging = useAtomValue(backgroundStore.isBackgroundDraggingAtom);
+	const isStageDragging = useAtomValue(panStore.isStageDraggingAtom);
 
 	const { stageRef } = useBoardContext();
 
@@ -25,8 +25,8 @@ export function useCursor() {
 
 		const container = stageRef.current.container();
 
-		if (isBackgrounsDragging || mode !== 'selection') {
-			if (isBackgrounsDragging) {
+		if (isStageDragging || mode !== 'selection') {
+			if (isStageDragging) {
 				container.style.cursor = `url(${createHandGrabCursorUrl()}) 12 12, auto`;
 			} else if (mode === 'idle') {
 				container.style.cursor = `url(${createHandCursorUrl()}) 12 12, auto`;
@@ -48,5 +48,5 @@ export function useCursor() {
 		return () => {
 			container.style.cursor = '';
 		};
-	}, [mode, isBackgrounsDragging]);
+	}, [mode, isStageDragging]);
 }

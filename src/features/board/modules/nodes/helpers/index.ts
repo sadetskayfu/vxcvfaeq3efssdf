@@ -8,6 +8,7 @@ export { isEllipseNode } from './is-ellipse-node';
 export { isDrawnLineNode } from './is-drawn-line-node';
 export { isTextNode } from './is-text-node';
 export { isFrameNode } from './is-frame-node';
+export { isImageNode } from './is-image-node';
 export { isNodeSupportsRotation } from './is-node-supports-rotation';
 export { isNodeSupportsRounding } from './is-node-supports-rounding';
 export { isNodeSupportsText } from './is-node-supports-text';
@@ -18,3 +19,5 @@ export { transformPoints } from './transform-points';
 export { getMidPoint } from './get-mid-point';
 export { adjustShapeSize } from './adjust-shape-size';
 export { adjustRectToRatio } from './adjust-rect-to-ratio';
+export { offsetNode } from './offset-node';
+export { getRectsBounds } from './get-rects-bounds'

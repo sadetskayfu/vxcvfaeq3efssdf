@@ -36,6 +36,8 @@ export const NodeList = React.memo(function NodeList() {
 						return <Node.Arrow key={node.id} {...props} />;
 					case 'Frame':
 						return <Node.Frame key={node.id} {...props} />;
+					case 'Image':
+						return <Node.Image key={node.id} {...props} />;
 				}
 			})}
 		</React.Fragment>

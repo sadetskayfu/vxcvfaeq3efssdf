@@ -77,6 +77,19 @@ export function setActiveBoardId(boardId: string) {
 	localStorage.setItem(ACTIVE_BOARD_ID_LOCAL_STORAGE_KEY, JSON.stringify(boardId));
 }
 
+/**
+ * Bitmaps are stored inside Image nodes as data URLs, so a board can outgrow the
+ * localStorage quota. A failed write must not abort the node update itself: the
+ * board keeps working for the session and only the persistence is lost.
+ */
+function writeNodes(key: string, nodes: Node[]) {
+	try {
+		localStorage.setItem(key, JSON.stringify(nodes));
+	} catch (error) {
+		console.warn('Failed to persist the board nodes', error);
+	}
+}
+
 export const setNodes = atom(
 	null,
 	(get, _, { nodes, boardId, delay = 0 }: { nodes: Node[]; boardId?: string; delay?: number }) => {
@@ -90,11 +103,11 @@ export const setNodes = atom(
 
 			if (delay > 0) {
 				nodesTimer = setTimeout(() => {
-					localStorage.setItem(getNodesLocalStorageKey(id), JSON.stringify(nodes));
+					writeNodes(getNodesLocalStorageKey(id), nodes);
 					nodesTimer = null;
 				}, delay);
 			} else {
-				localStorage.setItem(getNodesLocalStorageKey(id), JSON.stringify(nodes));
+				writeNodes(getNodesLocalStorageKey(id), nodes);
 			}
 		}
 	}
@@ -343,4 +356,6 @@ export function removeBoardDependencies(boardId: string) {
 	localStorage.removeItem(getDrawingPresetsLocalStorageKey(boardId));
 	localStorage.removeItem(getDefaultShapeStylesLocalStorageKey(boardId));
 	localStorage.removeItem(getDefaultLineStylesLocalStorageKey(boardId));
+	localStorage.removeItem(getDefaultTextNodeStylesLocalStorageKey(boardId));
+	localStorage.removeItem(getDefaultFrameStylesLocalStorageKey(boardId));
 }
