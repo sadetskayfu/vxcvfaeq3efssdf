@@ -1,23 +1,27 @@
 import z from 'zod';
-import { CornerRadiusSchema, FrameStylesSchema, LineStylesSchema, ShapeStylesSchema, TextNodeStylesSchema } from '../../node-customization';
 import { EditableValueSchema } from '@/shared/ui/editable';
+import {
+	DrawnLineCustomizationSchema,
+	FigureCustomizationSchema,
+	FrameCustomizationSchema,
+	ImageCustomizationSchema,
+	LineCustomizationSchema,
+	TextCustomizationSchema,
+} from '../../node-customization';
+import { FIGURE_TYPE_VALUES } from './constants';
 
 export const NodeType = {
-	Rectangle: 'Rectangle',
-	Ellipse: 'Ellipse',
-	Line: 'Line',
-	Arrow: 'Arrow',
-	DrawnLine: 'DrawnLine',
-	Text: 'Text',
-	Frame: 'Frame',
-	Image: 'Image'
+	Figure: 'figure',
+	Line: 'line',
+	DrawnLine: 'drawnLine',
+	Text: 'text',
+	Frame: 'frame',
+	Image: 'image',
 } as const;
 
 const NodeTypeSchema = z.enum([
-	NodeType.Rectangle,
-	NodeType.Ellipse,
+	NodeType.Figure,
 	NodeType.Line,
-	NodeType.Arrow,
 	NodeType.DrawnLine,
 	NodeType.Text,
 	NodeType.Frame,
@@ -26,63 +30,51 @@ const NodeTypeSchema = z.enum([
 
 const PositionSchema = z.object({
 	x: z.number(),
-	y: z.number()
-})
+	y: z.number(),
+});
 
 const DimensionsSchema = z.object({
 	width: z.number(),
-	height: z.number()
-})
+	height: z.number(),
+});
 
+const BaseNodeSchema = z.object({
+	id: z.string(),
+});
 const LinePointSchema = z.object({ ...PositionSchema.shape, touched: z.boolean() });
 
-const BaseShapeSchema = z.object({
-	...ShapeStylesSchema.omit({cornerRadius: true}).shape,
+const FigureSchema = z.object({
+	...BaseNodeSchema.shape,
 	...PositionSchema.shape,
 	...DimensionsSchema.shape,
-	id: z.string(),
+	...FigureCustomizationSchema.shape,
+	type: z.literal(NodeType.Figure),
+	subType: z.union(FIGURE_TYPE_VALUES.map(value => z.literal(value))),
 	rotation: z.number(),
-	text: EditableValueSchema
+	text: EditableValueSchema,
 });
-const BaseLineSchema = z.object({
-	...LineStylesSchema.shape,
-	id: z.string(),
+
+const LineSchema = z.object({
+	...BaseNodeSchema.shape,
+	...LineCustomizationSchema.shape,
+	type: z.literal(NodeType.Line),
 	points: z.array(LinePointSchema),
 });
+
 const TextSchema = z.object({
-	...TextNodeStylesSchema.shape,
+	...BaseNodeSchema.shape,
+	...TextCustomizationSchema.shape,
 	...PositionSchema.shape,
-	id: z.string(),
 	type: z.literal(NodeType.Text),
 	width: z.number(),
 	rotation: z.number(),
-	text: EditableValueSchema
-})
+	text: EditableValueSchema,
+});
 
-const RectangleSchema = z.object({
-	...BaseShapeSchema.shape,
-	type: z.literal(NodeType.Rectangle),
-	cornerRadius: CornerRadiusSchema,
-});
-const EllipseSchema = BaseShapeSchema.omit({
-	width: true,
-	height: true,
-}).extend({
-	type: z.literal(NodeType.Ellipse),
-	radiusX: z.number(),
-	radiusY: z.number(),
-});
-const LineSchema = z.object({
-	...BaseLineSchema.shape,
-	type: z.literal(NodeType.Line),
-});
-const ArrowSchema = z.object({
-	...BaseLineSchema.shape,
-	type: z.literal(NodeType.Arrow),
-});
 const DrawnLineSchema = z.object({
-	...BaseLineSchema.shape,
+	...BaseNodeSchema.shape,
 	...PositionSchema.shape,
+	...DrawnLineCustomizationSchema.shape,
 	type: z.literal(NodeType.DrawnLine),
 	points: z.array(z.array(z.number())),
 	scaleX: z.number(),
@@ -91,29 +83,28 @@ const DrawnLineSchema = z.object({
 });
 
 const FrameSchema = z.object({
+	...BaseNodeSchema.shape,
 	...PositionSchema.shape,
 	...DimensionsSchema.shape,
-	...FrameStylesSchema.shape,
-	id: z.string(),
+	...FrameCustomizationSchema.shape,
 	type: z.literal(NodeType.Frame),
-})
+});
 
 const ImageSchema = z.object({
+	...BaseNodeSchema.shape,
 	...PositionSchema.shape,
 	...DimensionsSchema.shape,
-	id: z.string(),
+	...ImageCustomizationSchema.shape,
 	type: z.literal(NodeType.Image),
 	rotation: z.number(),
 	assetId: z.string().optional(),
 	src: z.string().optional(),
-})
+});
 
 const NodeSchema = z.discriminatedUnion('type', [
-	FrameSchema,
-	RectangleSchema,
-	EllipseSchema,
+	FigureSchema,
 	LineSchema,
-	ArrowSchema,
+	FrameSchema,
 	DrawnLineSchema,
 	TextSchema,
 	ImageSchema,
@@ -124,14 +115,10 @@ export const NodesArraySchema = z.array(NodeSchema);
 export type LinePoint = z.infer<typeof LinePointSchema>;
 export type Node = z.infer<typeof NodeSchema>;
 export type NodeType = z.infer<typeof NodeTypeSchema>;
-
-export type FrameNode = z.infer<typeof FrameSchema>
-export type RectangleNode = z.infer<typeof RectangleSchema>;
-export type EllipseNode = z.infer<typeof EllipseSchema>;
-export type ShapeNode = RectangleNode | EllipseNode;
-export type LineNode = z.infer<typeof LineSchema> | z.infer<typeof ArrowSchema>;
+export type FigureType = (typeof FIGURE_TYPE_VALUES)[number];
+export type FigureNode = z.infer<typeof FigureSchema>;
+export type LineNode = z.infer<typeof LineSchema>;
 export type DrawnLineNode = z.infer<typeof DrawnLineSchema>;
-export type TextNode = z.infer<typeof TextSchema>
-export type ImageNode = z.infer<typeof ImageSchema>
-
-
+export type FrameNode = z.infer<typeof FrameSchema>;
+export type TextNode = z.infer<typeof TextSchema>;
+export type ImageNode = z.infer<typeof ImageSchema>;

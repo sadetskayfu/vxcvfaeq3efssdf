@@ -6,44 +6,49 @@ import { removeMarks } from '@/shared/ui/editable';
 import { nodeSelectionStore } from '../../../node-selection';
 import {
 	isDrawnLineNode,
+	isFigureNode,
 	isFrameNode,
+	isImageNode,
 	isLineNode,
 	isNodeSupportsRounding,
 	isNodeSupportsText,
-	isShapeNode,
 	isTextNode,
 	nodesStore,
 } from '../../../nodes';
 import {
+	copiedDrawnLineStylesAtom,
+	copiedFigureStylesAtom,
 	copiedFrameStylesAtom,
+	copiedImageStylesAtom,
 	copiedLineStylesAtom,
-	copiedShapesStylesAtom,
 	copiedTextNodeStylesAtom,
+	defaultFigureStylesAtom,
 	defaultFrameStylesAtom,
 	defaultLineStylesAtom,
-	defaultShapeStylesAtom,
 	defaultTextNodeStylesAtom,
 } from './state';
 import type {
-	FrameStyles,
-	LineStyles,
-	ShapeFont,
-	ShapeStyles,
-	TextNodeStyles,
+	DrawnLineCustomization,
+	FigureCustomization,
+	FrameCustomization,
+	LineCustomization,
+	TextAlignYValue,
+	TextCustomization,
 } from '../types';
 
-export const setLineStyles = atom(null, (get, set, styles: Partial<LineStyles>) => {
+export const setLineStyles = atom(null, (get, set, styles: Partial<LineCustomization>) => {
 	const nodes = get(nodesStore.nodesAtom);
 	const selectedNodeIds = get(nodeSelectionStore.selectedNodeIdsAtom);
+	const selectedLinesIds = get(nodeSelectionStore.getSelectedLinesIds)
 
-	if (selectedNodeIds.size === 0) {
+	if (selectedLinesIds.length === 0) {
 		return;
 	}
 
 	let hasChanged: boolean = false;
 
 	const updatedNodes = nodes.map(node => {
-		if (!selectedNodeIds.has(node.id) || (!isLineNode(node) && !isDrawnLineNode(node))) {
+		if (!selectedNodeIds.has(node.id) || !isLineNode(node)) {
 			return node;
 		}
 
@@ -63,10 +68,12 @@ export const setLineStyles = atom(null, (get, set, styles: Partial<LineStyles>) 
 			nodes: updatedNodes,
 			storageDelay: 1000,
 			historyDelay: 200,
+			compareBeforeHistoryPush: true,
 		});
 
 		set(defaultLineStylesAtom, prev => {
-			const lineStyles: LineStyles = { ...prev, ...styles };
+			const lineStyles: LineCustomization = { ...prev, ...styles };
+
 			set(localStorageStore.setDefaultLineStyles, { lineStyles, delay: 1000 });
 
 			return lineStyles;
@@ -74,18 +81,59 @@ export const setLineStyles = atom(null, (get, set, styles: Partial<LineStyles>) 
 	}
 });
 
-export const setShapeStyles = atom(null, (get, set, styles: Partial<ShapeStyles>) => {
+export const setDrawnLineStyles = atom(
+	null,
+	(get, set, styles: Partial<DrawnLineCustomization>) => {
+		const nodes = get(nodesStore.nodesAtom);
+		const selectedNodeIds = get(nodeSelectionStore.selectedNodeIdsAtom);
+		const selectedDrawnLinesIds = get(nodeSelectionStore.getSelectedDrawnLinesIds)
+
+		if (selectedDrawnLinesIds.length === 0) {
+			return;
+		}
+
+		let hasChanged: boolean = false;
+
+		const updatedNodes = nodes.map(node => {
+			if (!selectedNodeIds.has(node.id) || !isDrawnLineNode(node)) {
+				return node;
+			}
+
+			const updatedNode = { ...node, ...styles };
+
+			if (isEqual(updatedNode, node)) {
+				return node;
+			}
+
+			hasChanged = true;
+
+			return updatedNode;
+		});
+
+		if (hasChanged) {
+			set(nodesStore.updateNodes, {
+				nodes: updatedNodes,
+				storageDelay: 1000,
+				historyDelay: 200,
+				compareBeforeHistoryPush: true,
+			});
+		}
+	}
+);
+
+export const setFigureStyles = atom(null, (get, set, styles: Partial<FigureCustomization>) => {
 	const nodes = get(nodesStore.nodesAtom);
 	const selectedNodeIds = get(nodeSelectionStore.selectedNodeIdsAtom);
+	const selectedFigureIds = get(nodeSelectionStore.getSelectedFiguresIds)
 
-	if (selectedNodeIds.size === 0) {
+	if (selectedFigureIds.length === 0) {
 		return;
 	}
 
 	let hasChanged: boolean = false;
 
 	const updatedNodes = nodes.map(node => {
-		if (!selectedNodeIds.has(node.id) || !isShapeNode(node)) {
+		if (!selectedNodeIds.has(node.id) || !isFigureNode(node)) {
 			return node;
 		}
 
@@ -117,41 +165,44 @@ export const setShapeStyles = atom(null, (get, set, styles: Partial<ShapeStyles>
 			nodes: updatedNodes,
 			storageDelay: 1000,
 			historyDelay: 200,
+			compareBeforeHistoryPush: true,
 		});
 
-		set(defaultShapeStylesAtom, prev => {
-			const shapeStyles: ShapeStyles = { ...prev, ...styles };
-			set(localStorageStore.setDefaultShapeStyles, { shapeStyles, delay: 1000 });
+		set(defaultFigureStylesAtom, prev => {
+			const figureStyles: FigureCustomization = { ...prev, ...styles };
 
-			return shapeStyles;
+			set(localStorageStore.setDefaultFigureStyles, { figureStyles, delay: 1000 });
+
+			return figureStyles;
 		});
 	}
 });
 
-export const setFrameStyles = atom(null, (get, set, styles: Partial<FrameStyles>) => {
+export const setFrameStyles = atom(null, (get, set, styles: Partial<FrameCustomization>) => {
 	const nodes = get(nodesStore.nodesAtom);
 	const selectedNodeIds = get(nodeSelectionStore.selectedNodeIdsAtom);
+	const selectedFrameIds = get(nodeSelectionStore.getSelectedFramesIds)
 
-	if (selectedNodeIds.size === 0) {
+	if (selectedFrameIds.length === 0) {
 		return;
 	}
 
 	let hasChanged: boolean = false;
 
 	const updatedNodes = nodes.map(node => {
-		if (!selectedNodeIds.has(node.id) || node.type !== 'Frame') {
+		if (!selectedNodeIds.has(node.id) || !isFrameNode(node)) {
 			return node;
 		}
 
 		const updatedNode = { ...node, ...styles };
 
-			if (isEqual(updatedNode, node)) {
-				return node;
-			}
+		if (isEqual(updatedNode, node)) {
+			return node;
+		}
 
-			hasChanged = true;
+		hasChanged = true;
 
-			return updatedNode;
+		return updatedNode;
 	});
 
 	if (hasChanged) {
@@ -159,10 +210,12 @@ export const setFrameStyles = atom(null, (get, set, styles: Partial<FrameStyles>
 			nodes: updatedNodes,
 			storageDelay: 1000,
 			historyDelay: 200,
+			compareBeforeHistoryPush: true,
 		});
 
 		set(defaultFrameStylesAtom, prev => {
-			const frameStyles: FrameStyles = { ...prev, ...styles };
+			const frameStyles: FrameCustomization = { ...prev, ...styles };
+
 			set(localStorageStore.setDefaultFrameStyles, { frameStyles, delay: 1000 });
 
 			return frameStyles;
@@ -170,104 +223,112 @@ export const setFrameStyles = atom(null, (get, set, styles: Partial<FrameStyles>
 	}
 });
 
-export const setTextStyles = atom(null, (get, set, textStyles: Partial<ShapeFont>) => {
-	const nodes = get(nodesStore.nodesAtom);
-	const selectedNodeIds = get(nodeSelectionStore.selectedNodeIdsAtom);
+export const setTextStyles = atom(
+	null,
+	(get, set, textStyles: Partial<TextCustomization> & { textAlignY?: TextAlignYValue }) => {
+		const nodes = get(nodesStore.nodesAtom);
+		const selectedNodeIds = get(nodeSelectionStore.selectedNodeIdsAtom);
 
-	if (selectedNodeIds.size === 0) {
-		return;
-	}
+		if (selectedNodeIds.size === 0) {
+			return;
+		}
 
-	let hasChanged: boolean = false;
-	let hasShape: boolean = false;
-	let hasTextNode: boolean = false;
+		let hasChanged: boolean = false;
+		let hasShape: boolean = false;
+		let hasTextNode: boolean = false;
 
-	const updatedNodes = nodes.map(node => {
-		if (!selectedNodeIds.has(node.id) || !isNodeSupportsText(node)) {
+		const updatedNodes = nodes.map(node => {
+			if (!selectedNodeIds.has(node.id) || !isNodeSupportsText(node)) {
+				return node;
+			}
+
+			if (isFigureNode(node)) {
+				const updatedNode = { ...node, ...textStyles };
+
+				if (textStyles.fontColor) {
+					updatedNode.text = removeMarks(updatedNode.text, ['color']);
+				}
+
+				if (isEqual(updatedNode, node)) {
+					return node;
+				}
+
+				hasShape = true;
+				hasChanged = true;
+
+				return updatedNode;
+			}
+
+			if (isTextNode(node)) {
+				const updatedNode = { ...node, ...omit(textStyles, ['textAlignY']) };
+
+				if (textStyles.fontColor) {
+					updatedNode.text = removeMarks(updatedNode.text, ['color']);
+				}
+
+				if (isEqual(updatedNode, node)) {
+					return node;
+				}
+
+				hasTextNode = true;
+				hasChanged = true;
+
+				return updatedNode;
+			}
+
 			return node;
-		}
-
-		if (isShapeNode(node)) {
-			const updatedNode = { ...node, ...textStyles };
-
-			if (textStyles.fontColor) {
-				updatedNode.text = removeMarks(updatedNode.text, ['color']);
-			}
-
-			if (isEqual(updatedNode, node)) {
-				return node;
-			}
-
-			hasShape = true;
-			hasChanged = true;
-
-			return updatedNode;
-		}
-
-		if (isTextNode(node)) {
-			const updatedNode = { ...node, ...omit(textStyles, ['verticalTextAlign']) };
-
-			if (textStyles.fontColor) {
-				updatedNode.text = removeMarks(updatedNode.text, ['color']);
-			}
-
-			if (isEqual(updatedNode, node)) {
-				return node;
-			}
-
-			hasTextNode = true;
-			hasChanged = true;
-
-			return updatedNode;
-		}
-
-		return node;
-	});
-
-	if (hasChanged) {
-		set(nodesStore.updateNodes, {
-			nodes: updatedNodes,
-			storageDelay: 1000,
-			historyDelay: 200,
 		});
 
-		if (hasShape) {
-			set(defaultShapeStylesAtom, prev => {
-				const shapeStyles: ShapeStyles = { ...prev, ...textStyles };
-				set(localStorageStore.setDefaultShapeStyles, { shapeStyles, delay: 1000 });
-
-				return shapeStyles;
+		if (hasChanged) {
+			set(nodesStore.updateNodes, {
+				nodes: updatedNodes,
+				storageDelay: 1000,
+				historyDelay: 200,
+				compareBeforeHistoryPush: true,
 			});
-		}
 
-		if (hasTextNode) {
-			set(defaultTextNodeStylesAtom, prev => {
-				const textNodeStyles: TextNodeStyles = {
-					...prev,
-					...omit(textStyles, ['verticalTextAlign']),
-				};
-				set(localStorageStore.setDefaultTextNodeStyles, { textNodeStyles, delay: 1000 });
+			if (hasShape) {
+				set(defaultFigureStylesAtom, prev => {
+					const figureStyles: FigureCustomization = { ...prev, ...textStyles };
 
-				return textNodeStyles;
-			});
+					set(localStorageStore.setDefaultFigureStyles, { figureStyles, delay: 1000 });
+
+					return figureStyles;
+				});
+			}
+
+			if (hasTextNode) {
+				set(defaultTextNodeStylesAtom, prev => {
+					const textNodeStyles: TextCustomization = {
+						...prev,
+						...omit(textStyles, ['textAlignY']),
+					};
+					set(localStorageStore.setDefaultTextNodeStyles, {
+						textStyles: textNodeStyles,
+						delay: 1000,
+					});
+
+					return textNodeStyles;
+				});
+			}
 		}
 	}
-});
+);
 
 export const copyStyles = atom(null, (get, set) => {
-	const shapes = get(nodeSelectionStore.getSelectedShapes);
-	const frames = get(nodeSelectionStore.getSelectedFrames)
+	const figures = get(nodeSelectionStore.getSelectedFigures);
+	const frames = get(nodeSelectionStore.getSelectedFrames);
 	const lines = get(nodeSelectionStore.getSelectedLines);
-	const drawnLines = get(nodeSelectionStore.getSelectedDrawnLines)
+	const drawnLines = get(nodeSelectionStore.getSelectedDrawnLines);
+	const images = get(nodeSelectionStore.getSelectedImages);
 	const textNodes = get(nodeSelectionStore.getSelectedTextNodes);
-	const lineNodes = lines.length > 0 ? lines : drawnLines
 
 	if (frames.length > 0) {
-		const frame = frames[0]
+		const frame = frames[0];
 
 		set(copiedFrameStylesAtom, {
-			fillColor: frame.fillColor
-		})
+			fillColor: frame.fillColor,
+		});
 	}
 
 	if (textNodes.length > 0) {
@@ -277,15 +338,17 @@ export const copyStyles = atom(null, (get, set) => {
 			fontFamily: textNode.fontFamily,
 			fontColor: textNode.fontColor,
 			fontSize: textNode.fontSize,
-			horizontalTextAlign: textNode.horizontalTextAlign,
+			lineHeight: textNode.lineHeight,
+			textAlignX: textNode.textAlignX,
 		});
 	}
 
-	if (shapes.length > 0) {
-		const shape = shapes[0];
+	if (figures.length > 0) {
+		const shape = figures[0];
 
-		set(copiedShapesStylesAtom, {
-			color: shape.color,
+		set(copiedFigureStylesAtom, {
+			fillColor: shape.fillColor,
+			fillOpacity: shape.fillOpacity,
 			opacity: shape.opacity,
 			strokeColor: shape.strokeColor,
 			strokeOpacity: shape.strokeOpacity,
@@ -295,19 +358,43 @@ export const copyStyles = atom(null, (get, set) => {
 			fontFamily: shape.fontFamily,
 			fontColor: shape.fontColor,
 			fontSize: shape.fontSize,
-			verticalTextAlign: shape.verticalTextAlign,
-			horizontalTextAlign: shape.horizontalTextAlign,
+			textAlignY: shape.textAlignY,
+			textAlignX: shape.textAlignX,
+			lineHeight: shape.lineHeight,
 		});
 	}
 
-	if (lineNodes.length > 0) {
-		const line = lineNodes[0];
+	if (lines.length > 0) {
+		const line = lines[0];
 
 		set(copiedLineStylesAtom, {
 			strokeColor: line.strokeColor,
 			strokeOpacity: line.strokeOpacity,
 			strokeStyle: line.strokeStyle,
 			strokeWidth: line.strokeWidth,
+			rounded: line.rounded,
+			endHead: line.endHead,
+			startHead: line.startHead,
+		});
+	}
+
+	if (drawnLines.length > 0) {
+		const line = drawnLines[0];
+
+		set(copiedDrawnLineStylesAtom, {
+			strokeColor: line.strokeColor,
+			strokeOpacity: line.strokeOpacity,
+			strokeStyle: line.strokeStyle,
+			strokeWidth: line.strokeWidth,
+		});
+	}
+
+	if (images.length > 0) {
+		const image = images[0];
+
+		set(copiedImageStylesAtom, {
+			cornerRadius: image.cornerRadius,
+			opacity: image.opacity,
 		});
 	}
 });
@@ -315,14 +402,22 @@ export const copyStyles = atom(null, (get, set) => {
 export const pasteStyles = atom(null, (get, set) => {
 	const nodes = get(nodesStore.nodesAtom);
 	const selectedNodeIds = get(nodeSelectionStore.selectedNodeIdsAtom);
-	const copiedShapeStyles = get(copiedShapesStylesAtom);
+
+	const copiedFigureStyles = get(copiedFigureStylesAtom);
 	const copiedLineStyles = get(copiedLineStylesAtom);
 	const copiedTextNodeStyles = get(copiedTextNodeStylesAtom);
-	const copiedFrameStyles = get(copiedFrameStylesAtom)
+	const copiedFrameStyles = get(copiedFrameStylesAtom);
+	const copiedImageStyles = get(copiedImageStylesAtom);
+	const copiedDrawnLineStyles = get(copiedDrawnLineStylesAtom);
 
 	if (
 		selectedNodeIds.size === 0 ||
-		(!copiedLineStyles && !copiedShapeStyles && !copiedTextNodeStyles && !copiedFrameStyles)
+		(!copiedLineStyles &&
+			!copiedFigureStyles &&
+			!copiedTextNodeStyles &&
+			!copiedFrameStyles &&
+			!copiedDrawnLineStyles &&
+			!copiedImageStyles)
 	) {
 		return;
 	}
@@ -334,19 +429,19 @@ export const pasteStyles = atom(null, (get, set) => {
 			return node;
 		}
 
-		if (copiedFrameStyles && isFrameNode(node)) {
+		if (isFrameNode(node) && copiedFrameStyles) {
 			const updatedNode = { ...node, ...copiedFrameStyles };
 
 			if (isEqual(updatedNode, node)) {
 				return node;
 			}
 
-			hasChanged = true
+			hasChanged = true;
 
-			return updatedNode
+			return updatedNode;
 		}
 
-		if (copiedLineStyles && (isLineNode(node) || isDrawnLineNode(node))) {
+		if (isLineNode(node) && copiedLineStyles) {
 			const updatedNode = { ...node, ...copiedLineStyles };
 
 			if (isEqual(updatedNode, node)) {
@@ -358,7 +453,7 @@ export const pasteStyles = atom(null, (get, set) => {
 			return updatedNode;
 		}
 
-		if (copiedTextNodeStyles && isTextNode(node)) {
+		if (isTextNode(node) && copiedTextNodeStyles) {
 			const updatedNode = { ...node, ...copiedTextNodeStyles };
 
 			if (isEqual(updatedNode, node)) {
@@ -370,9 +465,9 @@ export const pasteStyles = atom(null, (get, set) => {
 			return updatedNode;
 		}
 
-		if (copiedShapeStyles && isShapeNode(node)) {
+		if (isFigureNode(node) && copiedFigureStyles) {
 			if (isNodeSupportsRounding(node)) {
-				const updatedNode = { ...node, ...omit(copiedShapeStyles, ['cornerRadius']) };
+				const updatedNode = { ...node, ...copiedFigureStyles };
 
 				if (isEqual(updatedNode, node)) {
 					return node;
@@ -382,7 +477,7 @@ export const pasteStyles = atom(null, (get, set) => {
 
 				return updatedNode;
 			} else {
-				const updatedNode = { ...node, ...copiedShapeStyles };
+				const updatedNode = { ...node, ...omit(copiedFigureStyles, ['cornerRadius']) };
 
 				if (isEqual(updatedNode, node)) {
 					return node;
@@ -392,6 +487,30 @@ export const pasteStyles = atom(null, (get, set) => {
 
 				return updatedNode;
 			}
+		}
+
+		if (isImageNode(node) && copiedImageStyles) {
+			const updatedNode = { ...node, ...copiedImageStyles };
+
+			if (isEqual(updatedNode, node)) {
+				return node;
+			}
+
+			hasChanged = true;
+
+			return updatedNode;
+		}
+
+		if (isDrawnLineNode(node) && copiedDrawnLineStyles) {
+			const updatedNode = { ...node, ...copiedDrawnLineStyles };
+
+			if (isEqual(updatedNode, node)) {
+				return node;
+			}
+
+			hasChanged = true;
+
+			return updatedNode;
 		}
 
 		return node;
@@ -405,16 +524,11 @@ export const pasteStyles = atom(null, (get, set) => {
 		});
 	}
 
-	if (copiedShapeStyles) {
-		set(defaultShapeStylesAtom, prev => {
-			const shapeStyles: ShapeStyles = {
-				...copiedShapeStyles,
-				cornerRadius: copiedShapeStyles.cornerRadius || prev.cornerRadius,
-			};
-
-			set(localStorageStore.setDefaultShapeStyles, { shapeStyles, delay: 1000 });
-
-			return shapeStyles;
+	if (copiedFigureStyles) {
+		set(defaultFigureStylesAtom, copiedFigureStyles);
+		set(localStorageStore.setDefaultFigureStyles, {
+			figureStyles: copiedFigureStyles,
+			delay: 1000,
 		});
 	}
 
@@ -426,16 +540,16 @@ export const pasteStyles = atom(null, (get, set) => {
 	if (copiedTextNodeStyles) {
 		set(defaultTextNodeStylesAtom, copiedTextNodeStyles);
 		set(localStorageStore.setDefaultTextNodeStyles, {
-			textNodeStyles: copiedTextNodeStyles,
+			textStyles: copiedTextNodeStyles,
 			delay: 1000,
 		});
 	}
 
 	if (copiedFrameStyles) {
-		set(defaultFrameStylesAtom, copiedFrameStyles)
+		set(defaultFrameStylesAtom, copiedFrameStyles);
 		set(localStorageStore.setDefaultFrameStyles, {
 			frameStyles: copiedFrameStyles,
-			delay: 1000
-		})
+			delay: 1000,
+		});
 	}
 });

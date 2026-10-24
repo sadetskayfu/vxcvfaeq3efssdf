@@ -1,18 +1,17 @@
 import { atom } from 'jotai';
 import { v4 } from 'uuid';
-import { omit } from '@/shared/helpers';
 import { drawingStore } from '../../../drawing';
 import { nodeCustomizationStore } from '../../../node-customization';
 import { nodeSelectionStore } from '../../../node-selection';
 import { nodesStore } from '../../../nodes';
 import type {
 	DrawnLineNode,
-	EllipseNode,
+	FigureNode,
+	FigureType,
 	FrameNode,
 	ImageNode,
 	LineNode,
 	LinePoint,
-	RectangleNode,
 	TextNode,
 } from '../../../nodes';
 
@@ -21,7 +20,7 @@ export const createFrame = atom(null, (get, set, params: { x: number; y: number;
 
 	const frame: FrameNode = {
 		id: v4(),
-		type: 'Frame',
+		type: 'frame',
 		...params,
 		...defaultStyles
 	}
@@ -39,9 +38,7 @@ export const createImage = atom(
 			y: number;
 			width: number;
 			height: number;
-			/** Key of the stored file, preferred over the inline bitmap. */
 			assetId?: string;
-			/** Inline bitmap, written when the browser has no file storage. */
 			src?: string;
 		}
 	) => {
@@ -49,12 +46,14 @@ export const createImage = atom(
 
 		const newNode: ImageNode = {
 			id,
-			type: 'Image',
+			type: 'image',
 			rotation: 0,
 			x: params.x,
 			y: params.y,
 			width: params.width,
 			height: params.height,
+			opacity: 1,
+			cornerRadius: [0, 0, 0, 0],
 			...(params.assetId ? { assetId: params.assetId } : {}),
 			...(params.src ? { src: params.src } : {}),
 		};
@@ -64,43 +63,19 @@ export const createImage = atom(
 	}
 );
 
-export const createRectangle = atom(
+export const createFigure = atom(
 	null,
-	(get, set, params: { x: number; y: number; width: number; height: number }) => {
-		const defaultStyles = get(nodeCustomizationStore.defaultShapeStylesAtom);
+	(get, set, params: { x: number; y: number; width: number; height: number, subType: FigureType }) => {
+		const defaultStyles = get(nodeCustomizationStore.defaultFigureStylesAtom);
 		const id = v4();
 
-		const newNode: RectangleNode = {
+		const newNode: FigureNode = {
 			id,
-			type: 'Rectangle',
+			type: 'figure',
 			rotation: 0,
 			text: [{ type: 'paragraph', children: [{ text: '' }] }],
 			...params,
 			...defaultStyles,
-		};
-
-		set(nodesStore.updateNodes, { nodes: prev => [...prev, newNode] });
-		set(nodeSelectionStore.selectedNodeIdsAtom, new Set([id]));
-	}
-);
-
-export const createEllipse = atom(
-	null,
-	(
-		get,
-		set,
-		params: { x: number; y: number; radiusX: number; radiusY: number }
-	) => {
-		const defaultStyles = get(nodeCustomizationStore.defaultShapeStylesAtom);
-
-		const id = v4();
-		const newNode: EllipseNode = {
-			id,
-			type: 'Ellipse',
-			rotation: 0,
-			text: [{ type: 'paragraph', children: [{ text: '' }] }],
-			...params,
-			...omit(defaultStyles, ['cornerRadius']),
 		};
 
 		set(nodesStore.updateNodes, { nodes: prev => [...prev, newNode] });
@@ -114,22 +89,7 @@ export const createLine = atom(null, (get, set, points: LinePoint[]) => {
 
 	const newNode: LineNode = {
 		id: id,
-		type: 'Line',
-		points: points,
-		...defaultStyles,
-	};
-
-	set(nodesStore.updateNodes, { nodes: prev => [...prev, newNode] });
-	set(nodeSelectionStore.selectedNodeIdsAtom, new Set([id]));
-});
-
-export const createArrow = atom(null, (get, set, points: LinePoint[]) => {
-	const defaultStyles = get(nodeCustomizationStore.defaultLineStylesAtom);
-	const id = v4();
-
-	const newNode: LineNode = {
-		id: id,
-		type: 'Arrow',
+		type: 'line',
 		points: points,
 		...defaultStyles,
 	};
@@ -144,7 +104,7 @@ export const createDrawnLine = atom(null, (get, set, points: number[][]) => {
 
 	const newNode: DrawnLineNode = {
 		id: id,
-		type: 'DrawnLine',
+		type: 'drawnLine',
 		x: 0,
 		y: 0,
 		scaleX: 1,
@@ -165,7 +125,7 @@ export const createText = atom(
 		const id = v4();
 		const newNode: TextNode = {
 			id,
-			type: 'Text',
+			type: 'text',
 			rotation: 0,
 			text: [{ type: 'paragraph', children: [{ text: 'Text' }] }],
 			...params,
@@ -174,6 +134,6 @@ export const createText = atom(
 
 		set(nodesStore.updateNodes, { nodes: prev => [...prev, newNode] });
 		set(nodeSelectionStore.selectedNodeIdsAtom, new Set([id]));
-		set(nodeCustomizationStore.editableNodeIdAtom, id);
+		set(nodesStore.editableNodeIdAtom, id);
 	}
 );

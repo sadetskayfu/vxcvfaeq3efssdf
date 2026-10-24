@@ -3,7 +3,6 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { isEqual } from 'lodash';
 import { useBoardContext } from '@/features/board/board-context';
 import { boardStore } from '@/features/board/model';
-import { roundToStep } from '@/shared/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useGuidelines } from '../../guidlines';
 import { nodeSelectionStore } from '../../node-selection';
@@ -43,7 +42,7 @@ export function useNodeList() {
 			return;
 		}
 
-		if ((node.name() as NodeType) === 'Frame') {
+		if ((node.name() as NodeType) === 'frame') {
 			node.stopDrag();
 			return;
 		}
@@ -68,7 +67,7 @@ export function useNodeList() {
 		const id = node.id();
 		const overlay = selectionOverlayRefs.current.get(id);
 
-		const { snappedViewportPoint } = applyRectSnap(node.absolutePosition(), node.getClientRect());
+		const { snappedViewportPoint } = applyRectSnap(node.absolutePosition(), node.getClientRect({ skipShadow: true }));
 
 		node.absolutePosition(snappedViewportPoint);
 
@@ -88,8 +87,8 @@ export function useNodeList() {
 
 		const nodeRef = event.currentTarget;
 		const id = nodeRef.id();
-		const x = roundToStep(nodeRef.x(), 0.01);
-		const y = roundToStep(nodeRef.y(), 0.01);
+		const x = nodeRef.x()
+		const y = nodeRef.y()
 
 		let hasChanged: boolean = false;
 
@@ -166,7 +165,7 @@ export function useNodeList() {
 			const nodeType = node.name() as NodeType;
 
 			if (
-				nodeType === 'Frame' &&
+				nodeType === 'frame' &&
 				selectedNodeIds.size > 0 &&
 				!event.evt.ctrlKey &&
 				!event.evt.shiftKey

@@ -1,7 +1,7 @@
 import { Icon } from '@/shared/ui/icons';
-import type { HorizontalTextAlignValue, VerticalTextAlignValue } from '../../model';
+import type { TextAlignXValue, TextAlignYValue } from '../../model';
 
-export function getTextAlignIcon(textAlign: HorizontalTextAlignValue | VerticalTextAlignValue) {
+export function getTextAlignIcon(textAlign: TextAlignXValue | TextAlignYValue) {
 	switch (textAlign) {
 		case 'left':
 			return <Icon.TextAlignStart />;

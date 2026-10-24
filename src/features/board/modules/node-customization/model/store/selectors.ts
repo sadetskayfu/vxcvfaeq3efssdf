@@ -4,19 +4,20 @@ import { hexToRgb, myBoardsStore, rgbToRgba } from '@/features/my-boards';
 import { nodeSelectionStore } from '../../../node-selection';
 import { isNodeSupportsRounding } from '../../../nodes';
 import {
+	copiedDrawnLineStylesAtom,
+	copiedFigureStylesAtom,
 	copiedFrameStylesAtom,
+	copiedImageStylesAtom,
 	copiedLineStylesAtom,
-	copiedShapesStylesAtom,
 	copiedTextNodeStylesAtom,
-	editableNodeIdAtom,
 } from './state';
 import type {
 	ColorValue,
 	CornerRadiusValue,
 	FontFamilyValue,
-	HorizontalTextAlignValue,
 	OpacityValue,
-	VerticalTextAlignValue,
+	TextAlignXValue,
+	TextAlignYValue,
 } from '../types';
 
 export const getColor = atomFamily(
@@ -48,105 +49,107 @@ export const getLineStroke = atom(get => {
 	};
 });
 
-export const getShapeStroke = atom(get => {
-	const shapes = get(nodeSelectionStore.getSelectedShapes);
-	const firstShape = shapes[0];
+export const getFigureStroke = atom(get => {
+	const figures = get(nodeSelectionStore.getSelectedFigures);
+	const firstFigure = figures[0];
 
 	return {
-		color: firstShape?.strokeColor ?? null,
-		opacity: firstShape?.strokeOpacity ?? 1,
-		width: firstShape?.strokeWidth ?? 1,
-		style: firstShape?.strokeStyle ?? 'solid',
+		color: firstFigure?.strokeColor ?? null,
+		opacity: firstFigure?.strokeOpacity ?? 1,
+		width: firstFigure?.strokeWidth ?? 1,
+		style: firstFigure?.strokeStyle ?? 'solid',
 	};
 });
 
-export const getShapeCornerRadius = atom((get): CornerRadiusValue => {
-	const shapes = get(nodeSelectionStore.getSelectedShapes);
+export const getFigureCornerRadius = atom((get): CornerRadiusValue => {
+	const figures = get(nodeSelectionStore.getSelectedFigures);
 
-	if (shapes.length > 0) {
-		const shape = shapes.find(shape => isNodeSupportsRounding(shape));
+	if (figures.length > 0) {
+		const figure = figures.find(figure => isNodeSupportsRounding(figure));
 
-		if (shape) {
-			return shape.cornerRadius;
+		if (figure && figure.cornerRadius) {
+			return figure.cornerRadius;
 		}
 	}
 
 	return [0, 0, 0, 0];
 });
 
-export const getShapeColor = atom((get): { color: ColorValue | null; opacity: OpacityValue } => {
-	const shapes = get(nodeSelectionStore.getSelectedShapes);
+export const getFigureFillColor = atom(
+	(get): { color: ColorValue | null; opacity: OpacityValue } => {
+		const figures = get(nodeSelectionStore.getSelectedFigures);
 
-	if (shapes.length > 0) {
+		if (figures.length > 0) {
+			return {
+				color: figures[0].fillColor,
+				opacity: figures[0].fillOpacity,
+			};
+		}
+
 		return {
-			color: shapes[0].color,
-			opacity: shapes[0].opacity,
+			color: null,
+			opacity: 1,
 		};
 	}
+);
 
-	return {
-		color: null,
-		opacity: 1,
-	};
-});
-
-export const getFrameColor = atom((get): ColorValue | null => {
+export const getFrameFillColor = atom((get): ColorValue | null => {
 	const frames = get(nodeSelectionStore.getSelectedFrames);
 
 	if (frames.length > 0) {
-		return frames[0].fillColor
+		return frames[0].fillColor;
 	}
 
-	return null
+	return null;
 });
 
 export const getTextColor = atom((get): ColorValue => {
-	const shapes = get(nodeSelectionStore.getSelectedShapes);
+	const figures = get(nodeSelectionStore.getSelectedFigures);
 	const textNodes = get(nodeSelectionStore.getSelectedTextNodes);
 
-	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null;
+	const node = textNodes.length > 0 ? textNodes[0] : figures.length > 0 ? figures[0] : null;
 
 	return node ? node.fontColor : 1;
 });
 
 export const getFontFamily = atom((get): FontFamilyValue => {
-	const shapes = get(nodeSelectionStore.getSelectedShapes);
+	const figures = get(nodeSelectionStore.getSelectedFigures);
 	const textNodes = get(nodeSelectionStore.getSelectedTextNodes);
 
-	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null;
+	const node = textNodes.length > 0 ? textNodes[0] : figures.length > 0 ? figures[0] : null;
 
-	return node ? node.fontFamily : 'Arial';
+	return node ? node.fontFamily : 'Turret Road';
 });
 
 export const getFontSize = atom((get): number => {
-	const shapes = get(nodeSelectionStore.getSelectedShapes);
+	const figures = get(nodeSelectionStore.getSelectedFigures);
 	const textNodes = get(nodeSelectionStore.getSelectedTextNodes);
 
-	const node = textNodes.length > 0 ? textNodes[0] : shapes.length > 0 ? shapes[0] : null;
+	const node = textNodes.length > 0 ? textNodes[0] : figures.length > 0 ? figures[0] : null;
 
 	return node ? Math.round(node.fontSize) : 16;
 });
 
-export const getHorizontalTextAlign = atom((get): HorizontalTextAlignValue => {
-	const shapes = get(nodeSelectionStore.getSelectedShapes);
+export const getTextAlignX = atom((get): TextAlignXValue => {
+	const figures = get(nodeSelectionStore.getSelectedFigures);
 	const textNodes = get(nodeSelectionStore.getSelectedTextNodes);
 
-	const node = shapes.length > 0 ? shapes[0] : textNodes.length > 0 ? textNodes[0] : null;
+	const node = figures.length > 0 ? figures[0] : textNodes.length > 0 ? textNodes[0] : null;
 
 	if (node) {
-		return node.horizontalTextAlign;
+		return node.textAlignX;
 	}
 
 	return 'center';
 });
 
-export const getVerticalTextAlign = atom((get): VerticalTextAlignValue => {
-	const shapes = get(nodeSelectionStore.getSelectedShapes);
+export const getTextAlignY = atom((get): TextAlignYValue => {
+	const figures = get(nodeSelectionStore.getSelectedFigures);
 
-	const node = shapes.length > 0 ? shapes[0] : null;
+	const node = figures.length > 0 ? figures[0] : null;
 
 	if (node) {
-		return node.verticalTextAlign;
+		return node.textAlignY;
 	}
 
 	return 'middle';
@@ -158,8 +161,14 @@ export const hasCopiedLineStyles = atom(get => {
 	return Boolean(copiedStyles);
 });
 
-export const hasCopiedShapeStyles = atom(get => {
-	const copiedStyles = get(copiedShapesStylesAtom);
+export const hasCopiedDrawnLineStyles = atom(get => {
+	const copiedStyles = get(copiedDrawnLineStylesAtom);
+
+	return Boolean(copiedStyles);
+});
+
+export const hasCopiedFigureStyles = atom(get => {
+	const copiedStyles = get(copiedFigureStylesAtom);
 
 	return Boolean(copiedStyles);
 });
@@ -176,14 +185,8 @@ export const hasCopiedFrameStyles = atom(get => {
 	return Boolean(copiedStyles);
 });
 
-export const isNodeEditing = atomFamily((nodeId: string) =>
-	atom(get => {
-		const editableNodeId = get(editableNodeIdAtom);
+export const hasCopiedImageStyles = atom(get => {
+	const copiedStyles = get(copiedImageStylesAtom);
 
-		return editableNodeId === nodeId;
-	})
-);
-
-export const hasEditableNode = atom(get => {
-	return Boolean(get(editableNodeIdAtom));
+	return Boolean(copiedStyles);
 });

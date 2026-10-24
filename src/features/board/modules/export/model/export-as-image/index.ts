@@ -1,0 +1,1 @@
+export { useExportAsImage } from './use-export-as-image'

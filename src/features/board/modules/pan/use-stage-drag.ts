@@ -20,7 +20,7 @@ export function useStageDrag() {
 
 	const isNodesDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
 	const isNodesTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
-	const isNodeCreation = useAtomValue(nodeCreationStore.isNodeCreation);
+	const isNodeCreationFromRect = useAtomValue(nodeCreationStore.isNodeCreationFromRect);
 	const isSelection = useAtomValue(nodeSelectionStore.isSelectionAtom);
 
 	const mode = useAtomValue(boardStore.modeAtom);
@@ -44,7 +44,7 @@ export function useStageDrag() {
 			isNodesDragging ||
 			isNodesTransformating ||
 			isSelection ||
-			isNodeCreation ||
+			isNodeCreationFromRect ||
 			(event.evt.button !== 0 && event.evt.button !== 2) ||
 			(event.evt.button === 0 && mode !== 'idle')
 		) {

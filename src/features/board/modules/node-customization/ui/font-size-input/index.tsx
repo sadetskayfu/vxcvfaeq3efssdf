@@ -5,7 +5,7 @@ import { Button, ButtonProvider } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icons';
 import { Input } from '@/shared/ui/input';
 import { Tooltip } from '@/shared/ui/tooltip';
-import { nodeCustomizationStore } from '../../model';
+import { FONT_SIZE_STEP, MAX_FONT_SIZE, MIN_FONT_SIZE, nodeCustomizationStore } from '../../model';
 
 export function FontSizeInput() {
 	const fontSize = useAtomValue(nodeCustomizationStore.getFontSize);
@@ -17,9 +17,9 @@ export function FontSizeInput() {
 		<NumberField.Root
 			value={fontSize}
 			onValueChange={value => setTextStyles({ fontSize: value ?? fontSize })}
-			step={2}
-			min={8}
-			max={288}
+			step={FONT_SIZE_STEP}
+			min={MIN_FONT_SIZE}
+			max={MAX_FONT_SIZE}
 			allowWheelScrub
 		>
 			<NumberField.Group className="flex gap-x-1">
@@ -36,7 +36,7 @@ export function FontSizeInput() {
 								<Icon.ChevronUp />
 							</NumberField.Increment>
 						</Tooltip>
-						<Tooltip side='bottom' content={t('Decrease font size')}>
+						<Tooltip side="bottom" content={t('Decrease font size')}>
 							<NumberField.Decrement aria-label={t('Decrease font size')} render={<Button />}>
 								<Icon.ChevronDown />
 							</NumberField.Decrement>

@@ -1,4 +1,4 @@
-import { isNodeVisible } from '../nodes';
+import { isNodeInViewport } from '../nodes';
 import { isCenterPointsDisabled } from './is-center-points-disabled';
 import { isNodeValidToSnap } from './is-node-valid-to-snap';
 import type { Rect } from '../../types';
@@ -19,9 +19,9 @@ export function getSnapPoints(
 			return;
 		}
 
-		const clientRect = node.getClientRect();
+		const clientRect = node.getClientRect({ skipShadow: true });
 
-		if (!isNodeVisible(clientRect, stage.width(), stage.height())) {
+		if (!isNodeInViewport(clientRect, stage.width(), stage.height())) {
 			return;
 		}
 

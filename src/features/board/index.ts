@@ -15,11 +15,11 @@ export { nodesStore, NodesArraySchema, type Node } from './modules/nodes';
 export {
 	nodeCustomizationStore,
 	DEFAULT_LINE_STYLES,
-	DEFAULT_SHAPE_STYLES,
-	ShapeStylesSchema,
-	LineStylesSchema,
+	DEFAULT_FIGURE_STYLES,
+	FigureCustomizationSchema,
+	LineCustomizationSchema,
 	CornerRadiusSchema,
-	type ShapeStyles,
-	type LineStyles,
+	type FigureCustomization,
+	type LineCustomization,
 	type CornerRadiusValue,
 } from './modules/node-customization';

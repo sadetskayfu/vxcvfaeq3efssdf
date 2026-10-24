@@ -15,16 +15,19 @@ import { zoomStore } from '../../zoom';
 export function useDrawing() {
 	const [drawingPoints, setDrawingPoints] = useAtom(drawingStore.drawingPointsAtom);
 	const mode = useAtomValue(boardStore.modeAtom);
+	const subMode = useAtomValue(boardStore.drawingSubModeAtom)
 	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const createDrawnLine = useSetAtom(nodeCreationStore.createDrawnLine);
 
 	const [isDrawing, setIsDrawing] = useAtom(drawingStore.isDrawingAtom);
 	const lastPointRef = React.useRef<Point | null>(null);
 
+	const isPen = mode === 'drawing' && subMode === 'pen'
+
 	const { stageRef } = useBoardContext();
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (event.evt.button !== 0 || mode !== 'pen') {
+		if (event.evt.button !== 0 || !isPen) {
 			return;
 		}
 
@@ -107,12 +110,12 @@ export function useDrawing() {
 	});
 
 	React.useEffect(() => {
-		if (isDrawing && mode !== 'pen') {
+		if (isDrawing && !isPen) {
 			setIsDrawing(false);
 			setDrawingPoints([]);
 			lastPointRef.current = null;
 		}
-	}, [mode, isDrawing]);
+	}, [isPen, isDrawing]);
 
 	React.useEffect(() => {
 		if (isDrawing) {

@@ -10,6 +10,7 @@ export function Corner({ corner }: { corner: 'top-left' | 'top-right' | 'bottom-
 			strokeWidth="2"
 			strokeLinecap="round"
 			strokeLinejoin="round"
+			aria-hidden="true"
 		>
 			{corner === 'top-left' && <path d="M3 21V3h18" />}
 			{corner === 'top-right' && <path d="M21 21V3H3" />}

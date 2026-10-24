@@ -1,7 +1,18 @@
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
-import { isLineNode, isNodeSupportsRounding, isNodeSupportsText, isShapeNode, nodesStore } from '../../../nodes';
+import {
+	isDrawnLineNode,
+	isFigureNode,
+	isFrameNode,
+	isImageNode,
+	isLineNode,
+	isNodeSupportsRounding,
+	isNodeSupportsText,
+	isTextNode,
+	nodesStore,
+} from '../../../nodes';
 import { candidateNodeIdsAtom, selectedNodeIdsAtom } from './state';
+import type { Rect } from '@/features/board/types';
 
 export const getSelectedNodes = atom(get => {
 	const nodes = get(nodesStore.nodesAtom);
@@ -14,17 +25,34 @@ export const getSelectedNodes = atom(get => {
 	return nodes.filter(node => selectedNodeIds.has(node.id));
 });
 
-export const getSelectedShapes = atom(get => {
+export const getSelectedNodeRects = atom(get => {
+	const selectedNodeIds = get(selectedNodeIdsAtom);
+	const nodeRects = get(nodesStore.nodeRectsAtom);
+
+	const selectedNodeRects: Rect[] = [];
+
+	selectedNodeIds.forEach(nodeId => {
+		const rect = nodeRects[nodeId];
+
+		if (rect) {
+			selectedNodeRects.push(rect);
+		}
+	});
+
+	return selectedNodeRects;
+});
+
+export const getSelectedFigures = atom(get => {
 	const selectedNodes = get(getSelectedNodes);
 
-	return selectedNodes.filter(node => isShapeNode(node));
+	return selectedNodes.filter(node => isFigureNode(node));
 });
 
 export const getSelectedTextNodes = atom(get => {
 	const selectedNodes = get(getSelectedNodes);
 
-	return selectedNodes.filter(node => node.type === 'Text');
-})
+	return selectedNodes.filter(node => isTextNode(node));
+});
 
 export const getSelectedLines = atom(get => {
 	const selectedNodes = get(getSelectedNodes);
@@ -35,66 +63,70 @@ export const getSelectedLines = atom(get => {
 export const getSelectedDrawnLines = atom(get => {
 	const selectedNodes = get(getSelectedNodes);
 
-	return selectedNodes.filter(node => node.type === 'DrawnLine');
+	return selectedNodes.filter(node => isDrawnLineNode(node));
 });
 
 export const getSelectedFrames = atom(get => {
 	const selectedNodes = get(getSelectedNodes);
 
-	return selectedNodes.filter(node => node.type === 'Frame');
+	return selectedNodes.filter(node => isFrameNode(node));
 });
 
-export const getSelectedShapesIds = atom(get => {
-	const shapes = get(getSelectedShapes)
+export const getSelectedImages = atom(get => {
+	const selectedNodes = get(getSelectedNodes);
 
-	return shapes.map(shape => shape.id)
-})
+	return selectedNodes.filter(node => isImageNode(node));
+});
+
+export const getSelectedImagesIds = atom(get => {
+	const images = get(getSelectedImages);
+
+	return images.map(image => image.id);
+});
+
+export const getSelectedFiguresIds = atom(get => {
+	const figures = get(getSelectedFigures);
+
+	return figures.map(figure => figure.id);
+});
 
 export const getSelectedLinesIds = atom(get => {
-	const lines = get(getSelectedLines)
+	const lines = get(getSelectedLines);
 
-	return lines.map(line => line.id)
-})
+	return lines.map(line => line.id);
+});
 
 export const getSelectedDrawnLinesIds = atom(get => {
-	const drawnLines = get(getSelectedDrawnLines)
+	const drawnLines = get(getSelectedDrawnLines);
 
-	return drawnLines.map(line => line.id)
-})
+	return drawnLines.map(line => line.id);
+});
 
 export const getSelectedTextNodesIds = atom(get => {
-	const textNodes = get(getSelectedTextNodes)
+	const textNodes = get(getSelectedTextNodes);
 
-	return textNodes.map(textNode => textNode.id)
-})
+	return textNodes.map(textNode => textNode.id);
+});
 
 export const getSelectedFramesIds = atom(get => {
-	const frames = get(getSelectedFrames)
+	const frames = get(getSelectedFrames);
 
-	return frames.map(frame => frame.id)
-})
+	return frames.map(frame => frame.id);
+});
 
 export const hasDiffSelectedNodes = atom(get => {
-	const selectedNodes = get(getSelectedNodes)
+	const selectedNodes = get(getSelectedNodes);
 
 	if (selectedNodes.length < 2) {
-		return false
+		return false;
 	}
 
-	const firstNode = selectedNodes[0]
+	const firstNode = selectedNodes[0];
 
 	return !selectedNodes.every(node => {
-		if (isShapeNode(node) && isShapeNode(firstNode)) {
-			return true
-		}
-
-		if (isLineNode(node) && isLineNode(firstNode)) {
-			return true
-		}
-
-		return node.type === firstNode.type
-	})
-})
+		return node.type === firstNode.type;
+	});
+});
 
 export const getCandidateNodes = atom(get => {
 	const nodes = get(nodesStore.nodesAtom);
@@ -108,24 +140,28 @@ export const getCandidateNodes = atom(get => {
 });
 
 export const hasSelectedLine = atom(get => {
-	return get(getSelectedLinesIds).length > 0
+	return get(getSelectedLinesIds).length > 0;
 });
 
 export const hasSelectedDrawnLine = atom(get => {
-	return get(getSelectedDrawnLinesIds).length > 0
+	return get(getSelectedDrawnLinesIds).length > 0;
 });
 
-export const hasSelectedShape = atom(get => {
-	return get(getSelectedShapesIds).length > 0
+export const hasSelectedFigure = atom(get => {
+	return get(getSelectedFiguresIds).length > 0;
 });
 
 export const hasSelectedTextNode = atom(get => {
-	return get(getSelectedTextNodesIds).length > 0
-})
+	return get(getSelectedTextNodesIds).length > 0;
+});
 
 export const hasSelectedFrame = atom(get => {
-	return get(getSelectedFramesIds).length > 0
-})
+	return get(getSelectedFramesIds).length > 0;
+});
+
+export const hasSelectedImage = atom(get => {
+	return get(getSelectedImagesIds).length > 0;
+});
 
 export const getSoloSelectedLine = atom(get => {
 	const nodes = get(getSelectedNodes);
@@ -153,11 +189,11 @@ export const isSelected = atomFamily((nodeId: string) =>
 	})
 );
 
-export const hasShapeSupportsRounding = atom(get => {
-	const shapes = get(getSelectedShapes);
-	const shape = shapes.find(shape => isNodeSupportsRounding(shape));
+export const hasFigureSupportsRounding = atom(get => {
+	const figures = get(getSelectedFigures);
+	const figure = figures.find(figure => isNodeSupportsRounding(figure));
 
-	return Boolean(shape);
+	return Boolean(figure);
 });
 
 export const hasNodeSupportsText = atom(get => {

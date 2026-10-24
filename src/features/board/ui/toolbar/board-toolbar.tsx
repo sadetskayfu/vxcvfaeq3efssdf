@@ -8,9 +8,8 @@ import { Tooltip, TooltipGroup } from '@/shared/ui/tooltip';
 import { boardStore } from '../../model';
 import { HistoryToolbar } from '../../modules/history';
 import { BoardToolbarDrawingPopover } from './board-toolbar-drawing-popover';
-import { BoardToolbarLinesPopover } from './board-toolbar-lines-popover';
-import { BoardToolbarShapesPopover } from './board-toolbar-shapes-popover';
 import { BoardToolbarFramesPopover } from './board-toolbar-frames-popover';
+import { BoardToolbarFiguresPopover } from './board-toolbar-figures-popover';
 
 export const BoardToolbar = React.memo(function BoardToolbar() {
 	const mode = useAtomValue(boardStore.modeAtom);
@@ -42,7 +41,7 @@ export const BoardToolbar = React.memo(function BoardToolbar() {
 							color={mode === 'selection' ? 'accent' : 'secondary'}
 							variant={mode === 'selection' ? 'ghost' : 'clear'}
 							iconButton
-							aria-keyshortcuts='V'
+							aria-keyshortcuts="V"
 							onClick={() => toggleMode('selection')}
 						>
 							<Icon.MousePointer />
@@ -58,19 +57,37 @@ export const BoardToolbar = React.memo(function BoardToolbar() {
 						side="right"
 					>
 						<Button
-							color={mode === 'text' ? 'accent' : 'secondary'}
-							variant={mode === 'text' ? 'ghost' : 'clear'}
+							color={mode === 'text-creation' ? 'accent' : 'secondary'}
+							variant={mode === 'text-creation' ? 'ghost' : 'clear'}
 							iconButton
-							aria-keyshortcuts='T'
-							onClick={() => toggleMode('text')}
+							aria-keyshortcuts="T"
+							onClick={() => toggleMode('text-creation')}
 						>
 							<Icon.Type />
 						</Button>
 					</Tooltip>
-					<BoardToolbarShapesPopover anchorRef={toolbarRef} />
-					<BoardToolbarLinesPopover anchorRef={toolbarRef} />
+					<BoardToolbarFiguresPopover anchorRef={toolbarRef} />
+					<Tooltip
+						className="flex items-center gap-x-1 pr-1"
+						content={
+							<>
+								{t('Line')} <Key content="S" />
+							</>
+						}
+						side="right"
+					>
+						<Button
+							color={mode === 'line-creation' ? 'accent' : 'secondary'}
+							variant={mode === 'line-creation' ? 'ghost' : 'clear'}
+							iconButton
+							aria-keyshortcuts="S"
+							onClick={() => toggleMode('line-creation')}
+						>
+							<Icon.MoveUpRight />
+						</Button>
+					</Tooltip>
 					<BoardToolbarDrawingPopover anchorRef={toolbarRef} />
-					<BoardToolbarFramesPopover anchorRef={toolbarRef}/>
+					<BoardToolbarFramesPopover anchorRef={toolbarRef} />
 				</TooltipGroup>
 			</div>
 			<HistoryToolbar />

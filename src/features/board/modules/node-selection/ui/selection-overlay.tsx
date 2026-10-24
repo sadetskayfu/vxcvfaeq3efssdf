@@ -1,9 +1,8 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
-import { Arrow, Ellipse, Group, Line, Rect } from 'react-konva';
+import { Arrow, Group, Rect } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
-import { nodeCustomizationStore } from '../../node-customization';
-import { isKonvaGroup } from '../../nodes';
+import { isKonvaGroup, nodesStore } from '../../nodes';
 import { getLinesRect } from '../../nodes/helpers/get-lines-rect';
 import { nodeSelectionStore } from '../model';
 import type { ShapeConfig } from 'konva/lib/Shape';
@@ -11,9 +10,9 @@ import type { ShapeConfig } from 'konva/lib/Shape';
 export const SelectionOverlay = React.memo(function SelectionOverlay() {
 	const selectedNodes = useAtomValue(nodeSelectionStore.getSelectedNodes);
 	const candidateNodes = useAtomValue(nodeSelectionStore.getCandidateNodes);
-	const hasEditableNode = useAtomValue(nodeCustomizationStore.hasEditableNode);
+	const hasEditableNode = useAtomValue(nodesStore.hasEditableNode);
 
-	const { nodeRefs, setSelectionOverlayRef } = useBoardContext();
+	const { setSelectionOverlayRef, nodeRefs } = useBoardContext();
 
 	const nodes = candidateNodes.length > 0 ? candidateNodes : selectedNodes;
 
@@ -28,7 +27,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 				};
 
 				switch (node.type) {
-					case 'Text':
+					case 'text':
 						if (hasEditableNode) {
 							return null;
 						}
@@ -59,7 +58,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								{...props}
 							/>
 						);
-					case 'Frame':
+					case 'frame':
 						return (
 							<Rect
 								key={node.id}
@@ -73,22 +72,8 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								{...props}
 							/>
 						);
-					case 'Rectangle':
-						return (
-							<Rect
-								key={node.id}
-								ref={ref => {
-									setSelectionOverlayRef(node.id, ref);
-								}}
-								x={node.x}
-								y={node.y}
-								width={node.width}
-								height={node.height}
-								rotation={node.rotation}
-								{...props}
-							/>
-						);
-					case 'Image':
+					case 'figure':
+					case 'image':
 						return (
 							<Rect
 								key={node.id}
@@ -103,39 +88,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								{...props}
 							/>
 						);
-					case 'Ellipse':
-						return (
-							<Group
-								key={node.id}
-								ref={ref => {
-									setSelectionOverlayRef(node.id, ref);
-								}}
-								x={node.x}
-								y={node.y}
-								rotation={node.rotation}
-							>
-								<Ellipse
-									x={node.radiusX}
-									y={node.radiusY}
-									radiusX={node.radiusX}
-									radiusY={node.radiusY}
-									{...props}
-								/>
-							</Group>
-						);
-
-					case 'Line':
-						return (
-							<Line
-								key={node.id}
-								ref={ref => {
-									setSelectionOverlayRef(node.id, ref);
-								}}
-								points={node.points.flatMap(point => [point.x, point.y])}
-								{...props}
-							/>
-						);
-					case 'Arrow':
+					case 'line':
 						return (
 							<Arrow
 								key={node.id}
@@ -143,11 +96,13 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 									setSelectionOverlayRef(node.id, ref);
 								}}
 								points={node.points.flatMap(point => [point.x, point.y])}
+								pointerAtBeginning={node.startHead === 'arrow'}
+								pointerAtEnding={node.endHead === 'arrow'}
 								{...props}
 							/>
 						);
-					case 'DrawnLine':
-						const rect = getLinesRect(node.points, node.strokeWidth);
+					case 'drawnLine':
+						const drawnLineRect = getLinesRect(node.points, node.strokeWidth);
 
 						return (
 							<Group
@@ -160,7 +115,13 @@ export const SelectionOverlay = React.memo(function SelectionOverlay() {
 								scaleY={node.scaleY}
 								listening={false}
 							>
-								<Rect x={rect.x} y={rect.y} width={rect.width} height={rect.height} {...props} />
+								<Rect
+									x={drawnLineRect.x}
+									y={drawnLineRect.y}
+									width={drawnLineRect.width}
+									height={drawnLineRect.height}
+									{...props}
+								/>
 							</Group>
 						);
 				}

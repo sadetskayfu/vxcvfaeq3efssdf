@@ -1,10 +1,14 @@
 import { atom } from 'jotai';
-import { isLineCreationAtom, isShapeCreationAtom, isTextCreationAtom } from './state';
+import {
+	isFigureCreationFromRectAtom,
+	isLineCreationFromRectAtom,
+	isTextCreationFromRectAtom,
+} from './state';
 
-export const isNodeCreation = atom(get => {
-	const isShapeCreation = get(isShapeCreationAtom);
-	const isLineCreation = get(isLineCreationAtom);
-	const isTextCreation = get(isTextCreationAtom);
+export const isNodeCreationFromRect = atom(get => {
+	const isFigureCreationFromRect = get(isFigureCreationFromRectAtom);
+	const isLineCreationFromRect = get(isLineCreationFromRectAtom);
+	const isTextCreationFromRect = get(isTextCreationFromRectAtom);
 
-	return isShapeCreation || isLineCreation || isTextCreation;
+	return isFigureCreationFromRect || isLineCreationFromRect || isTextCreationFromRect;
 });

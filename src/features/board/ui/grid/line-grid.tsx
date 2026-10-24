@@ -3,7 +3,7 @@ import { useAtomValue } from 'jotai';
 import { Group, Shape } from 'react-konva';
 import { boardStore } from '@/features/board/model';
 import { useWindowSize } from '@/shared/lib/window-size';
-import { getVisibleRect } from '../../helpers/get-visible-rect';
+import { getVisibleStageRect } from '../../helpers';
 import { panStore } from '../../modules/pan';
 import { zoomStore } from '../../modules/zoom';
 import type { Rect } from '@/features/board/types';
@@ -119,7 +119,12 @@ export const LineGrid = React.memo(function LineGrid() {
 
 	const { windowWidth, windowHeight } = useWindowSize();
 
-	const visibleRect = getVisibleRect({ stagePosition, stageZoom, windowWidth, windowHeight });
+	const visibleStageRect = getVisibleStageRect({
+		stageZoom,
+		stagePosition,
+		windowWidth,
+		windowHeight,
+	});
 
 	if (!showGrid) {
 		return null;
@@ -143,7 +148,7 @@ export const LineGrid = React.memo(function LineGrid() {
 					key={step}
 					step={step}
 					opacity={opacities[opacityKeys[index]]}
-					visibleRect={visibleRect}
+					visibleRect={visibleStageRect}
 					zoom={stageZoom}
 				/>
 			))}

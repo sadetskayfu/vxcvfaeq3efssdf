@@ -7,7 +7,7 @@ export function isNodeValidToSnap(node: Konva.Node | null | undefined) {
 		return false;
 	}
 
-	if (isKonvaGroup(node) && (node.name() as NodeType) === 'DrawnLine') {
+	if (isKonvaGroup(node) && (node.name() as NodeType) === 'drawnLine') {
 		return false;
 	}
 

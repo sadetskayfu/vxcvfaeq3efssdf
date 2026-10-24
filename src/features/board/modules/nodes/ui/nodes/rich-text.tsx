@@ -43,7 +43,7 @@ export function RichText({
 
 	if (!layoutResult) {
 		return <Rect width={width}/>
-	}
+	} 
 
 	return (
 		<Shape

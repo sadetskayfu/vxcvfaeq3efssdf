@@ -1,14 +1,21 @@
 import z from 'zod';
-import type { FrameRatio } from '../modules/nodes';
+import type { FigureType, FrameRatio } from '../modules/nodes';
 
-export type ShapeMode = 'rectangle' | 'ellipse';
-export type LineMode = 'line' | 'arrow';
-export type DrawingMode = 'pen' | 'eraser' | 'precision-eraser';
-export type FrameCreationMode = FrameRatio
-export type PopoverType = 'shapes' | 'lines' | 'drawing' | 'frames';
+export type PopoverType = 'figures' | 'drawing' | 'frames';
 export type ContextMenuType = 'board' | 'nodes';
 
-export type Mode = 'idle' | 'selection' | 'text' | ShapeMode | LineMode | DrawingMode | FrameCreationMode;
+export type Mode =
+	| 'idle'
+	| 'selection'
+	| 'figure-creation'
+	| 'line-creation'
+	| 'text-creation'
+	| 'frame-creation'
+	| 'drawing';
+
+export type DrawingSubMode = 'pen' | 'eraser' | 'precision-eraser';
+export type FigureCreationSubMode = FigureType;
+export type FrameCreationSubMode = FrameRatio;
 
 export const BoardSettingsSchema = z.object({
 	snapToGrid: z.boolean(),

@@ -34,7 +34,7 @@ export function useSelectionRect() {
 			return;
 		}
 
-		if (event.target !== stageRef.current && event.target.name() as NodeType !== 'Frame') {
+		if (event.target !== stageRef.current && event.target.name() as NodeType !== 'frame') {
 			return
 		}
 
@@ -154,7 +154,7 @@ export function useSelectionRect() {
 					newCandidateNodeIds.add(node.id);
 				}
 			} else {
-				if (Konva.Util.haveIntersection(selectionBox, nodeRef.getClientRect())) {
+				if (Konva.Util.haveIntersection(selectionBox, nodeRef.getClientRect({ skipShadow: true }))) {
 					newCandidateNodeIds.add(node.id);
 				}
 			}

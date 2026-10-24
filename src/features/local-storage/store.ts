@@ -1,35 +1,38 @@
 import { atom } from 'jotai';
 import z from 'zod';
-import {
-	DrawingPresetArraySchema,
-	LineStylesSchema,
-	NodesArraySchema,
-	ShapeStylesSchema,
-} from '../board';
+import { DrawingPresetArraySchema, LineCustomizationSchema, NodesArraySchema } from '../board';
 import { BoardSettingsSchema } from '../board/model';
-import { FrameStylesSchema, TextNodeStylesSchema } from '../board/modules/node-customization';
+import {
+	FigureCustomizationSchema,
+	FrameCustomizationSchema,
+	TextCustomizationSchema,
+} from '../board/modules/node-customization';
 import { BoardColorsSchema, BoardsArraySchema, myBoardsStore } from '../my-boards';
 import {
 	ACTIVE_BOARD_ID_LOCAL_STORAGE_KEY,
 	BOARD_SETTINGS_LOCAL_STORAGE_KEY,
 	BOARDS_LOCAL_STORAGE_KEY,
 	getColorsLocalStorageKey,
+	getDefaultFigureStylesLocalStorageKey,
 	getDefaultFrameStylesLocalStorageKey,
 	getDefaultLineStylesLocalStorageKey,
-	getDefaultShapeStylesLocalStorageKey,
 	getDefaultTextNodeStylesLocalStorageKey,
 	getDrawingPresetsLocalStorageKey,
 	getNodesLocalStorageKey,
 } from './keys';
 import { loadFromLocalStorage } from './load-from-local-storage';
-import type { DrawingPreset, LineStyles, Node, ShapeStyles } from '../board';
+import type { DrawingPreset, FigureCustomization, Node } from '../board';
 import type { BoardSettings } from '../board/model';
-import type { FrameStyles, TextNodeStyles } from '../board/modules/node-customization';
+import type {
+	FrameCustomization,
+	LineCustomization,
+	TextCustomization,
+} from '../board/modules/node-customization';
 import type { Board, BoardColors } from '../my-boards';
 
 let nodesTimer: ReturnType<typeof setTimeout> | null = null;
 let drawingPresetsTimer: ReturnType<typeof setTimeout> | null = null;
-let defaultShapeStylesTimer: ReturnType<typeof setTimeout> | null = null;
+let defaultFigureStylesTimer: ReturnType<typeof setTimeout> | null = null;
 let defaultLineStylesTimer: ReturnType<typeof setTimeout> | null = null;
 let defaultTextNodeStylesTimer: ReturnType<typeof setTimeout> | null = null;
 let defaultFrameStylesTimer: ReturnType<typeof setTimeout> | null = null;
@@ -44,9 +47,9 @@ export function clearDebounceTimers() {
 		clearTimeout(drawingPresetsTimer);
 		drawingPresetsTimer = null;
 	}
-	if (defaultShapeStylesTimer) {
-		clearTimeout(defaultShapeStylesTimer);
-		defaultShapeStylesTimer = null;
+	if (defaultFigureStylesTimer) {
+		clearTimeout(defaultFigureStylesTimer);
+		defaultFigureStylesTimer = null;
 	}
 	if (defaultLineStylesTimer) {
 		clearTimeout(defaultLineStylesTimer);
@@ -167,35 +170,38 @@ export const setDrawingPresets = atom(
 	}
 );
 
-export const setDefaultShapeStyles = atom(
+export const setDefaultFigureStyles = atom(
 	null,
 	(
 		get,
 		_,
 		{
-			shapeStyles,
+			figureStyles,
 			boardId,
 			delay = 0,
-		}: { shapeStyles: ShapeStyles; boardId?: string; delay?: number }
+		}: { figureStyles: FigureCustomization; boardId?: string; delay?: number }
 	) => {
 		const id = boardId ?? get(myBoardsStore.activeBoardIdAtom);
 
 		if (id) {
-			if (defaultShapeStylesTimer) {
-				clearTimeout(defaultShapeStylesTimer);
-				defaultShapeStylesTimer = null;
+			if (defaultFigureStylesTimer) {
+				clearTimeout(defaultFigureStylesTimer);
+				defaultFigureStylesTimer = null;
 			}
 
 			if (delay > 0) {
-				defaultShapeStylesTimer = setTimeout(() => {
+				defaultFigureStylesTimer = setTimeout(() => {
 					localStorage.setItem(
-						getDefaultShapeStylesLocalStorageKey(id),
-						JSON.stringify(shapeStyles)
+						getDefaultFigureStylesLocalStorageKey(id),
+						JSON.stringify(figureStyles)
 					);
-					defaultShapeStylesTimer = null;
+					defaultFigureStylesTimer = null;
 				}, delay);
 			} else {
-				localStorage.setItem(getDefaultShapeStylesLocalStorageKey(id), JSON.stringify(shapeStyles));
+				localStorage.setItem(
+					getDefaultFigureStylesLocalStorageKey(id),
+					JSON.stringify(figureStyles)
+				);
 			}
 		}
 	}
@@ -207,31 +213,31 @@ export const setDefaultTextNodeStyles = atom(
 		get,
 		_,
 		{
-			textNodeStyles,
+			textStyles,
 			boardId,
 			delay = 0,
-		}: { textNodeStyles: TextNodeStyles; boardId?: string; delay?: number }
+		}: { textStyles: TextCustomization; boardId?: string; delay?: number }
 	) => {
 		const id = boardId ?? get(myBoardsStore.activeBoardIdAtom);
 
 		if (id) {
-			if (defaultShapeStylesTimer) {
-				clearTimeout(defaultShapeStylesTimer);
-				defaultShapeStylesTimer = null;
+			if (defaultTextNodeStylesTimer) {
+				clearTimeout(defaultTextNodeStylesTimer);
+				defaultTextNodeStylesTimer = null;
 			}
 
 			if (delay > 0) {
 				defaultTextNodeStylesTimer = setTimeout(() => {
 					localStorage.setItem(
 						getDefaultTextNodeStylesLocalStorageKey(id),
-						JSON.stringify(textNodeStyles)
+						JSON.stringify(textStyles)
 					);
 					defaultTextNodeStylesTimer = null;
 				}, delay);
 			} else {
 				localStorage.setItem(
 					getDefaultTextNodeStylesLocalStorageKey(id),
-					JSON.stringify(textNodeStyles)
+					JSON.stringify(textStyles)
 				);
 			}
 		}
@@ -243,7 +249,11 @@ export const setDefaultLineStyles = atom(
 	(
 		get,
 		_,
-		{ lineStyles, boardId, delay = 0 }: { lineStyles: LineStyles; boardId?: string; delay?: number }
+		{
+			lineStyles,
+			boardId,
+			delay = 0,
+		}: { lineStyles: LineCustomization; boardId?: string; delay?: number }
 	) => {
 		const id = boardId ?? get(myBoardsStore.activeBoardIdAtom);
 
@@ -270,7 +280,11 @@ export const setDefaultFrameStyles = atom(
 	(
 		get,
 		_,
-		{ frameStyles, boardId, delay = 0 }: { frameStyles: FrameStyles; boardId?: string; delay?: number }
+		{
+			frameStyles,
+			boardId,
+			delay = 0,
+		}: { frameStyles: FrameCustomization; boardId?: string; delay?: number }
 	) => {
 		const id = boardId ?? get(myBoardsStore.activeBoardIdAtom);
 
@@ -282,7 +296,10 @@ export const setDefaultFrameStyles = atom(
 
 			if (delay > 0) {
 				defaultFrameStylesTimer = setTimeout(() => {
-					localStorage.setItem(getDefaultFrameStylesLocalStorageKey(id), JSON.stringify(frameStyles));
+					localStorage.setItem(
+						getDefaultFrameStylesLocalStorageKey(id),
+						JSON.stringify(frameStyles)
+					);
 					defaultFrameStylesTimer = null;
 				}, delay);
 			} else {
@@ -318,13 +335,13 @@ export function loadColors(boardId: string) {
 
 export function loadDefaultLineStyles(boardId: string) {
 	return loadFromLocalStorage(getDefaultLineStylesLocalStorageKey(boardId), {
-		zodSchema: LineStylesSchema,
+		zodSchema: LineCustomizationSchema,
 	});
 }
 
 export function loadDefaultFrameStyles(boardId: string) {
 	return loadFromLocalStorage(getDefaultFrameStylesLocalStorageKey(boardId), {
-		zodSchema: FrameStylesSchema,
+		zodSchema: FrameCustomizationSchema,
 	});
 }
 
@@ -334,14 +351,14 @@ export function loadDrawingPresets(boardId: string) {
 	});
 }
 
-export function loadDefaultShapeStyles(boardId: string) {
-	return loadFromLocalStorage(getDefaultShapeStylesLocalStorageKey(boardId), {
-		zodSchema: ShapeStylesSchema,
+export function loadDefaultFigureStyles(boardId: string) {
+	return loadFromLocalStorage(getDefaultFigureStylesLocalStorageKey(boardId), {
+		zodSchema: FigureCustomizationSchema,
 	});
 }
 export function loadDefaultTextNodeStyles(boardId: string) {
 	return loadFromLocalStorage(getDefaultTextNodeStylesLocalStorageKey(boardId), {
-		zodSchema: TextNodeStylesSchema,
+		zodSchema: TextCustomizationSchema,
 	});
 }
 export function loadBoardSettings() {
@@ -354,7 +371,7 @@ export function removeBoardDependencies(boardId: string) {
 	localStorage.removeItem(getNodesLocalStorageKey(boardId));
 	localStorage.removeItem(getColorsLocalStorageKey(boardId));
 	localStorage.removeItem(getDrawingPresetsLocalStorageKey(boardId));
-	localStorage.removeItem(getDefaultShapeStylesLocalStorageKey(boardId));
+	localStorage.removeItem(getDefaultFigureStylesLocalStorageKey(boardId));
 	localStorage.removeItem(getDefaultLineStylesLocalStorageKey(boardId));
 	localStorage.removeItem(getDefaultTextNodeStylesLocalStorageKey(boardId));
 	localStorage.removeItem(getDefaultFrameStylesLocalStorageKey(boardId));

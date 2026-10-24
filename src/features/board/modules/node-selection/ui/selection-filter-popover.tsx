@@ -8,19 +8,21 @@ import { nodeSelectionStore } from '../model';
 
 export function SelectionFilterPopover() {
 	const [isOpen, setIsOpen] = React.useState<boolean>(false);
-	const selectedShapesIds = useAtomValue(nodeSelectionStore.getSelectedShapesIds);
+	const selectedFiguresIds = useAtomValue(nodeSelectionStore.getSelectedFiguresIds);
 	const selectedLinesIds = useAtomValue(nodeSelectionStore.getSelectedLinesIds);
 	const selectedDrawnLinesIds = useAtomValue(nodeSelectionStore.getSelectedDrawnLinesIds);
 	const selectedFramesIds = useAtomValue(nodeSelectionStore.getSelectedFramesIds);
 	const selectedTextNodesIds = useAtomValue(nodeSelectionStore.getSelectedTextNodesIds);
+	const selectedImagesIds = useAtomValue(nodeSelectionStore.getSelectedImagesIds);
 	const selectNodes = useSetAtom(nodeSelectionStore.selectNodes);
 
 	const totalCount =
-		selectedShapesIds.length +
+		selectedFiguresIds.length +
 		selectedLinesIds.length +
 		selectedFramesIds.length +
 		selectedTextNodesIds.length +
-		selectedDrawnLinesIds.length;
+		selectedDrawnLinesIds.length +
+		selectedImagesIds.length;
 
 	const { t } = useTranslation();
 
@@ -50,10 +52,10 @@ export function SelectionFilterPopover() {
 						{t('Frame')}
 					</ListItem>
 				)}
-				{selectedShapesIds.length > 0 && (
+				{selectedFiguresIds.length > 0 && (
 					<ListItem
-						totalCount={selectedShapesIds.length}
-						onClick={() => selectNodes(selectedShapesIds, 'replace')}
+						totalCount={selectedFiguresIds.length}
+						onClick={() => selectNodes(selectedFiguresIds, 'replace')}
 					>
 						<Icon.Shapes />
 						{t('Shape')}
@@ -84,6 +86,15 @@ export function SelectionFilterPopover() {
 					>
 						<Icon.Type />
 						{t('Text')}
+					</ListItem>
+				)}
+				{selectedImagesIds.length > 0 && (
+					<ListItem
+						totalCount={selectedImagesIds.length}
+						onClick={() => selectNodes(selectedImagesIds, 'replace')}
+					>
+						<Icon.Image />
+						{t('Image')}
 					</ListItem>
 				)}
 			</Popover.Popup>

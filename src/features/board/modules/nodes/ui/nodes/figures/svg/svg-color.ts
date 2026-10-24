@@ -1,0 +1,1 @@
+export const SVG_COLOR = 'oklch(87% 0 0)'

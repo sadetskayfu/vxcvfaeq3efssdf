@@ -8,15 +8,14 @@ export function BoardToolbarMenuButton({
 }: Button.Props & { hotkey?: string; pressed: boolean }) {
 	return (
 		<Button
-			className="flex justify-between gap-x-4"
 			aria-keyshortcuts={hotkey}
 			aria-pressed={pressed ? 'true' : 'false'}
 			variant={pressed ? 'ghost' : 'clear'}
 			color={pressed ? 'accent' : 'secondary'}
+			className="flex gap-x-3 justify-start"
 			{...otherProps}
 		>
-			<div className="flex items-center gap-x-3">{children}</div>
-			{hotkey && <span>{hotkey}</span>}
+			{children}
 		</Button>
 	);
 }

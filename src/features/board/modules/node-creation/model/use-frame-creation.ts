@@ -1,71 +1,39 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { useBoardContext } from '@/features/board/board-context';
-import { getVisibleRect } from '@/features/board/helpers/get-visible-rect';
-import { isFrameMode } from '@/features/board/helpers/is-frame-mode';
+import { cmToPx } from '@/features/board/helpers';
 import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { useWindowSize } from '@/shared/lib/window-size';
-import { adjustRectToRatio, FRAME_RATIONS, isNodeVisible, nodesStore } from '../../nodes';
-import { panStore } from '../../pan';
-import { useSnappable } from '../../snappable';
-import { zoomStore } from '../../zoom';
+import { FRAMES_BY_KEYS } from '../../frame-presets';
 import { nodeCreationStore } from './store';
-import type { Rect } from '@/features/board/types';
 import type Konva from 'konva';
 
 export function useFrameCreation() {
-	const frames = useAtomValue(nodesStore.getFrameNodes);
-	const stageZoom = useAtomValue(zoomStore.zoomAtom);
-	const stagePosition = useAtomValue(panStore.stagePositionAtom);
-	const createFrame = useSetAtom(nodeCreationStore.createFrame);
 	const [mode, setMode] = useAtom(boardStore.modeAtom);
+	const creationFrameKey = useAtomValue(nodeCreationStore.creationFrameKeyAtom);
+	const createFrame = useSetAtom(nodeCreationStore.createFrame);
 
-	const { stageRef, nodeRefs } = useBoardContext();
-	const { windowWidth, windowHeight } = useWindowSize();
-	const { applyPointSnap } = useSnappable();
-
-	const visibleRect = getVisibleRect({ stagePosition, stageZoom, windowHeight, windowWidth });
+	const { stageRef } = useBoardContext();
 
 	const handleFrameCreationPointerClick = useStableCallback(
 		(event: Konva.KonvaEventObject<PointerEvent>) => {
-			if (event.evt.button !== 0 || !isFrameMode(mode)) {
+			if (event.evt.button !== 0 || mode !== 'frame-creation') {
 				return;
 			}
 
-			const position = stageRef.current?.getPointerPosition();
+			const position = stageRef.current?.getRelativePointerPosition();
 
 			if (!position) {
 				return;
 			}
 
-			const ratio = FRAME_RATIONS[mode];
+			const frame = FRAMES_BY_KEYS[creationFrameKey];
 
-			const visibledFrames = frames.filter(frame => {
-				const stage = stageRef.current;
-				const frameRef = nodeRefs.current.get(frame.id);
+			const width = frame.unit === 'px' ? frame.width : cmToPx(frame.width);
+			const height = frame.unit === 'px' ? frame.height : cmToPx(frame.height);
+			const x = position.x - width / 2;
+			const y = position.y - height / 2;
 
-				if (!frameRef || !stage) {
-					return false;
-				}
-
-				return isNodeVisible(frameRef.getClientRect(), stage.width(), stage.height())
-					? true
-					: false;
-			});
-
-			const lastFrame = visibledFrames[visibledFrames.length - 1];
-
-			const frameRect: Rect = adjustRectToRatio(
-				lastFrame ?? { width: visibleRect.width / 3, height: visibleRect.height / 3, x: 0, y: 0 },
-				ratio
-			);
-
-			const { snappedStagePoint } = applyPointSnap({ x: position.x, y: position.y });
-
-			frameRect.x = snappedStagePoint.x;
-			frameRect.y = snappedStagePoint.y;
-
-			createFrame(frameRect);
+			createFrame({ x, y, width, height });
 			setMode('selection');
 		}
 	);

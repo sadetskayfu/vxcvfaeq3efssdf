@@ -12,7 +12,7 @@ export function getGroupRect(
 		let maxY = Infinity;
 
 		nodes.forEach((node, index) => {
-			const clientRect = node.getClientRect();
+			const clientRect = node.getClientRect({ skipShadow: true });
 			const rect = getAbsoluteRect(clientRect);
 
 			minX = index === 0 ? rect.x : Math.min(minX, rect.x);
@@ -29,5 +29,5 @@ export function getGroupRect(
 		};
 	}
 
-	return getAbsoluteRect(nodes.getClientRect());
+	return getAbsoluteRect(nodes.getClientRect({ skipShadow: true }));
 }

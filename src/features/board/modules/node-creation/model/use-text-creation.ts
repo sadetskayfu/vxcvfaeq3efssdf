@@ -6,29 +6,29 @@ import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useGuidelines } from '../../guidlines';
 import { nodeCustomizationStore } from '../../node-customization';
-import { TEXT_LINE_HEIGHT } from '../../nodes';
 import { useSnappable } from '../../snappable';
+import { zoomStore } from '../../zoom';
 import { nodeCreationStore } from './store';
 import type Konva from 'konva';
-import { roundToStep } from '@/shared/helpers';
 
 export function useTextCreation() {
 	const [mode, setMode] = useAtom(boardStore.modeAtom);
+	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const [creationRect, setCreationRect] = useAtom(nodeCreationStore.creationRectAtom);
-	const [isTextCreation, setIsTextCreation] = useAtom(nodeCreationStore.isTextCreationAtom);
+	const [isTextCreationFromRect, setIsTextCreationFromRect] = useAtom(
+		nodeCreationStore.isTextCreationFromRectAtom
+	);
 	const createText = useSetAtom(nodeCreationStore.createText);
 	const defaultTextStyles = useAtomValue(nodeCustomizationStore.defaultTextNodeStylesAtom);
 
 	const [isCreating, setIsCreating] = React.useState<boolean>(false);
 
-	const { stageRef, invertPointToViewport, invertPointToStage } = useBoardContext();
+	const { stageRef, invertPointToStage } = useBoardContext();
 	const { applyPointSnap } = useSnappable();
 	const { updateGuidelines, clearGuidelines } = useGuidelines();
 
-    const textHeight = defaultTextStyles.fontSize + defaultTextStyles.fontSize * (TEXT_LINE_HEIGHT - 1);
-
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (event.evt.button !== 0 || mode !== 'text') {
+		if (event.evt.button !== 0 || mode !== 'text-creation') {
 			return;
 		}
 
@@ -38,14 +38,15 @@ export function useTextCreation() {
 			return;
 		}
 
-		const { snappedStagePoint } = applyPointSnap(position);
+		const { snappedViewportPoint } = applyPointSnap(position);
 
 		setCreationRect({
-			x1: snappedStagePoint.x,
-			x2: snappedStagePoint.x,
-			y1: snappedStagePoint.y,
-			y2: snappedStagePoint.y,
-		}); 
+			x1: snappedViewportPoint.x,
+			x2: snappedViewportPoint.x,
+			y1: snappedViewportPoint.y,
+			y2: snappedViewportPoint.y,
+		});
+
 		setIsCreating(true);
 	});
 
@@ -60,28 +61,30 @@ export function useTextCreation() {
 			return;
 		}
 
-        const stagePoint = invertPointToStage(position);
-
-		if (!isTextCreation) {
+		if (!isTextCreationFromRect) {
 			if (
 				hasMinDragDistance(
 					{ x: creationRect.x1, y: creationRect.y1 },
-					{ x: stagePoint.x, y: stagePoint.y }
+					{ x: position.x, y: position.y }
 				)
 			) {
-				setIsTextCreation(true);
+				setIsTextCreationFromRect(true);
 			}
 
 			return;
 		}
 
-        const adjustY = creationRect.y1 + Math.sign(stagePoint.y - creationRect.y1) * textHeight
-        const { y: adjustViewportY } = invertPointToViewport({x: 0, y: adjustY})
-		const { snappedViewportPoint, snappedStagePoint } = applyPointSnap(position);
-        
-        setCreationRect({ ...creationRect, x2: snappedStagePoint.x, y2: adjustY });
-		updateGuidelines({ viewportPoint: { x: snappedViewportPoint.x, y: adjustViewportY } });
-		
+		const textHeight =
+			(defaultTextStyles.fontSize +
+				defaultTextStyles.fontSize * (defaultTextStyles.lineHeight - 1)) *
+			zoom;
+		const adjustedY = creationRect.y1 + Math.sign(position.y - creationRect.y1) * textHeight;
+
+		const { snappedViewportPoint } = applyPointSnap(position);
+
+		setCreationRect({ ...creationRect, x2: snappedViewportPoint.x, y2: adjustedY });
+
+		updateGuidelines({ viewportPoint: { x: snappedViewportPoint.x, y: adjustedY } });
 	});
 
 	const handlePointerUp = useStableCallback(() => {
@@ -89,24 +92,28 @@ export function useTextCreation() {
 			return;
 		}
 
-		const x = roundToStep(Math.min(creationRect.x1, creationRect.x2), 0.01)
-		const y = roundToStep(Math.min(creationRect.y1, creationRect.y2), 0.01)
-        const width = roundToStep(Math.abs(creationRect.x2 - creationRect.x1), 0.01)
+		const startPoint = invertPointToStage({ x: creationRect.x1, y: creationRect.y1 });
+		const endPoint = invertPointToStage({ x: creationRect.x2, y: creationRect.y2 });
 
-        createText({ x, y, width: Math.max(width, 100) });
+		const x = Math.min(startPoint.x, endPoint.x);
+		const y = Math.min(startPoint.y, endPoint.y);
+		const width = Math.abs(endPoint.x - startPoint.x);
+		const adjustedWidth = Math.max(width, defaultTextStyles.fontSize * 6);
+
+		createText({ x, y, width: adjustedWidth });
 
 		clearGuidelines();
 		setIsCreating(false);
-		setIsTextCreation(false);
+		setIsTextCreationFromRect(false);
 		setCreationRect(null);
 		setMode('selection');
 	});
 
 	React.useEffect(() => {
-		if (isCreating && mode !== 'text') {
+		if (isCreating && mode !== 'text-creation') {
 			clearGuidelines();
 			setIsCreating(false);
-			setIsTextCreation(false);
+			setIsTextCreationFromRect(false);
 			setCreationRect(null);
 		}
 	}, [mode, isCreating]);

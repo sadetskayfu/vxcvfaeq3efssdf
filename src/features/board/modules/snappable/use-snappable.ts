@@ -48,17 +48,13 @@ export function useSnappable() {
 	const applyPointSnap = useStableCallback(
 		(viewportPoint: Point): { snappedViewportPoint: Point; snappedStagePoint: Point } => {
 			const point = invertPointToStage(viewportPoint);
-			const roundedPoint = roundPointToGrid(point, snapThreshold, boardSettings.snapToGrid);
+			const roundedPoint = boardSettings.snapToGrid
+				? roundPointToGrid(point, snapThreshold)
+				: point;
+
 			const snapPoints = getSnapPoints();
 
-			if (!snapPoints) {
-				return {
-					snappedStagePoint: roundedPoint,
-					snappedViewportPoint: invertPointToViewport(roundedPoint),
-				};
-			}
-
-			if (snapPoints.horizontal.length === 0 || snapPoints.vertical.length === 0) {
+			if (!snapPoints || (snapPoints.horizontal.length === 0 && snapPoints.vertical.length === 0)) {
 				return {
 					snappedStagePoint: roundedPoint,
 					snappedViewportPoint: invertPointToViewport(roundedPoint),
@@ -103,17 +99,12 @@ export function useSnappable() {
 			viewportRect: Rect
 		): { snappedViewportPoint: Point; snappedStagePoint: Point } => {
 			const point = invertPointToStage(viewportPoint);
-			const roundedPoint = roundPointToGrid(point, snapThreshold, boardSettings.snapToGrid);
+			const roundedPoint = boardSettings.snapToGrid
+				? roundPointToGrid(point, snapThreshold)
+				: point;
 			const snapPoints = getSnapPoints();
 
-			if (!snapPoints) {
-				return {
-					snappedStagePoint: roundedPoint,
-					snappedViewportPoint: invertPointToViewport(roundedPoint),
-				};
-			}
-
-			if (snapPoints.horizontal.length === 0 || snapPoints.vertical.length === 0) {
+			if (!snapPoints || (snapPoints.horizontal.length === 0 && snapPoints.vertical.length === 0)) {
 				return {
 					snappedStagePoint: roundedPoint,
 					snappedViewportPoint: invertPointToViewport(roundedPoint),

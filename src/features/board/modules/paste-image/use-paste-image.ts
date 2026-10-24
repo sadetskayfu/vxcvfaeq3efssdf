@@ -1,27 +1,20 @@
-import { useAtomValue, useSetAtom } from 'jotai';
+import { useSetAtom } from 'jotai';
 import { createImageAsset, getImageObjectUrl } from '@/features/image-storage';
 import { toastManager } from '@/features/toasts';
 import { loadImage } from '@/shared/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useTranslation } from '@/shared/lib/translation';
-import { useWindowSize } from '@/shared/lib/window-size';
-import { getStagePointFromClient } from '../../helpers/get-stage-point-from-client';
 import { nodeCreationStore } from '../node-creation';
-import { panStore } from '../pan';
-import { zoomStore } from '../zoom';
 import { getClipboardImageBlob } from './get-clipboard-image-blob';
 import { readFileAsDataUrl } from './read-file-as-data-url';
 import type { Position } from '../../types';
 
 export function usePasteImage() {
 	const createImage = useSetAtom(nodeCreationStore.createImage);
-	const zoom = useAtomValue(zoomStore.zoomAtom);
-	const stagePosition = useAtomValue(panStore.stagePositionAtom);
 
-	const { windowWidth, windowHeight } = useWindowSize();
 	const { t } = useTranslation();
 
-	const handlePasteImage = useStableCallback(async (cursorPosition?: Position) => {
+	const handlePasteImage = useStableCallback(async (positionToPaste: Position) => {
 		try {
 			const blob = await getClipboardImageBlob();
 
@@ -34,15 +27,10 @@ export function usePasteImage() {
 				const image = await loadImage(source);
 				const width = image.naturalWidth;
 				const height = image.naturalHeight;
-				const center = getStagePointFromClient({
-					clientPoint: cursorPosition ? cursorPosition : { x: windowWidth / 2, y: windowHeight / 2 },
-					stagePosition,
-					zoom,
-				});
 
 				createImage({
-					x: center.x - width / 2,
-					y: center.y - height / 2,
+					x: positionToPaste.x - width / 2,
+					y: positionToPaste.y - height / 2,
 					width,
 					height,
 					...(assetId ? { assetId } : { src: source }),

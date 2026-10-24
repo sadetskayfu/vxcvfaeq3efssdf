@@ -1,7 +1,7 @@
 @layer base {
 	body {
 		@apply text-neutral-300;
-		@apply font-mono;
-		@apply font-medium;
+		@apply font-turret-road;
+		@apply font-normal;
 	}
 }

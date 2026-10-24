@@ -9,10 +9,10 @@ import {
 	FrameColorPopover,
 	LineStrokePopover,
 	nodeCustomizationStore,
-	ShapeColorPopover,
-	ShapeStrokePopover,
 	TextAligmentPopover,
 	TextColorPopover,
+	FigureColorPopover,
+	FigureStrokePopover
 } from '../modules/node-customization';
 import { nodeSelectionStore, SelectionFilterPopover } from '../modules/node-selection';
 import { nodesStore } from '../modules/nodes';
@@ -26,12 +26,12 @@ export function NodesToolbar() {
 	const isNodesDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
 	const isNodesTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
 	const transformerRect = useAtomValue(transformerStore.transformerRectAtom);
-	const hasSelectedShape = useAtomValue(nodeSelectionStore.hasSelectedShape);
+	const hasSelectedFigure = useAtomValue(nodeSelectionStore.hasSelectedFigure);
 	const hasSelectedFrame = useAtomValue(nodeSelectionStore.hasSelectedFrame);
 	const hasSelectedLine = useAtomValue(nodeSelectionStore.hasSelectedLine);
 	const hasSelectedDrawnLine = useAtomValue(nodeSelectionStore.hasSelectedDrawnLine);
 	const hasNodeSupportsText = useAtomValue(nodeSelectionStore.hasNodeSupportsText);
-	const hasEditableNode = useAtomValue(nodeCustomizationStore.hasEditableNode);
+	const hasEditableNode = useAtomValue(nodesStore.hasEditableNode);
 	const hasDiffSelectedNodes = useAtomValue(nodeSelectionStore.hasDiffSelectedNodes);
 	const setFontSectionPortalTarget = useSetAtom(nodeCustomizationStore.fontSectionPortalTargetAtom);
 
@@ -88,12 +88,12 @@ export function NodesToolbar() {
 
 								{(hasSelectedLine || hasSelectedDrawnLine) && <LineStrokePopover />}
 								{hasSelectedFrame && <FrameColorPopover />}
-								{hasSelectedShape && (
+								{hasSelectedFigure && (
 									<React.Fragment>
 										<Separator className="mx-2" orientation="vertical" />
 										<div className="flex gap-x-1">
-											<ShapeColorPopover />
-											<ShapeStrokePopover />
+											<FigureColorPopover />
+											<FigureStrokePopover />
 										</div>
 									</React.Fragment>
 								)}

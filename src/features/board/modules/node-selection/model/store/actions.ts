@@ -1,14 +1,14 @@
 import { atom } from 'jotai';
 import { candidateNodeIdsAtom, selectedNodeIdsAtom } from './state';
 import { boardStore } from '@/features/board/model';
-import { nodeCustomizationStore } from '../../../node-customization';
+import { nodesStore } from '../../../nodes';
 
 export const clearSelectedNodes = atom(null, (get, set) => {
 	const selectedNodeIds = get(selectedNodeIdsAtom);
 
 	if (selectedNodeIds.size > 0) {
 		set(selectedNodeIdsAtom, new Set());
-		set(nodeCustomizationStore.editableNodeIdAtom, null);
+		set(nodesStore.editableNodeIdAtom, null);
 	}
 });
 
@@ -29,7 +29,7 @@ export const selectNodes = atom(
 			return;
 		}
 
-		set(nodeCustomizationStore.editableNodeIdAtom, null)
+		set(nodesStore.editableNodeIdAtom, null)
 
 		if (mod === 'replace') {
 			const selectedIds = get(selectedNodeIdsAtom);

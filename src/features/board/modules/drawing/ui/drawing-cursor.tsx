@@ -7,17 +7,18 @@ import { panStore } from '../../pan';
 
 export function DrawingCursor() {
 	const mode = useAtomValue(boardStore.modeAtom);
+	const subMode = useAtomValue(boardStore.drawingSubModeAtom)
 	const isStageDragging = useAtomValue(panStore.isStageDraggingAtom);
 	const { isVisibleCursor } = useCursorPosition();
 
-	if (!isVisibleCursor || isStageDragging) {
+	if (mode !== 'drawing' || !isVisibleCursor || isStageDragging) {
 		return null;
 	}
 
-	if (mode === 'pen') {
+	if (subMode=== 'pen') {
 		return <PenCursor />;
 	}
-	if (mode === 'precision-eraser') {
+	if (subMode === 'precision-eraser') {
 		return <EraserCursor />;
 	}
 

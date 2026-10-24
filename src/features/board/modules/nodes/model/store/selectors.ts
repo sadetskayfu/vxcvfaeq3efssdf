@@ -1,6 +1,6 @@
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
-import { copiedNodesAtom, nodesAtom } from './state';
+import { editableNodeIdAtom, nodesAtom } from './state';
 
 export const getNodeById = atomFamily((id: string | null) =>
 	atom(get => {
@@ -17,21 +17,20 @@ export const getNodeById = atomFamily((id: string | null) =>
 export const getDrawnLineNodes = atom(get => {
 	const nodes = get(nodesAtom);
 
-	return nodes.filter(node => node.type === 'DrawnLine');
+	return nodes.filter(node => node.type === 'drawnLine');
 });
 
-export const getFrameNodes = atom(get => {
-	const nodes = get(nodesAtom);
+export const isNodeEditing = atomFamily((nodeId: string) =>
+	atom(get => {
+		const editableNodeId = get(editableNodeIdAtom);
 
-	return nodes.filter(node => node.type === 'Frame');
-})
+		return editableNodeId === nodeId;
+	})
+);
 
-export const hasCopiedNodes = atom(get => {
-	const copiedNodes = get(copiedNodesAtom);
-
-	if (copiedNodes.length > 0) {
-		return true;
-	}
-	return false;
+export const hasEditableNode = atom(get => {
+	return Boolean(get(editableNodeIdAtom));
 });
+
+
 

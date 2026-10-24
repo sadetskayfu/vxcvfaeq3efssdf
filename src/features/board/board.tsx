@@ -3,9 +3,13 @@ import { useElementFocus } from '@/shared/hooks/use-element-focus';
 import { useTranslation } from '@/shared/lib/translation';
 import { BoardContext } from './board-context';
 import { useHotkeys, useImageAssets, usePaste } from './model';
+import { useExportAsImage, useExportAsPdf } from './modules/export';
 import { useSelectionOverlayRefs } from './modules/node-selection';
 import { useNodeRectsUpdate, useNodeRefs } from './modules/nodes';
+import { useStageDrag } from './modules/pan';
+import { useZoom, ZoomToolbar } from './modules/zoom';
 import {
+	Overlay,
 	BoardContextMenu,
 	BoardMainMenu,
 	BoardToolbar,
@@ -16,11 +20,11 @@ import {
 } from './ui';
 import type { Position, Rect } from './types';
 import type Konva from 'konva';
-import { useZoom, ZoomToolbar } from './modules/zoom';
-import { useStageDrag } from './modules/pan';
+import { useFigureDrop } from './modules/node-creation';
 
 export const Board = React.memo(function Board() {
 	const stageRef = React.useRef<Konva.Stage>(null);
+	const nodesLayerRef = React.useRef<Konva.Layer>(null);
 	const transformerRef = React.useRef<Konva.Transformer>(null);
 	const editableRef = React.useRef<HTMLDivElement>(null);
 
@@ -70,7 +74,7 @@ export const Board = React.memo(function Board() {
 
 	const { t } = useTranslation();
 	const { elementRef: rootRef } = useElementFocus(true);
-	const paste = usePaste()
+	const paste = usePaste();
 	const { handleHotkeys } = useHotkeys(paste);
 	const { nodeRefs, setNodeRef } = useNodeRefs();
 	const { selectionOverlayRefs, setSelectionOverlayRef } = useSelectionOverlayRefs();
@@ -80,14 +84,18 @@ export const Board = React.memo(function Board() {
 		isEditableElement,
 		onZoomStart: stopStageDragAnimate,
 	});
+	const { handleExportAsImage } = useExportAsImage(nodesLayerRef);
+	const { handleExportAsPdf } = useExportAsPdf(nodesLayerRef);
+	const { handleFigureDrop } = useFigureDrop(stageRef)
 
 	useImageAssets();
-	useNodeRectsUpdate({nodeRefs})
-	
+	useNodeRectsUpdate({ nodeRefs });
+
 	const contextValue: BoardContext = React.useMemo(
 		() => ({
 			rootRef,
 			stageRef,
+			nodesLayerRef,
 			transformerRef,
 			editableRef,
 			selectionOverlayRefs,
@@ -101,9 +109,19 @@ export const Board = React.memo(function Board() {
 			handleZoomIn,
 			handleZoomOut,
 			handleStageDragPointerDown,
+			handleExportAsImage,
+			handleExportAsPdf,
+			handleFigureDrop,
 			isEditableElement,
 		}),
-		[handleZoomIn, handleZoomOut]
+		[
+			handleZoomIn,
+			handleZoomOut,
+			handleStageDragPointerDown,
+			handleExportAsImage,
+			handleExportAsPdf,
+			handleFigureDrop,
+		]
 	);
 
 	return (
@@ -114,7 +132,7 @@ export const Board = React.memo(function Board() {
 			onKeyDown={handleHotkeys}
 		>
 			<BoardContext.Provider value={contextValue}>
-				<BoardContextMenu>
+				<BoardContextMenu render={<Overlay />}>
 					<MainStage />
 				</BoardContextMenu>
 

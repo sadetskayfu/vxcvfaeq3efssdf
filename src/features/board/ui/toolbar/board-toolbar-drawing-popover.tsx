@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useAtomValue, useSetAtom } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { useTranslation } from '@/shared/lib/translation';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icons';
@@ -8,7 +8,6 @@ import { Popover } from '@/shared/ui/popover';
 import { Separator } from '@/shared/ui/separator';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { useBoardContext } from '../../board-context';
-import { isDrawingMode } from '../../helpers/is-drawing-mode';
 import { boardStore } from '../../model';
 import { DrawingPresetPopover, drawingStore, EraserSizeSlider } from '../../modules/drawing';
 import { BoardToolbarMenuButton } from './board-toolbar-menu-button';
@@ -21,7 +20,7 @@ export function BoardToolbarDrawingPopover({
 	const isOpen = useAtomValue(boardStore.isPopoverOpen('drawing'));
 	const setOpenedPopover = useSetAtom(boardStore.openedPopoverAtom);
 	const mode = useAtomValue(boardStore.modeAtom);
-	const lastSelectedMode = useAtomValue(boardStore.lastSelectedDrawingMode);
+	const [subMode, setSubMode] = useAtom(boardStore.drawingSubModeAtom);
 	const presets = useAtomValue(drawingStore.drawingPresetsIndexListAtom);
 	const toggleMode = useSetAtom(boardStore.toggleMode);
 
@@ -30,7 +29,7 @@ export function BoardToolbarDrawingPopover({
 	const { rootRef } = useBoardContext();
 	const { t } = useTranslation();
 
-	const isTriggerActive = isOpen || isDrawingMode(mode);
+	const isTriggerActive = isOpen || mode === 'drawing';
 
 	return (
 		<Popover.Root
@@ -49,7 +48,7 @@ export function BoardToolbarDrawingPopover({
 				}
 
 				if (open) {
-					toggleMode(lastSelectedMode, false);
+					toggleMode('drawing', false);
 				}
 
 				setOpenedPopover(open ? 'drawing' : null);
@@ -75,14 +74,7 @@ export function BoardToolbarDrawingPopover({
 						/>
 					}
 				>
-					{mode === 'eraser' ||
-					lastSelectedMode === 'eraser' ||
-					mode === 'precision-eraser' ||
-					lastSelectedMode === 'precision-eraser' ? (
-						<Icon.Eraser />
-					) : (
-						<Icon.Pen />
-					)}
+					{subMode === 'eraser' || subMode === 'precision-eraser' ? <Icon.Eraser /> : <Icon.Pen />}
 				</Popover.Trigger>
 			</Tooltip>
 			<Popover.Popup
@@ -95,29 +87,31 @@ export function BoardToolbarDrawingPopover({
 				<div className="flex flex-col gap-y-1">
 					<BoardToolbarMenuButton
 						hotkey="Q"
-						pressed={mode === 'pen'}
-						onClick={() => toggleMode('pen', false)}
+						pressed={subMode === 'pen'}
+						onClick={() => setSubMode('pen')}
 					>
 						<Icon.Pen />
 						{t('Pen')}
+						<span className="ml-auto text-neutral-500">Q</span>
 					</BoardToolbarMenuButton>
 					<BoardToolbarMenuButton
 						hotkey="E"
-						pressed={mode === 'eraser'}
-						onClick={() => toggleMode('eraser', false)}
+						pressed={subMode === 'eraser'}
+						onClick={() => setSubMode('eraser')}
 					>
 						<Icon.Eraser />
 						{t('Eraser')}
+						<span className="ml-auto text-neutral-500">E</span>
 					</BoardToolbarMenuButton>
 					<BoardToolbarMenuButton
-						pressed={mode === 'precision-eraser'}
-						onClick={() => toggleMode('precision-eraser', false)}
+						pressed={subMode === 'precision-eraser'}
+						onClick={() => setSubMode('precision-eraser')}
 					>
 						<Icon.Eraser />
 						{t('Precision eraser')}
 					</BoardToolbarMenuButton>
 				</div>
-				{mode === 'pen' && (
+				{subMode === 'pen' && (
 					<React.Fragment>
 						<Separator className="my-4" orientation="horizontal" />
 						<div className="flex flex-col gap-y-2 text-xs">
@@ -130,7 +124,7 @@ export function BoardToolbarDrawingPopover({
 						</div>
 					</React.Fragment>
 				)}
-				{mode === 'precision-eraser' && (
+				{subMode === 'precision-eraser' && (
 					<React.Fragment>
 						<Separator className="my-4" orientation="horizontal" />
 						<EraserSizeSlider />

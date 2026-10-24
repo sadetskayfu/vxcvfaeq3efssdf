@@ -22,21 +22,17 @@ export const NodeList = React.memo(function NodeList() {
 				};
 
 				switch (node.type) {
-					case 'Text':
+					case 'figure':
+						return <Node.Figure key={node.id} {...props} />;
+					case 'text':
 						return <Node.Text key={node.id} {...props} />;
-					case 'Rectangle':
-						return <Node.Rect key={node.id} {...props} />;
-					case 'Ellipse':
-						return <Node.Ellipse key={node.id} {...props} />;
-					case 'DrawnLine':
+					case 'drawnLine':
 						return <Node.DrawnLine key={node.id} {...props} />;
-					case 'Line':
+					case 'line':
 						return <Node.Line key={node.id} {...props} />;
-					case 'Arrow':
-						return <Node.Arrow key={node.id} {...props} />;
-					case 'Frame':
+					case 'frame':
 						return <Node.Frame key={node.id} {...props} />;
-					case 'Image':
+					case 'image':
 						return <Node.Image key={node.id} {...props} />;
 				}
 			})}

@@ -7,19 +7,15 @@ import { Popover } from '@/shared/ui/popover';
 import { Separator } from '@/shared/ui/separator';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { nodeSelectionStore } from '../../../node-selection';
-import {
-	HORIZONTAL_TEXT_ALIGN_VALUES,
-	nodeCustomizationStore,
-	VERTICAL_TEXT_ALIGN_VALUES,
-} from '../../model';
+import { nodeCustomizationStore, TEXT_ALIGN_X_VALUES, TEXT_ALIGN_Y_VALUES } from '../../model';
 import { getTextAlignIcon } from './get-text-align-icon';
 
 export function TextAligmentPopover() {
 	const [isOpen, setIsOpen] = React.useState<boolean>(false);
 	const setTextStyles = useSetAtom(nodeCustomizationStore.setTextStyles);
-	const hasSelectedShape = useAtomValue(nodeSelectionStore.hasSelectedShape);
-	const verticalTextAlign = useAtomValue(nodeCustomizationStore.getVerticalTextAlign);
-	const horizontalTextAlign = useAtomValue(nodeCustomizationStore.getHorizontalTextAlign);
+	const hasSelectedShape = useAtomValue(nodeSelectionStore.hasSelectedFigure);
+	const textAlignY = useAtomValue(nodeCustomizationStore.getTextAlignY);
+	const textAlignX = useAtomValue(nodeCustomizationStore.getTextAlignX);
 
 	const { t } = useTranslation();
 	const { isEditableElement } = useBoardContext();
@@ -48,7 +44,7 @@ export function TextAligmentPopover() {
 					aria-label={t('Text aligment')}
 					render={<Button variant="outlined" iconButton color={isOpen ? 'accent' : 'secondary'} />}
 				>
-					{getTextAlignIcon(horizontalTextAlign)}
+					{getTextAlignIcon(textAlignX)}
 				</Popover.Trigger>
 			</Tooltip>
 			<Popover.Popup
@@ -60,13 +56,13 @@ export function TextAligmentPopover() {
 			>
 				<ButtonProvider iconButton>
 					<div className="flex gap-x-2">
-						{HORIZONTAL_TEXT_ALIGN_VALUES.map(align => (
+						{TEXT_ALIGN_X_VALUES.map(align => (
 							<Button
 								key={align}
 								aria-label={t(`Align to the ${align === 'justify' ? 'width' : align}`)}
-								onClick={() => setTextStyles({ horizontalTextAlign: align })}
-								color={align === horizontalTextAlign ? 'accent' : 'secondary'}
-								variant={align === horizontalTextAlign ? 'ghost' : 'clear'}
+								onClick={() => setTextStyles({ textAlignX: align })}
+								color={align === textAlignX ? 'accent' : 'secondary'}
+								variant={align === textAlignX ? 'ghost' : 'clear'}
 							>
 								{getTextAlignIcon(align)}
 							</Button>
@@ -77,13 +73,13 @@ export function TextAligmentPopover() {
 							{' '}
 							<Separator orientation="horizontal" className="my-2" />
 							<div className="flex gap-x-2">
-								{VERTICAL_TEXT_ALIGN_VALUES.map(align => (
+								{TEXT_ALIGN_Y_VALUES.map(align => (
 									<Button
 										key={align}
 										aria-label={t(`Align to the ${align}`)}
-										onClick={() => setTextStyles({ verticalTextAlign: align })}
-										color={align === verticalTextAlign ? 'accent' : 'secondary'}
-										variant={align === verticalTextAlign ? 'ghost' : 'clear'}
+										onClick={() => setTextStyles({ textAlignY: align })}
+										color={align === textAlignY ? 'accent' : 'secondary'}
+										variant={align === textAlignY ? 'ghost' : 'clear'}
 									>
 										{getTextAlignIcon(align)}
 									</Button>

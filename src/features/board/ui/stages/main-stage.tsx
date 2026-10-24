@@ -13,12 +13,10 @@ import {
 } from '../../modules/drawing';
 import { Guidelines } from '../../modules/guidlines';
 import {
-	CreationLine,
-	CreationShape,
-	CreationSizeBadge,
+	NodeCreationSizeBadge,
 	useFrameCreation,
 	useLineCreation,
-	useShapeCreation,
+	useFigureCreation,
 	useTextCreation,
 } from '../../modules/node-creation';
 import {
@@ -44,13 +42,13 @@ export const MainStage = React.memo(function MainStage() {
 	const clearSelectedNodes = useSetAtom(nodeSelectionStore.clearSelectedNodes);
 	const setOpenedContextMenu = useSetAtom(boardStore.openedContextMenuAtom);
 
-	const { stageRef, handleStageDragPointerDown } = useBoardContext();
+	const { stageRef, nodesLayerRef, handleStageDragPointerDown } = useBoardContext();
 	const { windowHeight, windowWidth } = useWindowSize();
 
 	useCursor();
 	const { handleSelectionRectPointerDown, handleSelectionRectPointerMove } = useSelectionRect();
 	const { handleFrameCreationPointerClick } = useFrameCreation();
-	const { handleShapeCreationPointerDown } = useShapeCreation();
+	const { handleFigureCreationPointerDown } = useFigureCreation();
 	const { handleLineCreationPointerDown } = useLineCreation();
 	const { handleTextCreationPointerDown } = useTextCreation();
 	const { handleDrawingPointerDown } = useDrawing();
@@ -66,7 +64,7 @@ export const MainStage = React.memo(function MainStage() {
 			onPointerDown={event => {
 				handleStageDragPointerDown(event);
 				handleSelectionRectPointerDown(event);
-				handleShapeCreationPointerDown(event);
+				handleFigureCreationPointerDown(event);
 				handleLineCreationPointerDown(event);
 				handleTextCreationPointerDown(event);
 				handleDrawingPointerDown(event);
@@ -106,7 +104,7 @@ export const MainStage = React.memo(function MainStage() {
 			<Layer listening={false}>
 				<LineGrid />
 			</Layer>
-			<Layer listening={mode === 'selection' ? true : false}>
+			<Layer ref={nodesLayerRef} listening={mode === 'selection' ? true : false}>
 				<NodeList />
 			</Layer>
 			<Layer listening={mode === 'idle' ? false : true}>
@@ -116,9 +114,7 @@ export const MainStage = React.memo(function MainStage() {
 				<TransformerSizeBadge />
 				<TransformerRotationBadge />
 				<CreationDrawnLine />
-				<CreationShape />
-				<CreationLine />
-				<CreationSizeBadge />
+				<NodeCreationSizeBadge />
 				<Guidelines />
 			</Layer>
 		</Stage>

@@ -20,7 +20,7 @@ export function FontFamilySelect() {
 			onOpenChange={setIsOpen}
 			modal={false}
 			value={fontFamily}
-			onValueChange={value => setTextStyles({ fontFamily: value ?? 'Arial' })}
+			onValueChange={value => setTextStyles({ fontFamily: value ?? 'Turret Road' })}
 		>
 			<Tooltip content={t('Font')}>
 				<Select.Trigger

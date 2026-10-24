@@ -15,6 +15,11 @@ export type Point = {
 	y: number;
 };
 
+export type Dimensions = {
+	width: number;
+	height: number;
+};
+
 export type Rect = {
 	x: number;
 	y: number;

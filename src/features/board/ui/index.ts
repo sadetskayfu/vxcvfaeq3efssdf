@@ -7,3 +7,4 @@ export { TextBadge } from './text-badge';
 export { BoardMainMenu } from './board-main-menu';
 export { NodesToolbar } from './nodes-toolbar';
 export { NodesEditableText } from './nodes-editable-text'
+export { Overlay } from './overlay'

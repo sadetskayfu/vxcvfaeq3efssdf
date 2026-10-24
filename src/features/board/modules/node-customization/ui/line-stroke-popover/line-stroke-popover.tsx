@@ -3,12 +3,21 @@ import { ColorsRadioGroup, Slider, StrokeStyleRadioGroup } from '@/features/boar
 import { useTranslation } from '@/shared/lib/translation';
 import { Popover } from '@/shared/ui/popover';
 import { Separator } from '@/shared/ui/separator';
-import { nodeCustomizationStore } from '../../model';
+import {
+	MAX_OPACITY,
+	MAX_STROKE_WIDTH,
+	MIN_OPACITY,
+	MIN_STROKE_WIDTH,
+	nodeCustomizationStore,
+	OPACITY_STEP,
+	STROKE_WIDTH_STEP,
+} from '../../model';
 import { LineStrokePopoverTrigger } from './line-stroke-popover-trigger';
 
 export function LineStrokePopover() {
 	const stroke = useAtomValue(nodeCustomizationStore.getLineStroke);
 	const setLineStyles = useSetAtom(nodeCustomizationStore.setLineStyles);
+	const setDrawnLineStyles = useSetAtom(nodeCustomizationStore.setDrawnLineStyles);
 	const strokeRgba = useAtomValue(
 		nodeCustomizationStore.getColor({ value: stroke.color, opacity: stroke.opacity })
 	);
@@ -27,33 +36,45 @@ export function LineStrokePopover() {
 			>
 				<StrokeStyleRadioGroup
 					value={stroke.style}
-					onValueChange={value => setLineStyles({ strokeStyle: value })}
+					onValueChange={strokeStyle => {
+						setLineStyles({ strokeStyle });
+						setDrawnLineStyles({ strokeStyle });
+					}}
 				/>
 				<Separator className="my-4" orientation="horizontal" />
 				<div className="flex flex-col gap-y-2">
 					<Slider
 						label="Opacity"
 						value={stroke.opacity}
-						onValueChange={value => setLineStyles({ strokeOpacity: value })}
-						min={0.1}
-						max={1}
-						step={0.1}
+						onValueChange={strokeOpacity => {
+							setLineStyles({ strokeOpacity });
+							setDrawnLineStyles({ strokeOpacity });
+						}}
+						min={MIN_OPACITY}
+						max={MAX_OPACITY}
+						step={OPACITY_STEP}
 						getValue={value => `${value * 100}%`}
 					/>
 					<Slider
 						label="Thickness"
 						value={stroke.width}
-						onValueChange={value => setLineStyles({ strokeWidth: value })}
-						min={1}
-						max={10}
-						step={1}
+						onValueChange={strokeWidth => {
+							setLineStyles({ strokeWidth });
+							setDrawnLineStyles({ strokeWidth });
+						}}
+						min={MIN_STROKE_WIDTH}
+						max={MAX_STROKE_WIDTH}
+						step={STROKE_WIDTH_STEP}
 					/>
 				</div>
 				<Separator className="my-4" orientation="horizontal" />
 				<ColorsRadioGroup
 					enabledNull={false}
 					color={stroke.color}
-					onColorChange={value => setLineStyles({ strokeColor: value })}
+					onColorChange={strokeColor => {
+						setLineStyles({ strokeColor });
+						setDrawnLineStyles({ strokeColor });
+					}}
 				/>
 			</Popover.Popup>
 		</Popover.Root>

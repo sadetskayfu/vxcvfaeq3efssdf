@@ -11,6 +11,7 @@ import { drawingStore } from './store';
 
 export function usePrecisionErasing() {
 	const mode = useAtomValue(boardStore.modeAtom);
+	const subMode = useAtomValue(boardStore.drawingSubModeAtom)
 	const drawnLineNodes = useAtomValue(nodesStore.getDrawnLineNodes);
 	const eraserSize = useAtomValue(drawingStore.eraserSizeAtom);
 	const [isErasing, setIsErasing] = useAtom(drawingStore.isPrecisionErasingAtom);
@@ -21,6 +22,8 @@ export function usePrecisionErasing() {
 
 	const { stageRef, nodeRefs } = useBoardContext();
 
+	const isPrecisionEraser = mode === 'drawing' && subMode === 'precision-eraser'
+
 	const updateTrail = React.useCallback(() => {
 		const now = performance.now();
 
@@ -30,7 +33,9 @@ export function usePrecisionErasing() {
 	}, []);
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (event.evt.button !== 0 || mode !== 'precision-eraser') {
+		const stage = stageRef.current
+
+		if (event.evt.button !== 0 || !isPrecisionEraser || !stage) {
 			return;
 		}
 
@@ -246,7 +251,7 @@ export function usePrecisionErasing() {
 						nodesToDelete.size > 0 ? prev.filter(node => !nodesToDelete.has(node.id)) : prev;
 
 					return filteredNodes.map(node => {
-						if (node.type === 'DrawnLine') {
+						if (node.type === 'drawnLine') {
 							const updatedPoints = nodesToUpdate.get(node.id);
 
 							if (updatedPoints) {
@@ -294,11 +299,11 @@ export function usePrecisionErasing() {
 	}, [isErasing]);
 
 	React.useEffect(() => {
-		if (isErasing && mode !== 'precision-eraser') {
+		if (isErasing && !isPrecisionEraser) {
 			setIsErasing(false);
 			setTrailPoints([]);
 		}
-	}, [mode, isErasing]);
+	}, [isPrecisionEraser, isErasing]);
 
 	React.useEffect(() => {
 		if (isErasing) {

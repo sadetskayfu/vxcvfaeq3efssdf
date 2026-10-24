@@ -39,7 +39,7 @@ export function useZoom({
 
 	const isNodesDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
 	const isNodesTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
-	const isNodeCreation = useAtomValue(nodeCreationStore.isNodeCreation);
+	const isNodeCreationFromRect = useAtomValue(nodeCreationStore.isNodeCreationFromRect);
 
 	const isSelection = useAtomValue(nodeSelectionStore.isSelectionAtom);
 
@@ -99,11 +99,15 @@ export function useZoom({
 	const handleZoomWheel = useStableCallback((event: WheelEvent) => {
 		const stage = stageRef.current;
 
+		if (event.ctrlKey) {
+			return
+		}
+
 		if (
 			!stage ||
 			isNodesDragging ||
 			isNodesTransformating ||
-			isNodeCreation ||
+			isNodeCreationFromRect ||
 			isStageDragging ||
 			isSelection
 		) {

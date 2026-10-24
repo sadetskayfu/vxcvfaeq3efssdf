@@ -9,8 +9,8 @@ export function getNodesLocalStorageKey(boardId: string) {
 export function getDrawingPresetsLocalStorageKey(boardId: string) {
 	return `${LOCAL_STORAGE_KEY}_drawing-presets_${boardId}`;
 }
-export function getDefaultShapeStylesLocalStorageKey(boardId: string) {
-	return `${LOCAL_STORAGE_KEY}_default-shape-styles_${boardId}`;
+export function getDefaultFigureStylesLocalStorageKey(boardId: string) {
+	return `${LOCAL_STORAGE_KEY}_default-figure-styles_${boardId}`;
 }
 export function getDefaultLineStylesLocalStorageKey(boardId: string) {
 	return `${LOCAL_STORAGE_KEY}_default-line-styles_${boardId}`;

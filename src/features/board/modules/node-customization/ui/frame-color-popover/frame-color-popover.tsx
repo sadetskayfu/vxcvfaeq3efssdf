@@ -6,7 +6,7 @@ import { nodeCustomizationStore } from '../../model';
 import { FrameColorPopoverTrigger } from './frame-color-popover-trigger';
 
 export function FrameColorPopover() {
-	const color = useAtomValue(nodeCustomizationStore.getFrameColor);
+	const color = useAtomValue(nodeCustomizationStore.getFrameFillColor);
 	const [rgbaColor] = useAtom(nodeCustomizationStore.getColor({ value: color, opacity: 1 }));
 
 	const setFrameStyles = useSetAtom(nodeCustomizationStore.setFrameStyles);

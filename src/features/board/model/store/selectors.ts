@@ -5,6 +5,7 @@ import { nodeSelectionStore } from '../../modules/node-selection';
 import { nodesStore } from '../../modules/nodes';
 import { boardSettingsAtom, openedPopoverAtom } from './state';
 import type { PopoverType } from '../types';
+import { panStore } from '../../modules/pan';
 
 export const isPopoverOpen = atomFamily((popoverType: PopoverType) =>
 	atom(get => {
@@ -18,9 +19,10 @@ export const isToolbarsDisabled = atom(get => {
 	const isNodeDragging = get(nodesStore.isNodesDraggingAtom);
 	const isNodeTransformating = get(nodesStore.isNodesTransformatingAtom);
 	const isSelection = get(nodeSelectionStore.isSelectionAtom);
-	const isNodeCreation = get(nodeCreationStore.isNodeCreation);
+	const isNodeCreationFromRect = get(nodeCreationStore.isNodeCreationFromRect);
+	const isStageDragging = get(panStore.isStageDraggingAtom)
 
-	return isNodeDragging || isNodeTransformating || isSelection || isNodeCreation;
+	return isNodeDragging || isNodeTransformating || isSelection || isNodeCreationFromRect || isStageDragging;
 });
 
 export const isVisibleMap = atom(get => {

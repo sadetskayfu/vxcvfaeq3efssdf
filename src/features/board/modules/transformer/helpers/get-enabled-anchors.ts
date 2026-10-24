@@ -1,4 +1,4 @@
-import { isNodeSupportsRotation, isRotationValid } from '../../nodes';
+import { isNodeSupportsRotation, isRotationValid, isTextNode } from '../../nodes';
 import type { Node } from '../../nodes';
 
 export function getEnabledAnchors(selectedNodes: Node[]) {
@@ -14,7 +14,7 @@ export function getEnabledAnchors(selectedNodes: Node[]) {
 
 			const node = selectedNodes[i];
 
-			if (node.type === 'Text') {
+			if (isTextNode(node)) {
 				verticalAnchors = [];
 			}
 

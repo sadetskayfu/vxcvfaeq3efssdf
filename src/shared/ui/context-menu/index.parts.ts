@@ -13,3 +13,6 @@ export const GroupLabel = BaseContextMenu.GroupLabel;
 export namespace Root {
 	export type Props = BaseContextMenu.Root.Props;
 }
+export namespace Trigger {
+	export type Props = BaseContextMenu.Trigger.Props
+}

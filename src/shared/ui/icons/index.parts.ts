@@ -44,6 +44,15 @@ export {
 	ClipboardPasteIcon,
 	Frame,
 	StickyNote,
+	Image,
+	Video,
+	FileText,
 } from 'lucide-react';
 
-export { Corner } from './corner'
+export { Corner } from './corner';
+export { Rectangle } from './rectangle'
+export { Instagram } from './instagram';
+export { Facebook } from './facebook';
+export { Youtube } from './youtube';
+export { LinkedIn } from './linked-in';
+export { Twitter } from './twitter'

@@ -8,14 +8,17 @@ import { nodesStore } from '../../modules/nodes';
 
 export function NodesItemList() {
 	const hasCopiedLineStyles = useAtomValue(nodeCustomizationStore.hasCopiedLineStyles);
-	const hasCopiedShapeStyles = useAtomValue(nodeCustomizationStore.hasCopiedShapeStyles);
+	const hasCopiedFigureStyles = useAtomValue(nodeCustomizationStore.hasCopiedFigureStyles);
 	const hasCopiedTextNodeStyles = useAtomValue(nodeCustomizationStore.hasCopiedTextNodeStyles);
 	const hasCopiedFrameStyles = useAtomValue(nodeCustomizationStore.hasCopiedFrameStyles);
+	const hasCopiedDrawnLineStyles = useAtomValue(nodeCustomizationStore.hasCopiedDrawnLineStyles)
+	const hasCopiedImageStyles = useAtomValue(nodeCustomizationStore.hasCopiedImageStyles)
 	const hasSelectedLine = useAtomValue(nodeSelectionStore.hasSelectedLine);
 	const hasSelectedDrawnLine = useAtomValue(nodeSelectionStore.hasSelectedDrawnLine)
-	const hasSelectedShape = useAtomValue(nodeSelectionStore.hasSelectedShape);
+	const hasSelectedFigure = useAtomValue(nodeSelectionStore.hasSelectedFigure);
 	const hasSelectedTextNode = useAtomValue(nodeSelectionStore.hasSelectedTextNode);
 	const hasSelectedFrame = useAtomValue(nodeSelectionStore.hasSelectedFrame);
+	const hasSelectedImage = useAtomValue(nodeSelectionStore.hasSelectedImage)
 	const deleteNodes = useSetAtom(nodesStore.deleteNodes);
 	const copyNodes = useSetAtom(nodesStore.copyNodes);
 	const copyStyles = useSetAtom(nodeCustomizationStore.copyStyles);
@@ -25,8 +28,10 @@ export function NodesItemList() {
 
 	const isPasteStyleEnabled =
 		(hasSelectedFrame && hasCopiedFrameStyles) ||
-		(hasCopiedLineStyles && (hasSelectedLine || hasSelectedDrawnLine)) ||
-		(hasCopiedShapeStyles && hasSelectedShape) ||
+		(hasCopiedLineStyles && hasSelectedLine) ||
+		(hasCopiedDrawnLineStyles && hasSelectedDrawnLine) ||
+		(hasCopiedFigureStyles && hasSelectedFigure) ||
+		(hasCopiedImageStyles && hasSelectedImage) ||
 		(hasCopiedTextNodeStyles && hasSelectedTextNode);
 
 	return (

@@ -2,6 +2,7 @@ import { atom } from 'jotai';
 import { nodeSelectionStore } from '../../node-selection';
 import { nodesStore } from '../../nodes';
 import type { Node } from '../../nodes';
+import { isEqual } from 'lodash';
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -70,7 +71,7 @@ export const redo = atom(null, (get, set) => {
 	clearDebounceTimer();
 });
 
-export const historyPush = atom(null, (get, set, params?: { nodes?: Node[]; delay?: number }) => {
+export const historyPush = atom(null, (get, set, params?: { nodes?: Node[]; delay?: number, compareBeforePush?: boolean }) => {
 	clearDebounceTimer();
 
 	const delay = params?.delay || 0;
@@ -80,6 +81,14 @@ export const historyPush = atom(null, (get, set, params?: { nodes?: Node[]; dela
 
 	const croppedHistory = history.slice(0, historyIndex + 1);
 	const newHistory = [...croppedHistory, nodes];
+
+	if (params?.compareBeforePush) {
+		const lastHistory = history[historyIndex]
+
+		if (isEqual(lastHistory, nodes)) {
+			return
+		}
+	}
 
 	if (delay > 0) {
 		debounceTimer = setTimeout(() => {

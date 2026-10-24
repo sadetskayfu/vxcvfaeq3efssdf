@@ -12,6 +12,7 @@ import { drawingStore } from './store';
 
 export function useErasing() {
 	const mode = useAtomValue(boardStore.modeAtom);
+	const subMode = useAtomValue(boardStore.drawingSubModeAtom)
 	const zoom = useAtomValue(zoomStore.zoomAtom);
 	const drawnLineNodes = useAtomValue(nodesStore.getDrawnLineNodes);
 	const [isErasing, setIsErasing] = useAtom(drawingStore.isErasingAtom);
@@ -19,6 +20,8 @@ export function useErasing() {
 	const updateNodes = useSetAtom(nodesStore.updateNodes);
 
 	const animationFrameRef = React.useRef<number | null>(null);
+
+	const isEraser = mode === 'drawing' && subMode === 'eraser'
 
 	const { stageRef, nodeRefs } = useBoardContext();
 
@@ -31,7 +34,9 @@ export function useErasing() {
 	}, []);
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (event.evt.button !== 0 || mode !== 'eraser') {
+		const stage = stageRef.current
+
+		if (event.evt.button !== 0 || !isEraser || !stage) {
 			return;
 		}
 
@@ -197,11 +202,11 @@ export function useErasing() {
 	}, [isErasing]);
 
 	React.useEffect(() => {
-		if (isErasing && mode !== 'eraser') {
+		if (isErasing && !isEraser) {
 			setIsErasing(false);
 			setTrailPoints([]);
 		}
-	}, [mode, isErasing]);
+	}, [isEraser, isErasing]);
 
 	React.useEffect(() => {
 		if (isErasing) {

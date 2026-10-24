@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useAtomValue, useSetAtom } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { applyHotkey } from '@/shared/helpers';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { drawingStore } from '../modules/drawing';
@@ -23,7 +23,8 @@ export function useHotkeys(paste: () => void) {
 	const setOpenedPopover = useSetAtom(boardStore.openedPopoverAtom);
 	const isNodeDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
 	const isNodeTransformating = useAtomValue(nodesStore.isNodesTransformatingAtom);
-	const lastSelectedFrameMode = useAtomValue(boardStore.lastSelectedFrameModeAtom)
+	const setFigureCreationSubMode = useSetAtom(boardStore.figureCreationSubModeAtom)
+	const [drawingSubMode, setDrawingSubMode] = useAtom(boardStore.drawingSubModeAtom)
 
 	const handleHotkeys = useStableCallback((event: React.KeyboardEvent) => {
 		if (event.repeat || isNodeDragging || isNodeTransformating) {
@@ -49,31 +50,33 @@ export function useHotkeys(paste: () => void) {
 			event,
 			() => {
 				setOpenedPopover('frames');
-				toggleMode(lastSelectedFrameMode, false)
+				toggleMode('frame-creation', false)
 			},
 			HOTKEYS['frame-creation']
 		);
 		applyHotkey(
 			event,
 			() => {
-				setOpenedPopover('shapes');
-				toggleMode('rectangle', false);
+				setOpenedPopover('figures');
+				setFigureCreationSubMode('rect')
+				toggleMode('figure-creation', false);
 			},
 			HOTKEYS['rectangle-creation']
 		);
 		applyHotkey(
 			event,
 			() => {
-				setOpenedPopover('shapes');
-				toggleMode('ellipse', false);
+				setOpenedPopover('figures');
+				setFigureCreationSubMode('ellipse')
+				toggleMode('figure-creation', false);
 			},
 			HOTKEYS['ellipse-creation']
 		);
 		applyHotkey(
 			event,
 			() => {
-				setOpenedPopover('lines');
-				toggleMode('line', false);
+				setOpenedPopover(null);
+				toggleMode('line-creation', false);
 			},
 			HOTKEYS['line-creation']
 		);
@@ -82,7 +85,8 @@ export function useHotkeys(paste: () => void) {
 			event,
 			() => {
 				setOpenedPopover('drawing');
-				toggleMode('pen', false);
+				setDrawingSubMode('pen')
+				toggleMode('drawing', false);
 			},
 			HOTKEYS['pen']
 		);
@@ -90,7 +94,8 @@ export function useHotkeys(paste: () => void) {
 			event,
 			() => {
 				setOpenedPopover('drawing');
-				toggleMode('eraser', false);
+				setDrawingSubMode('eraser')
+				toggleMode('drawing', false);
 			},
 			HOTKEYS['eraser']
 		);
@@ -98,7 +103,7 @@ export function useHotkeys(paste: () => void) {
 			event,
 			() => {
 				setOpenedPopover(null);
-				toggleMode('text', false);
+				toggleMode('text-creation', false);
 			},
 			HOTKEYS['text-creation']
 		);
@@ -124,7 +129,7 @@ export function useHotkeys(paste: () => void) {
 		applyHotkey(event, copyStyles, HOTKEYS['copy-styles']);
 		applyHotkey(event, pasteStyles, HOTKEYS['paste-styles']);
 
-		if (mode === 'pen') {
+		if (mode === 'drawing' && drawingSubMode === 'pen') {
 			drawingPresetIndexList.forEach(index => {
 				applyHotkey(
 					event,

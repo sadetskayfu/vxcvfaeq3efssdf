@@ -1,31 +1,32 @@
 import * as React from 'react';
 import { useAtom, useSetAtom } from 'jotai';
 import { useBoardContext } from '@/features/board/board-context';
-import { hasMinDragDistance } from '@/features/board/helpers/has-min-drag-distance';
-import { isLineMode } from '@/features/board/helpers/is-line-mode';
+import { hasMinDragDistance } from '@/features/board/helpers';
 import { boardStore } from '@/features/board/model';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useGuidelines } from '../../guidlines';
-import { getMidPoint, type LinePoint } from '../../nodes';
+import { getMidPoint } from '../../nodes';
 import { useSnappable } from '../../snappable';
 import { nodeCreationStore } from './store';
+import type { LinePoint } from '../../nodes';
 import type Konva from 'konva';
 
 export function useLineCreation() {
 	const [mode, setMode] = useAtom(boardStore.modeAtom);
 	const [creationRect, setCreationRect] = useAtom(nodeCreationStore.creationRectAtom);
-	const [isLineCreation, setIsLineCreation] = useAtom(nodeCreationStore.isLineCreationAtom);
-	const createArrow = useSetAtom(nodeCreationStore.createArrow);
+	const [isLineCreationFromRect, setIsLineCreationFromRect] = useAtom(
+		nodeCreationStore.isLineCreationFromRectAtom
+	);
 	const createLine = useSetAtom(nodeCreationStore.createLine);
 
 	const [isCreating, setIsCreating] = React.useState<boolean>(false);
 
-	const { stageRef, invertPointToStage, invertPointToViewport } = useBoardContext();
+	const { stageRef, invertPointToStage } = useBoardContext();
 	const { applyPointSnap } = useSnappable();
 	const { updateGuidelines, clearGuidelines } = useGuidelines();
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (event.evt.button !== 0 || !isLineMode(mode)) {
+		if (event.evt.button !== 0 || mode !== 'line-creation') {
 			return;
 		}
 
@@ -35,14 +36,15 @@ export function useLineCreation() {
 			return;
 		}
 
-		const { snappedStagePoint } = applyPointSnap(position);
+		const { snappedViewportPoint } = applyPointSnap(position);
 
 		setCreationRect({
-			x1: snappedStagePoint.x,
-			x2: snappedStagePoint.x,
-			y1: snappedStagePoint.y,
-			y2: snappedStagePoint.y,
+			x1: snappedViewportPoint.x,
+			x2: snappedViewportPoint.x,
+			y1: snappedViewportPoint.y,
+			y2: snappedViewportPoint.y,
 		});
+
 		setIsCreating(true);
 	});
 
@@ -57,50 +59,48 @@ export function useLineCreation() {
 			return;
 		}
 
-		if (!isLineCreation) {
-            const stagePoint = invertPointToStage(position);
-
+		if (!isLineCreationFromRect) {
 			if (
 				hasMinDragDistance(
 					{ x: creationRect.x1, y: creationRect.y1 },
-					{ x: stagePoint.x, y: stagePoint.y }
+					{ x: position.x, y: position.y }
 				)
 			) {
-				setIsLineCreation(true);
+				setIsLineCreationFromRect(true);
 			}
 
 			return;
 		}
 
 		if (event.ctrlKey || event.shiftKey || event.metaKey) {
-            const viewportStartPoint = invertPointToViewport({
-				x: creationRect.x1,
-				y: creationRect.y1,
-			});
-
-			const diffX = position.x - viewportStartPoint.x;
-			const diffY = position.y - viewportStartPoint.y;
+			const diffX = position.x - creationRect.x1;
+			const diffY = position.y - creationRect.y1;
 
 			const angle = Math.atan2(diffY, diffX);
 			const snapAngle = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
 			const length = Math.sqrt(diffX * diffX + diffY * diffY);
 
-			const adjustedX = viewportStartPoint.x + length * Math.cos(snapAngle);
-			const adjustedY = viewportStartPoint.y + length * Math.sin(snapAngle);
+			const adjustedX = creationRect.x1 + length * Math.cos(snapAngle);
+			const adjustedY = creationRect.y1 + length * Math.sin(snapAngle);
 
-            const { snappedViewportPoint, snappedStagePoint } = applyPointSnap({ x: adjustedX, y: adjustedY })
-
-            updateGuidelines({viewportPoint: snappedViewportPoint})
-			setCreationRect({
-				...creationRect,
-				x2: snappedStagePoint.x,
-				y2: snappedStagePoint.y
+			const { snappedViewportPoint } = applyPointSnap({
+				x: adjustedX,
+				y: adjustedY,
 			});
-		} else {
-            const { snappedViewportPoint, snappedStagePoint } = applyPointSnap(position);
 
 			updateGuidelines({ viewportPoint: snappedViewportPoint });
-			setCreationRect({ ...creationRect, x2: snappedStagePoint.x, y2: snappedStagePoint.y });
+
+			setCreationRect({
+				...creationRect,
+				x2: snappedViewportPoint.x,
+				y2: snappedViewportPoint.y,
+			});
+		} else {
+			const { snappedViewportPoint } = applyPointSnap(position);
+
+			updateGuidelines({ viewportPoint: snappedViewportPoint });
+
+			setCreationRect({ ...creationRect, x2: snappedViewportPoint.x, y2: snappedViewportPoint.y });
 		}
 	});
 
@@ -109,8 +109,14 @@ export function useLineCreation() {
 			return;
 		}
 
-		const startPoint: LinePoint = { x: creationRect.x1, y: creationRect.y1, touched: true };
-		const endPoint: LinePoint = { x: creationRect.x2, y: creationRect.y2, touched: true };
+		const startPoint: LinePoint = {
+			...invertPointToStage({ x: creationRect.x1, y: creationRect.y1 }),
+			touched: true,
+		};
+		const endPoint: LinePoint = {
+			...invertPointToStage({ x: creationRect.x2, y: creationRect.y2 }),
+			touched: true,
+		};
 		const centerPoint = getMidPoint(startPoint, endPoint);
 		const points: LinePoint[] = [
 			startPoint,
@@ -118,25 +124,20 @@ export function useLineCreation() {
 			endPoint,
 		];
 
-		if (mode === 'line') {
-			createLine(points);
-		}
-		if (mode === 'arrow') {
-			createArrow(points);
-		}
+		createLine(points);
 
 		clearGuidelines();
 		setIsCreating(false);
-		setIsLineCreation(false);
+		setIsLineCreationFromRect(false);
 		setCreationRect(null);
 		setMode('selection');
 	});
 
 	React.useEffect(() => {
-		if (isCreating && !isLineMode(mode)) {
+		if (isCreating && mode !== 'line-creation') {
 			clearGuidelines();
 			setIsCreating(false);
-			setIsLineCreation(false);
+			setIsLineCreationFromRect(false);
 			setCreationRect(null);
 		}
 	}, [isCreating, mode]);
