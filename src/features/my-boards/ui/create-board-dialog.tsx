@@ -5,7 +5,8 @@ import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
 import { Input } from '@/shared/ui/input';
 import { MaxLengthIndicator } from '@/shared/ui/max-length-indicator';
-import { MAX_BOARD_NAME_LENGTH, validateBoardName } from '../validation';
+import { MAX_BOARD_NAME_LENGTH } from '../model';
+import { validateBoardName } from '../utils';
 
 export function CreateBoardDialog({
 	children,

@@ -1,4 +1,5 @@
+export * from './store'
 export * from './ui'
-export * from './model'
-export * from './helpers'
+export { useInitBoards } from './hooks/use-init-boards'
+
 

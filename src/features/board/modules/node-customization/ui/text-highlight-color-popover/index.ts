@@ -1,1 +1,0 @@
-export { EditableTextHighlightColorPopover } from './editable-text-highlight-color-popover'

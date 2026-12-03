@@ -1,1 +1,0 @@
-export * as panStore from './store'

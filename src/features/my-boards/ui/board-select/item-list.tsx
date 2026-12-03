@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
-import { getRelativeTimeLabel } from '@/shared/helpers';
 import { useTranslation } from '@/shared/lib/translation';
 import { ScrollArea } from '@/shared/ui/scroll-area';
-import { myBoardsStore } from '../../model';
+import { myBoardsStore } from '../../store';
+import { getRelativeTimeLabel } from '../../utils';
 import { Item } from './item';
 
 export const ItemList = React.memo(function ItemList() {

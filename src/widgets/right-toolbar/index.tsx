@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ThemeSwitcher } from '../theme-switcher';
 import { TranslationSelect } from '../translation-select';
 
 export const RightToolbar = React.memo(function RigthTooblar() {
@@ -7,9 +8,12 @@ export const RightToolbar = React.memo(function RigthTooblar() {
 	return (
 		<div
 			ref={toolbarRef}
-			className="absolute top-5 right-5 p-2 border border-neutral-800 bg-neutral-900 shadow-xl shadow-neutral-950"
+			className="absolute top-5 right-5 p-3 rounded-lg bg-white dark:bg-neutral-800 shadow-xl shadow-neutral-300 dark:shadow-neutral-950"
 		>
-			<TranslationSelect anchor={toolbarRef} />
+			<div className="flex items-center gap-x-2">
+				<ThemeSwitcher />
+				<TranslationSelect anchor={toolbarRef} />
+			</div>
 		</div>
 	);
 });

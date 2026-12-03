@@ -1,1 +1,0 @@
-export { NodeCreationSizeBadge } from './node-creation-size-badge'

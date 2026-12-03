@@ -1,1 +1,0 @@
-export * as localStorageStore from './store'

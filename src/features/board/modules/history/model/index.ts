@@ -1,1 +1,0 @@
-export * as historyStore from './store'

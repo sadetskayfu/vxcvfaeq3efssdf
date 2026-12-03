@@ -1,1 +1,0 @@
-export { Guidelines } from './guidelines'

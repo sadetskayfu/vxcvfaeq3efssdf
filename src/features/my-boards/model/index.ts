@@ -1,3 +1,2 @@
-export { useInitBoards } from './use-init-boards';
-export * from './store'
-export * from './types'
+export { DEFAULT_BOARD, BoardsArraySchema, type Board } from './boards';
+export { MAX_BOARD_NAME_LENGTH } from './board-name';

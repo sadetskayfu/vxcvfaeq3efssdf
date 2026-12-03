@@ -3,7 +3,3 @@
 @import '../fonts/sansation/sansation.css';
 @import '../fonts/silkscreen/silkscreen.css';
 @import '../fonts/turret-road/turret-road.css';
-
-@theme {
-    --font-turret-road: 'Turret Road', sans-serif;
-}

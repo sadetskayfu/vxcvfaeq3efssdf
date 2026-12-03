@@ -4,8 +4,8 @@ import { useIsoLayoutEffect } from '@/shared/hooks/use-iso-layout-effect';
 import { useTranslation } from '@/shared/lib/translation';
 import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
-import { myBoardsStore } from '../../model';
 import { useBoardSelectContext } from './board-select-context';
+import { myBoardsStore } from '../../store';
 
 export function DeleteBoardDialog({
 	open,

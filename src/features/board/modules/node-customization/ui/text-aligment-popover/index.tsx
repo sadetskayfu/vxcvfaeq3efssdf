@@ -1,1 +1,0 @@
-export { TextAligmentPopover } from './text-aligment-popover'

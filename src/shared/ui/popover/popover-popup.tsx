@@ -48,7 +48,7 @@ export function PopoverPopup(props: PopoverPopup.Props) {
 				<BasePopover.Popup
 					className={cn(
 						`
-						bg-neutral-900 shadow-xl shadow-neutral-950 border border-neutral-800 outline-hidden 
+						rounded-lg bg-white dark:bg-neutral-800 shadow-xl shadow-neutral-300 dark:shadow-neutral-950 outline-hidden 
 						origin-(--transform-origin) transition-[transform,scale,opacity,translate] ease-out data-instant:transition-none`,
 						{
 							'w-(--anchor-width)': anchorWidth,

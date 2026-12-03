@@ -1,18 +1,21 @@
 import { createRoot } from 'react-dom/client';
 import { ToastProvider } from '@/features/toasts';
 import { CursorPositionProvider } from '@/shared/lib/cursor-position';
+import { ThemeProvider } from '@/shared/lib/theme';
 import { TranslationProvider } from '@/shared/lib/translation';
 import { WindowSizeProvider } from '@/shared/lib/window-size';
 import { App } from './app';
 
 createRoot(document.getElementById('root')!).render(
-	<TranslationProvider defaultLanguage="en">
-		<WindowSizeProvider>
-			<CursorPositionProvider>
-				<ToastProvider>
-					<App />
-				</ToastProvider>
-			</CursorPositionProvider>
-		</WindowSizeProvider>
+	<TranslationProvider>
+		<ThemeProvider>
+			<WindowSizeProvider>
+					<CursorPositionProvider>
+						<ToastProvider>
+							<App />
+						</ToastProvider>
+					</CursorPositionProvider>
+			</WindowSizeProvider>
+		</ThemeProvider>
 	</TranslationProvider>
 );

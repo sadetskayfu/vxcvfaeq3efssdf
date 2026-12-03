@@ -8,7 +8,7 @@ export function ScrollAreaScrollbar({
 	return (
 		<BaseScrollArea.Scrollbar
 			className={cn(
-				'bg-neutral-400/10 data-[orientation=horizontal]:h-4 data-[orientation=vertical]:w-4',
+				'rounded-full bg-neutral-500/10 data-[orientation=horizontal]:h-4 data-[orientation=vertical]:w-4',
 				{
 					'opacity-0 data-hovering:opacity-100 data-scrolling:opacity-100 data-scrolling:duration-0':
 						!allwaysVisible,
@@ -16,7 +16,7 @@ export function ScrollAreaScrollbar({
 			)}
 			{...otherProps}
 		>
-			<BaseScrollArea.Thumb className="data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full bg-neutral-400/20" />
+			<BaseScrollArea.Thumb className="rounded-full data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full bg-neutral-500/20 transition-colors hover:bg-neutral-500" />
 		</BaseScrollArea.Scrollbar>
 	);
 }

@@ -11,7 +11,7 @@ export function DialogPopup(props: DialogPopup.Props) {
 			<BaseDialog.Popup
 				className={cn(
 					`fixed top-1/2 left-1/2 max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 
-					bg-neutral-950 border border-neutral-800 shadow-xl shadow-neutral-950 outline-hidden 
+					bg-neutral-900 border border-neutral-800 shadow-xl shadow-neutral-950 rounded-lg outline-hidden 
 					transition-[scale,opacity] duration-150
 					scale-[calc(1-0.1*(var(--nested-dialogs)))]
 					after:absolute after:inset-0 after:bg-neutral-950/90 after:opacity-0 after:pointer-events-none after:transition-opacity after:duration-100

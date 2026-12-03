@@ -1,3 +1,0 @@
-export const NODE_PLACEHOLDER_FILL_COLOR = 'rgba(255, 255, 255, 0.1)'
-export const NODE_PLACEHOLDER_STROKE_WIDTH = 2
-export const NODE_PLACEHOLDER_STROKE_COLOR = 'white'

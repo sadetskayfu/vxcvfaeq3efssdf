@@ -5,7 +5,7 @@ import { useTranslation } from '@/shared/lib/translation';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icons';
 import { Menu } from '@/shared/ui/menu';
-import { myBoardsStore } from '../../model';
+import { myBoardsStore } from '../../store';
 import { useBoardSelectContext } from './board-select-context';
 
 export const Item = React.memo(function BoardItem(
@@ -70,7 +70,7 @@ export const Item = React.memo(function BoardItem(
 				>
 					<Icon.EllipsisVertical />
 				</Menu.Trigger>
-				<Menu.Popup className='p-1' side="left">
+				<Menu.Popup className="p-1" side="left">
 					<Menu.Item nativeButton render={<button />} onClick={() => handleRename(id, name)}>
 						{t('Change name')}
 					</Menu.Item>

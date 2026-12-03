@@ -1,0 +1,8 @@
+export * from './is-inside-element'
+export * from './omit'
+export * from './round-to'
+export * from './clamp'
+export * from './is-numbers-equal'
+export * from './empty'
+export * from './svg-str-to-data-url'
+export * as platform from './platform'

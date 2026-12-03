@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
 import { Icon } from '@/shared/ui/icons';
 import { Tooltip } from '@/shared/ui/tooltip';
-import { myBoardsStore } from '../model';
+import { myBoardsStore } from '../store';
 import { CreateBoardDialog } from './create-board-dialog';
 
 export function AddNewBoardButton() {
@@ -17,7 +17,7 @@ export function AddNewBoardButton() {
 			<Tooltip content={t('Add new board')} side="bottom">
 				<Dialog.Trigger
 					render={
-						<Button aria-label={t('Add new board')} variant="ghost" color="accent" iconButton />
+						<Button className='rounded-l-none' aria-label={t('Add new board')} variant="ghost" color="accent" size='4' iconButton />
 					}
 				>
 					<Icon.Plus />

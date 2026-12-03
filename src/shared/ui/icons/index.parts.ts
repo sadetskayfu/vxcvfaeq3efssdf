@@ -47,6 +47,8 @@ export {
 	Image,
 	Video,
 	FileText,
+	Moon,
+	Sun,
 } from 'lucide-react';
 
 export { Corner } from './corner';

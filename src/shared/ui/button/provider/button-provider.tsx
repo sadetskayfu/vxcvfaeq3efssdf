@@ -2,11 +2,11 @@ import * as React from 'react';
 import { ButtonContext } from './button-context';
 
 export const ButtonProvider = (props: ButtonProvider.Props) => {
-	const { children, className, color, size, radius, variant, disabled, iconButton } = props;
+	const { children, className, color, size, variant, disabled, iconButton } = props;
 
 	const contextValue: ButtonContext = React.useMemo(
-		() => ({ className, color, size, variant, disabled, iconButton, radius }),
-		[className, color, size, variant, disabled, iconButton, radius]
+		() => ({ className, color, size, variant, disabled, iconButton }),
+		[className, color, size, variant, disabled, iconButton]
 	);
 
 	return <ButtonContext.Provider value={contextValue}>{children}</ButtonContext.Provider>;

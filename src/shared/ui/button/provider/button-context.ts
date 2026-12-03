@@ -3,7 +3,7 @@ import type { Button } from '../button';
 
 export type ButtonContext = Pick<
 	Button.Props,
-	'className' | 'size' | 'radius' | 'variant' | 'color' | 'iconButton' | 'disabled'
+	'className' | 'size' | 'variant' | 'color' | 'iconButton' | 'disabled'
 >;
 
 export const ButtonContext = React.createContext<ButtonContext | undefined>(undefined);

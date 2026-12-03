@@ -4,7 +4,6 @@ import { Editor } from 'slate';
 import { useSlate } from 'slate-react';
 import { Icon } from '@/shared/ui/icons';
 import { isActive } from '../helpers/is-active';
-import { HOTKEYS } from '../hotkeys';
 import type { FontStyleType } from '../editable-types';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react';
 
@@ -32,7 +31,6 @@ export function EditableFontStyleButton({
 		props: mergeProps<'button'>(
 			{
 				'aria-pressed': active ? 'true' : 'false',
-				'aria-keyshortcuts': HOTKEYS[format].text,
 				onClick: () => {
 					if (active) {
 						Editor.removeMark(editor, format);

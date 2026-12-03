@@ -1,1 +1,0 @@
-export { FigureStrokePopover } from './figure-stroke-popover'

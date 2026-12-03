@@ -8,4 +8,8 @@ export { isNotEmptyText } from './helpers/is-not-empty-text';
 export { removeMarks } from './helpers/remove-marks';
 export { addMarks } from './helpers/add-marks';
 export { useActiveMark } from './helpers/use-active-mark';
-export { EditableValueSchema, type EditableValue, FontStyleSchema } from './editable-types';
+export {
+	EditableValueSchema as RichTextValueSchema,
+	type EditableValue as RichTextValue,
+	FontStyleSchema,
+} from './editable-types';

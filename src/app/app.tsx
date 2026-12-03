@@ -1,28 +1,27 @@
-import { Header } from '@/widgets/header';
-import { RightToolbar } from '@/widgets/right-toolbar';
-import './styles/index.css';
-import { useAtomValue } from 'jotai';
 import { cn } from 'tailwind-variants';
-import { Board, boardStore } from '@/features/board';
-import { ColorsPanel, useInitBoards } from '@/features/my-boards';
+import { Board, BoardProvider, useIsPointerEventsDisabled } from '@/features/board';
 import { Toasts } from '@/features/toasts';
+import { useInitBoards } from '@/features/my-boards';
+import { Header } from '@/widgets/header';
+import './styles/index.css';
+import { RightToolbar } from '@/widgets/right-toolbar';
 
 export function App() {
-	const isToolbarsDisabled = useAtomValue(boardStore.isToolbarsDisabled);
-
 	useInitBoards();
+
+	const isPointerEventsDisabled = useIsPointerEventsDisabled();
 
 	return (
 		<div
-			className={cn(
-				'min-h-screen flex flex-col bg-neutral-800',
-				isToolbarsDisabled && 'pointer-events-none'
-			)}
+			className={cn('min-h-screen flex flex-col bg-white dark:bg-neutral-800', {
+				'pointer-events-none': isPointerEventsDisabled,
+			})}
 		>
-			<Board />
+			<BoardProvider>
+				<Board />
+			</BoardProvider>
 			<Header />
 			<RightToolbar />
-			<ColorsPanel />
 			<Toasts />
 		</div>
 	);

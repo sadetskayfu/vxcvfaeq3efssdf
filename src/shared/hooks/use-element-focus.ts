@@ -1,8 +1,9 @@
 import * as React from 'react';
 
-export function useElementFocus<T extends HTMLElement>(initialFocus: boolean = false) {
-	const elementRef = React.useRef<T>(null);
-
+export function useElementFocus<T extends HTMLElement>(
+	elementRef: React.RefObject<T | null>,
+	initialFocus: boolean = false
+) {
 	React.useEffect(() => {
 		if (initialFocus && elementRef.current) {
 			elementRef.current.focus();
@@ -20,6 +21,4 @@ export function useElementFocus<T extends HTMLElement>(initialFocus: boolean = f
 			window.removeEventListener('visibilitychange', handleVisibilityChange);
 		};
 	}, []);
-
-	return { elementRef };
 }

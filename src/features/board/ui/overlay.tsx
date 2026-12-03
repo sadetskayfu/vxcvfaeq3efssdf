@@ -1,13 +1,7 @@
-import { useBoardContext } from "../board-context";
+import { useBoardHandlersContext } from '../board-handlers-context';
 
 export function Overlay(props: React.ComponentProps<'div'>) {
-    const { handleFigureDrop } = useBoardContext()
+	const { handleFigureDrop } = useBoardHandlersContext();
 
-	return (
-		<div
-			onDragOver={event => event.preventDefault()}
-			onDrop={handleFigureDrop}
-			{...props}
-		/>
-	);
+	return <div onDragOver={event => event.preventDefault()} onDrop={handleFigureDrop} {...props} />;
 }

@@ -6,8 +6,9 @@ import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
 import { Input } from '@/shared/ui/input';
 import { MaxLengthIndicator } from '@/shared/ui/max-length-indicator';
-import { myBoardsStore } from '../../model';
-import { MAX_BOARD_NAME_LENGTH, validateBoardName } from '../../validation';
+import { MAX_BOARD_NAME_LENGTH } from '../../model';
+import { myBoardsStore } from '../../store';
+import { validateBoardName } from '../../utils';
 import { useBoardSelectContext } from './board-select-context';
 
 export function RenameBoardDialog({

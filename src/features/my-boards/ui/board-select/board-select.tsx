@@ -3,12 +3,12 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { useTranslation } from '@/shared/lib/translation';
 import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
-import { myBoardsStore } from '../../model';
 import { CreateBoardDialog } from '../create-board-dialog';
 import { BoardSelectContext } from './board-select-context';
 import { DeleteBoardDialog } from './delete-board-dialog';
 import { ItemList } from './item-list';
 import { RenameBoardDialog } from './rename-board-dialog';
+import { myBoardsStore } from '../../store';
 
 export function BoardSelect() {
 	const [open, setOpen] = React.useState<boolean>(false);
@@ -21,7 +21,6 @@ export function BoardSelect() {
 
 	const activeBoardName = useAtomValue(myBoardsStore.getActiveBoardName);
 	const createBoard = useSetAtom(myBoardsStore.createBoard);
-	const duplicateBoard = useSetAtom(myBoardsStore.duplicateBoard);
 
 	const { t } = useTranslation();
 
@@ -73,7 +72,7 @@ export function BoardSelect() {
 	return (
 		<Dialog.Root open={open} onOpenChange={setOpen}>
 			<BoardSelectContext.Provider value={contextValue}>
-				<Dialog.Trigger render={<Button className="w-50" color="accent" variant="filled" />}>
+				<Dialog.Trigger render={<Button className="w-50 rounded-r-none" color="accent" variant="filled" size='4' />}>
 					<span className="font-bold truncate">{activeBoardName}</span>
 				</Dialog.Trigger>
 				<Dialog.Popup className="w-150" backdrop={true}>
@@ -100,11 +99,11 @@ export function BoardSelect() {
 					open={duplicateDialogOpen}
 					setOpen={setDuplicateDialogOpen}
 					initialBoardName={initialBoardNameRef.current || ''}
-					onCreate={boardName => {
+					onCreate={() => {
 						const boardId = boardIdRef.current;
 
 						if (boardId) {
-							duplicateBoard(boardId, boardName);
+							//duplicateBoard(boardId, boardName);
 							closeRootDialog();
 						}
 					}}

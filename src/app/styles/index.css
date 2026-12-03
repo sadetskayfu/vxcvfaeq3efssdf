@@ -1,5 +1,6 @@
-@import 'tailwindcss';
 @import 'fonts';
+@import 'tailwind';
 @import './variables';
-@import './typography';
 @import './utils/index.css';
+
+

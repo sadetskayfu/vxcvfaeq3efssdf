@@ -6,7 +6,7 @@ export function ScrollAreaRoot({ className, ...otherProps }: BaseScrollArea.Root
 		<BaseScrollArea.Root
 			className={cn(
 				`has-[>_:first-child:focus-visible]:outline-2 
-                has-[>_:first-child:focus-visible]:outline-green-400`,
+                has-[>_:first-child:focus-visible]:outline-accent-500`,
 				className
 			)}
 			{...otherProps}

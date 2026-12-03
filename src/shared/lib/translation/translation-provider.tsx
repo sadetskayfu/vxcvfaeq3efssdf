@@ -1,15 +1,37 @@
 import * as React from 'react';
-import { TranslationContext, translations } from './translation-context';
+import { myLocalStorage } from '../local-storage';
+import { LanguageSchema, TranslationContext, translations } from './translation-context';
 import type { Language } from './translation-context';
+
+const storedLanguage = myLocalStorage.getItem({
+	key: myLocalStorage.keys.Language,
+	zodSchema: LanguageSchema,
+});
+const systemLanguage = navigator.language.split('-')[0].toLocaleLowerCase();
 
 export function TranslationProvider({
 	children,
-	defaultLanguage = 'en',
 }: {
 	children: React.ReactNode;
-	defaultLanguage?: Language;
 }) {
-	const [language, setLanguage] = React.useState<Language>(defaultLanguage);
+	const [language, setLanguage] = React.useState<Language>(
+		storedLanguage ||
+			(systemLanguage === 'ru' || systemLanguage === 'en' ? systemLanguage : 'en')
+	);
+
+	const handleSetLanguage = React.useCallback(
+		(newLanguage: Language | ((language: Language) => Language)) => {
+			const resolvedLanguage =
+				typeof newLanguage === 'function' ? newLanguage(language) : newLanguage;
+
+			setLanguage(resolvedLanguage);
+
+			myLocalStorage.setItem({ key: myLocalStorage.keys.Language, item: resolvedLanguage, delay: 0 });
+
+			document.documentElement.lang = resolvedLanguage
+		},
+		[language]
+	);
 
 	const t = React.useCallback(
 		(key: string) => {
@@ -25,8 +47,8 @@ export function TranslationProvider({
 	);
 
 	const contextValue: TranslationContext = React.useMemo(
-		() => ({ language, setLanguage, t }),
-		[language, setLanguage, t]
+		() => ({ language, setLanguage: handleSetLanguage, t }),
+		[language, handleSetLanguage, t]
 	);
 
 	return <TranslationContext.Provider value={contextValue}>{children}</TranslationContext.Provider>;

@@ -9,10 +9,8 @@
 	background-color: rgba(129, 140, 248, 0.2);
 }
 
-@layer utilities {
-	.my-container {
-		max-width: calc(var(--container-width) + var(--container-px) * 2);
-		margin-inline: auto;
-		padding-inline: var(--container-px);
-	}
+.my-container {
+	max-width: calc(var(--container-width) + var(--container-px) * 2);
+	margin-inline: auto;
+	padding-inline: var(--container-px);
 }

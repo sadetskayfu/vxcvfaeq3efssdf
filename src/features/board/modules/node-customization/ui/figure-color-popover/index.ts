@@ -1,1 +1,0 @@
-export { FigureColorPopover } from './figure-color-popover'

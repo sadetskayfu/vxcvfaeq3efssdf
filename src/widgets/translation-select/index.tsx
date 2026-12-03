@@ -11,7 +11,7 @@ const LANGUAGE_LABELS: Record<Language, string> = {
 
 const LANGUAGES: Language[] = ['ru', 'en'];
 
-export const TranslationSelect = React.memo(function TranslationSelect({
+export function TranslationSelect({
 	anchor,
 }: {
 	anchor?: React.RefObject<HTMLElement | null>;
@@ -32,4 +32,4 @@ export const TranslationSelect = React.memo(function TranslationSelect({
 			</Select.Popup>
 		</Select.Root>
 	);
-});
+}

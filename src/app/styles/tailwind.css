@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--font-turret-road: 'Turret Road', sans-serif;
+	--color-accent-500: rgb(210, 187, 106);
+	--color-accent-600: rgb(218, 173, 83);
+    --color-accent-700: rgb(249, 174, 6);
+}
+
+@layer base {
+	body {
+		@apply font-turret-road font-normal text-neutral-800 dark:text-neutral-300;
+	}
+}
