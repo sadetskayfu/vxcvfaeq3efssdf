@@ -1,4 +1,4 @@
-import type { Position } from "../types";
+import type { Position } from "../../types";
 
 export function hasMinDragDistance(startPos: Position, currentPos: Position) {
 	const diffX = currentPos.x - startPos.x;

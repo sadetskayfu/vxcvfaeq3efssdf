@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { Group, Rect, Text } from 'react-konva';
-import { zoomStore } from '../../store/zoom';
 import type Konva from 'konva';
+import { stageStore } from '../../store/stage';
 
 export function TextBadge({
 	text,
@@ -27,7 +27,7 @@ export function TextBadge({
     textColor: string
     fillColor: string
 }) {
-	const zoom = useAtomValue(zoomStore.zoomAtom);
+	const zoom = useAtomValue(stageStore.zoomAtom);
 	const [textSize, setTextSize] = React.useState<{ width: number; height: number }>({
 		height: 0,
 		width: 0,

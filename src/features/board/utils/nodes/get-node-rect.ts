@@ -3,9 +3,13 @@ import type { Rect } from '../../types';
 import type Konva from 'konva';
 
 export function getNodeRect(
-	node: Konva.Node | Konva.Transformer,
+	node: Konva.Node | Konva.Transformer | null,
 	relativeTo: 'viewport' | 'stage'
 ): Rect | null {
+	if (node === null) {
+		return null
+	}
+
 	let rect: Rect | null = null;
 
 	if (relativeTo === 'stage') {

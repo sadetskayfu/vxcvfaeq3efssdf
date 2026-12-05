@@ -1,15 +1,15 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Layer, Stage } from 'react-konva';
-import { useWindowSize } from '@/shared/lib/window-size';
 import { useBoardContext } from '../board-context';
 import { useBoardHandlersContext } from '../board-handlers-context';
-import { useFigureCreation, useLineCreation } from '../hooks/node-creation';
+import { useFigureCreation, useFrameCreation, useLineCreation } from '../hooks/node-creation';
 import { useSelectionRect } from '../hooks/use-selection-rect';
 import { SnapGuides } from '../modules/snapping';
+import { boardStore } from '../store/board';
 import { boardModeAtom } from '../store/board/state';
 import { nodesStore } from '../store/nodes';
-import { panStore } from '../store/pan';
-import { zoomStore } from '../store/zoom';
+import { stageStore } from '../store/stage';
+import { DropHighlight } from './drop-highlight';
 import { Grid } from './grid';
 import { NodeList } from './node-list';
 import { SelectionOverlayList } from './selection';
@@ -17,35 +17,38 @@ import { Transformer, TransformerRotationBadge, TransformerSizeBadge } from './t
 
 export function MainStage() {
 	const boardMode = useAtomValue(boardModeAtom);
-	const zoom = useAtomValue(zoomStore.zoomAtom);
-	const stagePosition = useAtomValue(panStore.stagePositionAtom);
+	const zoom = useAtomValue(stageStore.zoomAtom);
+	const stagePosition = useAtomValue(stageStore.stagePositionAtom);
+	const stageSize = useAtomValue(stageStore.stageSizeAtom);
+	const isStageWasDragged = useAtomValue(stageStore.isStageWasDraggedAtom);
 	const clearSelectedNodes = useSetAtom(nodesStore.clearSelectedNodes);
+	const setBoardContextMenuContentType = useSetAtom(boardStore.boardContextMenuContetTypeAtom);
 
-	const { stageRef } = useBoardContext();
+	const { stageRef, nodesLayerRef } = useBoardContext();
 	const { handleStageDragPointerDown, snappingController } = useBoardHandlersContext();
-	const { windowWidth, windowHeight } = useWindowSize();
 	const { handleFigureCreationPointerDown } = useFigureCreation();
 	const { handleLineCreationPointerDown } = useLineCreation();
+	const { handleFrameCreationPointerClick } = useFrameCreation()
 	const { handleSelectionRectPointerDown } = useSelectionRect();
 
 	return (
 		<Stage
 			className="pointer-events-auto touch-none"
 			ref={stageRef}
-			width={windowWidth}
-			height={windowHeight}
+			width={stageSize.width}
+			height={stageSize.height}
 			x={stagePosition.x}
 			y={stagePosition.y}
 			scaleX={zoom}
 			scaleY={zoom}
 			onContextMenu={event => event.evt.preventDefault()}
 			onPointerDown={event => {
-				snappingController.onPointerDown();
-
+				snappingController.init();
 				handleSelectionRectPointerDown(event);
 				handleStageDragPointerDown(event);
 				handleFigureCreationPointerDown(event);
 				handleLineCreationPointerDown(event);
+				handleFrameCreationPointerClick(event)
 
 				if (
 					event.evt.button === 0 &&
@@ -56,22 +59,33 @@ export function MainStage() {
 					clearSelectedNodes();
 				}
 			}}
+			onMouseUp={event => {
+				if (
+					event.evt.button === 2 &&
+					event.target === event.target.getStage() &&
+					!isStageWasDragged
+				) {
+					clearSelectedNodes();
+					setBoardContextMenuContentType('board');
+				}
+			}}
 		>
 			<Layer listening={false}>
 				<Grid />
 			</Layer>
-			<Layer listening={boardMode === 'selection' ? true : false}>
+			<Layer ref={nodesLayerRef} listening={boardMode === 'selection' ? true : false}>
 				<NodeList />
 			</Layer>
 			<Layer listening={boardMode === 'idle' ? false : true}>
 				<SelectionOverlayList />
+				<DropHighlight />
 				<Transformer />
 				<TransformerSizeBadge />
 				<TransformerRotationBadge />
 				<SnapGuides
 					store={snappingController.guideStore}
 					scale={zoom}
-					x={stagePosition.x} 
+					x={stagePosition.x}
 					y={stagePosition.y}
 				/>
 			</Layer>

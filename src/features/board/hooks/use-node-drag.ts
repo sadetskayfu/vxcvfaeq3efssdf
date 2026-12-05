@@ -1,36 +1,31 @@
 import * as React from 'react';
-import { useAtomValue, useSetAtom } from 'jotai';
-import { isEqual } from 'lodash';
-import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { roundTo } from '@/shared/utils';
+import { useSetAtom, useStore } from 'jotai';
 import { useBoardContext } from '../board-context';
-import { ROUNDING_DECIMALS } from '../constants';
-import { nodeSelectionStore } from '../store/node-selection';
-import { nodesStore } from '../store/nodes';
-import { transformerStore } from '../store/transformer';
-import { isKonvaLine } from '../utils/konva-nodes';
-import { isLineNode } from '../utils/nodes';
-import type { LineNodePoint, NodeType } from '../model/nodes';
-import type Konva from 'konva';
-import type { NodeConfig } from 'konva/lib/Node';
-import type { ArrowConfig } from 'konva/lib/shapes/Arrow';
 import { useBoardHandlersContext } from '../board-handlers-context';
+import { dragStore } from '../store/drag';
+import { nodesStore } from '../store/nodes';
+import { selectionStore } from '../store/selection';
+import { transformerStore } from '../store/transformer';
+import { commitDrag } from '../utils/nodes';
+import type { NodeType } from '../model/nodes';
+import type Konva from 'konva';
+import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 
 export function useNodeDrag() {
-	const nodes = useAtomValue(nodesStore.nodesAtom);
-	const selectedNodeIds = useAtomValue(nodesStore.selectedNodeIdsAtom);
-	const isTransformer = useAtomValue(transformerStore.isTransformerAtom);
-	const setIsNodeDragging = useSetAtom(nodesStore.isNodesDraggingAtom);
+	const store = useStore();
+	const setIsNodeDragging = useSetAtom(dragStore.isNodesDraggingAtom);
 	const updateNodes = useSetAtom(nodesStore.updateNodes);
-	const setNodeIdsWhileDragging = useSetAtom(nodesStore.nodeIdsWhileDraggingAtom);
-	const setCandidateNodeIds = useSetAtom(nodeSelectionStore.candidateNodeIdsAtom);
-	const clearCandidateNodes = useSetAtom(nodeSelectionStore.clearCandidateNodes);
+	const setNodeIdsWhileDragging = useSetAtom(dragStore.nodeIdsWhileDraggingAtom);
+	const setCandidateNodeIds = useSetAtom(selectionStore.candidateNodeIdsAtom);
+	const clearCandidateNodes = useSetAtom(selectionStore.clearCandidateNodes);
 	const clearSelectedNodes = useSetAtom(nodesStore.clearSelectedNodes);
 
 	const isDraggingRef = React.useRef<boolean>(false);
 
-	const { nodeSelectionOverlayRefs } = useBoardContext();
-	const { snappingController } = useBoardHandlersContext()
+	const { nodeSelectionOverlayRefs, stageRef } = useBoardContext();
+	const { snappingController } = useBoardHandlersContext();
+
+	const pointerWorld = () => stageRef.current?.getRelativePointerPosition() ?? { x: 0, y: 0 };
 
 	const handleDragStart = useStableCallback((event: Konva.KonvaEventObject<DragEvent>) => {
 		console.log('use-node-drag: handleDragStart[start]');
@@ -39,11 +34,16 @@ export function useNodeDrag() {
 		const nodeId = nodeRef.id();
 		const nodeType = nodeRef.name() as NodeType;
 
-		if (selectedNodeIds.has(nodeId) && isTransformer) {
+		event.cancelBubble = true;
+
+		if (
+			store.get(nodesStore.selectedNodeIdsAtom).has(nodeId) &&
+			store.get(transformerStore.isTransformerAtom)
+		) {
 			return;
 		}
 
-		if (nodeType === 'frame') {
+		if (nodeType === 'frame' || nodeType === 'section') {
 			nodeRef.stopDrag();
 			return;
 		}
@@ -52,6 +52,7 @@ export function useNodeDrag() {
 		setCandidateNodeIds(new Set([nodeId]));
 		setNodeIdsWhileDragging(new Set([nodeId]));
 		setIsNodeDragging(true);
+		store.set(dragStore.beginDrag, [nodeId]);
 
 		isDraggingRef.current = true;
 
@@ -68,7 +69,8 @@ export function useNodeDrag() {
 		const nodeRef = event.currentTarget;
 		const nodeId = nodeRef.id();
 
-		snappingController.drag.move([nodeId], event.evt)
+		snappingController.drag.move([nodeId], event.evt);
+		store.set(dragStore.updateDropTarget, [nodeId], pointerWorld());
 
 		const overlayRef = nodeSelectionOverlayRefs.current.get(nodeId);
 		const position = nodeRef.absolutePosition();
@@ -85,76 +87,20 @@ export function useNodeDrag() {
 			return;
 		}
 
-		snappingController.drag.end()
+		snappingController.drag.end();
 
-		const nodeRef = event.currentTarget;
-		const id = nodeRef.id();
-		const x = nodeRef.x();
-		const y = nodeRef.y();
-		const overlayRef = nodeSelectionOverlayRefs.current.get(id);
-
-		let hasChanged: boolean = false;
-
-		const updatedNodes = nodes.map(node => {
-			if (node.id !== id) {
-				return node;
-			}
-
-			if (isLineNode(node)) {
-				const oldPoints = node.points;
-				const newPoints: LineNodePoint[] = oldPoints.map(point => ({
-					...point,
-					x: roundTo(point.x + x, ROUNDING_DECIMALS),
-					y: roundTo(point.y + y, ROUNDING_DECIMALS),
-				}));
-
-				const newAttrs: ArrowConfig = {
-					x: 0,
-					y: 0,
-					points: newPoints.flatMap(point => [point.x, point.y])
-				}
-
-				if (isKonvaLine(nodeRef)) {
-					nodeRef.setAttrs(newAttrs);
-				}
-
-				if (isKonvaLine(overlayRef)) {
-					overlayRef.setAttrs(newAttrs);
-				}
-
-				if (isEqual(oldPoints, newPoints)) {
-					return node;
-				}
-
-				hasChanged = true;
-
-				return { ...node, points: newPoints };
-			} else {
-				const newX = roundTo(x, ROUNDING_DECIMALS);
-				const newY = roundTo(y, ROUNDING_DECIMALS);
-
-				const newAttrs: NodeConfig = {
-					x: newX,
-					y: newY,
-				};
-
-				nodeRef.setAttrs(newAttrs);
-				overlayRef?.setAttrs(newAttrs);
-
-				if (node.x === newX && node.y === newY) {
-					return node;
-				}
-
-				hasChanged = true;
-
-				return { ...node, x: newX, y: newY };
-			}
+		const updatedNodes = commitDrag({
+			nodes: store.get(nodesStore.nodesAtom),
+			nodeRefs: [event.currentTarget],
+			overlayRefsMap: nodeSelectionOverlayRefs.current,
+			pointerWorld: pointerWorld(),
 		});
 
-		if (hasChanged) {
+		if (updatedNodes) {
 			updateNodes({ nodes: updatedNodes, historyDelay: 0 });
 		}
 
+		store.set(dragStore.endDrag);
 		clearCandidateNodes();
 		setNodeIdsWhileDragging(new Set());
 		setIsNodeDragging(false);

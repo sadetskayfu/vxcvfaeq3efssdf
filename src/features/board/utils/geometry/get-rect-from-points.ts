@@ -5,8 +5,6 @@ export function getRectFromPoints(points: number[]): Rect {
 		return { x: 0, y: 0, width: 0, height: 0 };
 	}
 
-    console.log('rect')
-
 	let minX = Infinity;
 	let minY = Infinity;
 	let maxX = -Infinity;

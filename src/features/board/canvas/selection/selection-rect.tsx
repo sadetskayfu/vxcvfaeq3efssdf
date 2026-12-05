@@ -3,11 +3,11 @@ import { useAtom } from 'jotai';
 import { Rect } from 'react-konva';
 import { useTheme } from '@/shared/lib/theme';
 import { COLORS } from '@/shared/tokens/colors';
-import { nodeSelectionStore } from '../../store/node-selection';
+import { selectionStore } from '../../store/selection';
 
 export const SelectionRect = React.memo(function SelectionRect() {
-	const [selectionRect] = useAtom(nodeSelectionStore.selectionRectAtom);
-	const [isSelecting] = useAtom(nodeSelectionStore.isSelectingAtom);
+	const [selectionRect] = useAtom(selectionStore.selectionRectAtom);
+	const [isSelecting] = useAtom(selectionStore.isSelectingAtom);
 
 	const { theme } = useTheme();
 

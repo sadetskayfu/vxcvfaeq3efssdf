@@ -5,10 +5,11 @@ import { BoardHandlersContext } from './board-handlers-context';
 import { MainStage, UnzoomedStage } from './canvas';
 import { useFigureDrop } from './hooks/node-creation';
 import { useBoardCursor } from './hooks/use-board-cursor';
+import { useSnappingController } from './hooks/use-snapping-controller';
 import { useStageDrag } from './hooks/use-stage-drag';
+import { useStageSize } from './hooks/use-stage-size';
 import { useZoom } from './hooks/use-zoom';
 import { BoardToolbar, Overlay, ZoomToolbar } from './ui';
-import { useSnappingController } from './hooks/use-snapping-controller';
 
 export const Board = React.memo(function Board() {
 	const { boardRef } = useBoardContext();
@@ -16,22 +17,23 @@ export const Board = React.memo(function Board() {
 	const { t } = useTranslation();
 
 	useBoardCursor();
+	useStageSize();
 	const { handleStageDragPointerDown, stopStageDragAnimate } = useStageDrag();
-	const { handleZoomIn, handleZoomOut } = useZoom({ onZoomStart: stopStageDragAnimate });
+	const { zoomIn, zoomOut, zoomReset } = useZoom({ onZoomStart: stopStageDragAnimate });
 	const { handleFigureDrop } = useFigureDrop();
 
-	const snappingController = useSnappingController()
+	const snappingController = useSnappingController();
 
 	const contextValue: BoardHandlersContext = React.useMemo(
 		() => ({
-
-			handleZoomIn,
-			handleZoomOut,
+			zoomIn,
+			zoomOut,
+			zoomReset,
 			handleStageDragPointerDown,
 			handleFigureDrop,
-			snappingController: snappingController
+			snappingController: snappingController,
 		}),
-		[handleZoomIn, handleZoomOut, handleStageDragPointerDown, handleFigureDrop, snappingController]
+		[zoomIn, zoomOut, zoomReset, handleStageDragPointerDown, handleFigureDrop, snappingController]
 	);
 
 	return (

@@ -3,10 +3,9 @@ import { isEqual } from 'lodash';
 import { v4 } from 'uuid';
 import { myBoardsStore } from '@/features/my-boards';
 import { myLocalStorage } from '@/shared/lib/local-storage';
-import { offsetNode } from '../../utils/nodes/offset-node';
 import { boardStore } from '../board';
 import { historyStore } from '../history';
-import { hasCopiedNodeStyles } from './selectors';
+import { isPasteStylesEnabled } from './selectors';
 import {
 	copiedNodesAtom,
 	copiedNodesCenterAtom,
@@ -15,6 +14,7 @@ import {
 	nodeIdWhileEditingAtom,
 	nodesAtom,
 	nodesByIdAtom,
+	nodeTreeAtom,
 	selectedNodeIdsAtom,
 } from './state';
 import type {
@@ -23,7 +23,10 @@ import type {
 	DefaultNodeStyles,
 	MyNode,
 } from '../../model/nodes';
-import type { Position } from '../../types';
+import type { Position, Rect } from '../../types';
+import type { Node } from 'konva/lib/Node';
+import { getNodeRect, translateNode } from '../../utils/nodes';
+import { getRectCenter, getRectsBounds } from '../../utils/geometry';
 
 export const selectNodes = atom(
 	null,
@@ -129,7 +132,19 @@ export const deleteNodes = atom(null, (get, set, nodeIds: Set<string>) => {
 		return;
 	}
 
-	const newNodes = nodes.filter(node => !nodeIds.has(node.id));
+	const tree = get(nodeTreeAtom);
+
+	const withDescendants = new Set([...nodeIds]);
+
+	nodeIds.forEach((id) => {
+		const descendants = tree.descendants(id)
+
+		descendants.forEach((id) => {
+			withDescendants.add(id)
+		})
+		})
+
+	const newNodes = nodes.filter(node => !withDescendants.has(node.id));
 
 	set(updateNodes, { nodes: newNodes, historyDelay: 0 });
 	set(clearSelectedNodes);
@@ -143,25 +158,51 @@ export const deleteSelectedNodes = atom(null, (get, set) => {
 
 export const copyNodes = atom(
 	null,
-	(get, set, { nodeIds, nodesCenter }: { nodeIds: Set<string>; nodesCenter: Position }) => {
-		const nodes = get(nodesAtom);
-
+	(get, set, { nodeIds, nodeRefs }: { nodeIds: Set<string>; nodeRefs: Map<string, Node> }) => {
 		if (nodeIds.size === 0) {
 			return;
 		}
 
-		const copiedNodes = nodes.filter(node => nodeIds.has(node.id));
+		const tree = get(nodeTreeAtom);
+
+		const withDescendants = new Set([...nodeIds]);
+
+		nodeIds.forEach((id) => {
+			const descendants = tree.descendants(id)
+
+			descendants.forEach((id) => {
+				withDescendants.add(id)
+			})
+		})
+
+		const copiedNodes = tree.nodes.filter(node => withDescendants.has(node.id));
+		const nodeRects: Rect[] = []
+
+		copiedNodes.forEach((node) => {
+			const nodeRef = nodeRefs.get(node.id)
+
+			if (nodeRef) {
+				const nodeRect = getNodeRect(nodeRef, 'stage')
+
+				if (nodeRect) {
+					nodeRects.push(nodeRect)
+				}
+			}
+		})
+
+		const rectsBounds = getRectsBounds(nodeRects)
+		const rectCenter = rectsBounds ? getRectCenter(rectsBounds) : { x: 0, y: 0 }
 
 		set(copiedNodesAtom, copiedNodes);
-		set(copiedNodesCenterAtom, nodesCenter);
+		set(copiedNodesCenterAtom, rectCenter);
 		set(boardStore.isInternalCopyLatestAtom, true);
 	}
 );
 
-export const copySelectedNodes = atom(null, (get, set, nodesCenter: Position) => {
+export const copySelectedNodes = atom(null, (get, set, nodeRefs: Map<string, Node>) => {
 	const selectedNodeIds = get(selectedNodeIdsAtom);
 
-	set(copyNodes, { nodeIds: selectedNodeIds, nodesCenter });
+	set(copyNodes, { nodeIds: selectedNodeIds, nodeRefs });
 });
 
 export const pasteNodes = atom(null, (get, set, positionToPaste: Position) => {
@@ -186,10 +227,10 @@ export const pasteNodes = atom(null, (get, set, positionToPaste: Position) => {
 	const selectedNodeIds = new Set<string>();
 
 	const nodesToPaste = copiedNodes.map(node => {
-		const id = v4();
+		const id = v4()
 		selectedNodeIds.add(id);
 
-		return { ...offsetNode(node, offset), id };
+		return { ...translateNode(node, offset.x, offset.y), id };
 	});
 
 	set(updateNodes, { nodes: [...nodes, ...nodesToPaste], historyDelay: 0 });
@@ -199,6 +240,10 @@ export const pasteNodes = atom(null, (get, set, positionToPaste: Position) => {
 export const copyStyles = atom(null, (get, set) => {
 	const selectedNodeIds = get(selectedNodeIdsAtom);
 	const nodesById = get(nodesByIdAtom);
+
+	if (selectedNodeIds.size === 0) {
+		return
+	}
 
 	const copiedStyles: Partial<CopiedNodeStyles> = {};
 
@@ -225,15 +270,16 @@ export const copyStyles = atom(null, (get, set) => {
 });
 
 export const pasteStyles = atom(null, (get, set) => {
+	const isEnabled = get(isPasteStylesEnabled)
+
+	if (isEnabled) {
+		return
+	}
+
 	const nodes = get(nodesAtom);
 	const selectedNodeIds = get(selectedNodeIdsAtom);
 	const copiedNodeStyles = get(copiedNodeStylesAtom);
 	const defaultNodeStyles = get(defaultNodeStylesAtom);
-	const hasCopiedStyles = get(hasCopiedNodeStyles);
-
-	if (selectedNodeIds.size === 0 || !hasCopiedStyles) {
-		return;
-	}
 
 	let hasChanged: boolean = false;
 
@@ -263,12 +309,14 @@ export const pasteStyles = atom(null, (get, set) => {
 	if (
 		copiedNodeStyles.figure ||
 		copiedNodeStyles.frame ||
+		copiedNodeStyles.section ||
 		copiedNodeStyles.text ||
 		copiedNodeStyles.line
 	) {
 		const newDefaultNodeStyles: DefaultNodeStyles = {
 			figure: copiedNodeStyles.figure ?? defaultNodeStyles.figure,
 			frame: copiedNodeStyles.frame ?? defaultNodeStyles.frame,
+			section: copiedNodeStyles.section ?? defaultNodeStyles.section,
 			line: copiedNodeStyles.line ?? defaultNodeStyles.line,
 			text: copiedNodeStyles.text ?? defaultNodeStyles.text,
 		};

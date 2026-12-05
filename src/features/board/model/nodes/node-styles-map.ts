@@ -3,14 +3,16 @@ import type { FigureNodeStyles } from './figure-node';
 import type { FrameNodeStyles } from './frame-node';
 import type { ImageNodeStyles } from './image-node';
 import type { LineNodeStyles } from './line-node';
-import type { NodeType } from './node-type';
+import type { NODE_TYPE } from './node-type';
+import type { SectionNodeStyles } from './section-node';
 import type { TextNodeStyles } from './text-node';
 
 export type NodeStylesMap = {
-	[NodeType.Figure]: FigureNodeStyles;
-	[NodeType.Line]: LineNodeStyles;
-	[NodeType.Frame]: FrameNodeStyles;
-	[NodeType.Image]: ImageNodeStyles;
-	[NodeType.Text]: TextNodeStyles;
-	[NodeType.DrawnLine]: DrawnLineNodeStyles;
+	[NODE_TYPE.Figure]: FigureNodeStyles;
+	[NODE_TYPE.Line]: LineNodeStyles;
+	[NODE_TYPE.Frame]: FrameNodeStyles;
+	[NODE_TYPE.Section]: SectionNodeStyles;
+	[NODE_TYPE.Image]: ImageNodeStyles;
+	[NODE_TYPE.Text]: TextNodeStyles;
+	[NODE_TYPE.DrawnLine]: DrawnLineNodeStyles;
 };

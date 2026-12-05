@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useAtom, useSetAtom } from 'jotai';
+import { useAtom, useSetAtom, useStore } from 'jotai';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { roundTo } from '@/shared/utils';
 import { useBoardContext } from '../../board-context';
@@ -9,16 +9,15 @@ import { constrainTo45 } from '../../modules/snapping';
 import { boardStore } from '../../store/board';
 import { nodeCreationStore } from '../../store/node-creation';
 import { getMidPoint } from '../../utils/geometry';
-import { hasMinDragDistance } from '../../utils/has-min-drag-distance';
+import { hasMinDragDistance } from '../../utils/geometry/has-min-drag-distance';
 import type { LineNodePoint } from '../../model/nodes';
 import type Konva from 'konva';
 
 export function useLineCreation() {
+	const store = useStore()
 	const [boardMode, setBoardMode] = useAtom(boardStore.boardModeAtom);
-	const [creationRect, setCreationRect] = useAtom(nodeCreationStore.creationRectAtom);
-	const [isLineCreatingFromRect, setIsLineCreatingFromRect] = useAtom(
-		nodeCreationStore.isLineCreatingFromRectAtom
-	);
+	const setCreationRect = useSetAtom(nodeCreationStore.creationRectAtom);
+	const setIsLineCreatingFromRect = useSetAtom(nodeCreationStore.isLineCreatingFromRectAtom);
 	const createLine = useSetAtom(nodeCreationStore.createLine);
 
 	const [isCreating, setIsCreating] = React.useState<boolean>(false);
@@ -50,6 +49,8 @@ export function useLineCreation() {
 	});
 
 	const handlePointerMove = useStableCallback((event: PointerEvent) => {
+		const creationRect = store.get(nodeCreationStore.creationRectAtom)
+
 		if (!isCreating || !creationRect) {
 			return;
 		}
@@ -60,7 +61,7 @@ export function useLineCreation() {
 			return;
 		}
 
-		if (!isLineCreatingFromRect) {
+		if (!store.get(nodeCreationStore.isLineCreatingFromRectAtom)) {
 			if (
 				hasMinDragDistance(
 					{ x: creationRect.x1, y: creationRect.y1 },
@@ -86,6 +87,8 @@ export function useLineCreation() {
 	});
 
 	const handlePointerUp = useStableCallback(() => {
+		const creationRect = store.get(nodeCreationStore.creationRectAtom)
+		
 		if (!isCreating || !creationRect) {
 			return;
 		}

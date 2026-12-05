@@ -32,7 +32,7 @@ export const BoardToolbarFigureButton = React.memo(function BoardToolbarFigureBu
 			}
 			variant={pressed ? 'ghost' : 'clear'}
 			color={pressed ? 'accent' : 'secondary'}
-			visibleBorder={pressed}
+			borderProps={{ alwaysVisible: pressed}}
 			onClick={() => setCreationFigureType(figureType)}
 		>
 			<img

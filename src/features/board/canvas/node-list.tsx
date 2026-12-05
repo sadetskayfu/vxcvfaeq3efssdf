@@ -23,7 +23,7 @@ export const NodeList = React.memo(function NodeList() {
 	return (
 		<React.Fragment>
 			{rootNodes.map(node => (
-				<NodeRenderer id={node.id} type={node.type} {...nodeProps} />
+				<NodeRenderer key={node.id} id={node.id} type={node.type} {...nodeProps} />
 			))}
 		</React.Fragment>
 	);

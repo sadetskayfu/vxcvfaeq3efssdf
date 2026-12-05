@@ -5,7 +5,7 @@ import { Arrow } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
 import { colorPresetsStore } from '@/features/board/store/color-presets';
 import { nodesStore } from '@/features/board/store/nodes';
-import { zoomStore } from '@/features/board/store/zoom';
+import { stageStore } from '@/features/board/store/stage';
 import { getRectFromPoints } from '@/features/board/utils/geometry';
 import { isLineNode } from '@/features/board/utils/nodes';
 import { getNodeLineDash } from '../get-node-line-dash';
@@ -15,7 +15,7 @@ import type { NodeProps } from '../node-props';
 export const Line = React.memo(function Line({ id, ...otherProps }: NodeProps) {
 	const node = useAtomValue(nodesStore.getNodeById(id));
 	const isSelected = useAtomValue(nodesStore.isNodeSelected(id));
-	const zoom = useAtomValue(zoomStore.zoomAtom);
+	const zoom = useAtomValue(stageStore.zoomAtom);
 
 	const isLine = isLineNode(node);
 

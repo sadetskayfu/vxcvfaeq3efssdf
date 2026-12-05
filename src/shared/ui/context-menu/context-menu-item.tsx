@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
-import { ListItem } from '@/shared/ui/list-items';
+import { Button } from '../button';
 
 export const ContextMenuItem = React.forwardRef(function MenuItem(
 	props: ContextMenuItem.Props,
@@ -11,13 +11,21 @@ export const ContextMenuItem = React.forwardRef(function MenuItem(
 	return (
 		<BaseContextMenu.Item
 			ref={forwardedRef}
-			render={<ListItem render={render} />}
+			render={
+				<Button
+					render={render}
+					borderProps={{
+						visibleWhileFocus: false,
+						visibleWhileHover: false,
+						visibleWhileHighlighted: true,
+					}}
+				/>
+			}
 			{...otherProps}
 		/>
 	);
 });
 
 export namespace ContextMenuItem {
-	export type Props = Omit<BaseContextMenu.Item.Props, 'render'> &
-		Pick<ListItem.Props, 'render'> & {};
+	export type Props = Omit<BaseContextMenu.Item.Props, 'render'> & Button.Props;
 }

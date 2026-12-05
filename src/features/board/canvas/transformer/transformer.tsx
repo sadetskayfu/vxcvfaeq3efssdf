@@ -24,7 +24,7 @@ export const Transformer = React.memo(function Transformer() {
 	const { snappingController } = useBoardHandlersContext()
 	const { theme } = useTheme();
 
-	const { isVisible, enabledAnchors } = useTransformer();
+	const { enabledAnchors } = useTransformer();
 	const { handleClick, handlePointerDown, handlePointerUp } = useTransformerClick();
 	const { handleDragStart, handleDragMove, handleDragEnd } = useTransformerDrag();
 	const { handleTransformStart, handleTransformMove, handleTransformEnd } =
@@ -56,7 +56,6 @@ export const Transformer = React.memo(function Transformer() {
 	return (
 		<KonvaTransformer
 			ref={transformerRef}
-			visible={isVisible}
 			draggable={true}
 			flipEnabled={false}
 			shouldOverdrawWholeArea={true}

@@ -15,8 +15,8 @@ export const Button = React.forwardRef(function Button(
 		color,
 		size,
 		iconButton,
-		visibleBorder,
 		disabled,
+		borderProps,
 		...otherProps
 	} = props;
 
@@ -43,10 +43,13 @@ export const Button = React.forwardRef(function Button(
 			{...otherProps}
 		>
 			<Border
-				className={cn({
-					'text-accent-700 dark:text-accent-500': finalVariants.variant === 'filled',
-					'opacity-100': visibleBorder,
-				})}
+				{...borderProps}
+				className={cn(
+					{
+						'text-accent-700 dark:text-accent-500': finalVariants.variant === 'filled',
+					},
+					borderProps?.className
+				)}
 			/>
 			{children}
 		</BaseButton>
@@ -63,7 +66,7 @@ export namespace Button {
 		color?: Color;
 		size?: Size;
 		iconButton?: boolean;
-		visibleBorder?: boolean;
+		borderProps?: Border.Props;
 	};
 }
 
@@ -103,8 +106,13 @@ const buttonVariants = tv({
 		},
 		{
 			variant: 'clear',
+			color: 'red',
+			class: `text-red-400 not-data-disabled:active:bg-red-200/15 border-none`,
+		},
+		{
+			variant: 'clear',
 			color: 'secondary',
-			class: `text-neutral-800 dark:text-neutral-300 bg-transparent not-data-disabled:active:bg-neutral-300/10 border-none`,
+			class: `text-neutral-800 dark:text-neutral-100 bg-transparent not-data-disabled:active:bg-neutral-300/10 border-none`,
 		},
 		{
 			variant: 'ghost',

@@ -1,11 +1,11 @@
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
-import { boardSettingsAtom, openedBoardToolbarPopover } from './state';
+import { boardSettingsAtom, openedBoardToolbarPopoverAtom } from './state';
 import type { BoardToolbarPopoverType } from '../../model/board';
 
 export const isBoardToolbarPopoverOpen = atomFamily((popoverType: BoardToolbarPopoverType) =>
 	atom(get => {
-		return get(openedBoardToolbarPopover) === popoverType;
+		return get(openedBoardToolbarPopoverAtom) === popoverType;
 	})
 );
 

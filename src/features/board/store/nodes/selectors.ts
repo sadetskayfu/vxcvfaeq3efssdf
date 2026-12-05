@@ -1,14 +1,22 @@
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import {
+	type CopiedNodeStylesKey,
+	type DefaultNodeStylesKey,
+	type MyNode,
+	type NodeStylesMap,
+	type NodeType,
+} from '../../model/nodes';
+import { NODE_TYPE_VALUES } from '../../model/nodes/node-type';
+import {
 	copiedNodeStylesAtom,
 	defaultNodeStylesAtom,
 	nodeIdWhileEditingAtom,
 	nodesByIdAtom,
 	nodesByParentAtom,
+	nodesByTypeAtom,
 	selectedNodeIdsAtom,
 } from './state';
-import type { CopiedNodeStylesKey, DefaultNodeStylesKey, MyNode, NodeStylesMap } from '../../model/nodes';
 import type { Atom } from 'jotai';
 
 export const getNodeById = atomFamily((id: string | null) =>
@@ -19,34 +27,59 @@ export const getNodeById = atomFamily((id: string | null) =>
 
 		const nodesById = get(nodesByIdAtom);
 
-		return nodesById.get(id)
+		return nodesById.get(id);
 	})
 );
 
 export const getSelectedNodes = atom(get => {
 	const selectedNodeIds = get(selectedNodeIdsAtom);
-	const nodesById = get(nodesByIdAtom)
+	const nodesById = get(nodesByIdAtom);
 
 	if (selectedNodeIds.size === 0) {
 		return [];
 	}
 
-	const result: MyNode[] = []
+	const result: MyNode[] = [];
 
-	selectedNodeIds.forEach((id) => {
-		const node = nodesById.get(id)
+	selectedNodeIds.forEach(id => {
+		const node = nodesById.get(id);
 
 		if (node) {
-			result.push(node)
+			result.push(node);
 		}
-	})
+	});
 
-	return result
+	return result;
 });
 
-export const getNodesByParentId = atomFamily((parentId: string) => atom(get => {
-	return get(nodesByParentAtom).get(parentId) ?? []
-}))
+export const getNodesByParentId = atomFamily((parentId: string) =>
+	atom(get => {
+		return get(nodesByParentAtom).get(parentId) ?? [];
+	})
+);
+
+export const getSelectedIdsByType = atomFamily((type: NodeType) =>
+	atom(get => {
+		const nodeIds = get(nodesByTypeAtom).get(type);
+		const selectedNodeIds = get(selectedNodeIdsAtom);
+
+		const result: string[] = [];
+
+		nodeIds?.forEach(id => {
+			if (selectedNodeIds.has(id)) {
+				result.push(id);
+			}
+		});
+
+		return result;
+	})
+);
+
+export const hasSelectedNodeByType = atomFamily((type: NodeType) =>
+	atom(get => {
+		return get(getSelectedIdsByType(type)).length > 0;
+	})
+);
 
 export const hasMixedSelectedNodeTypes = atom(get => {
 	const selectedNodes = get(getSelectedNodes);
@@ -88,10 +121,15 @@ export const hasCopiedNodeStylesByKey = atomFamily((key: CopiedNodeStylesKey) =>
 	})
 );
 
-export const hasCopiedNodeStyles = atom(get => {
-	const copiedStyles = get(copiedNodeStylesAtom);
+export const isPasteStylesEnabled = atom(get => {
+	for (const type of NODE_TYPE_VALUES) {
+		const hasCopiedStyles = get(hasCopiedNodeStylesByKey(type));
+		const hasSelected = get(hasSelectedNodeByType(type));
 
-	return Object.values(copiedStyles).some(styles => styles !== null);
+		if (hasCopiedStyles && hasSelected) {
+			return true;
+		}
+	}
+
+	return false;
 });
- 
-

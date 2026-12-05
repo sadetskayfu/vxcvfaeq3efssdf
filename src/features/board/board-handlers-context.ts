@@ -4,8 +4,9 @@ import type Konva from 'konva';
 import type { SnappingController } from './modules/snapping';
 
 export type BoardHandlersContext = {
-	handleZoomIn: () => void;
-	handleZoomOut: () => void;
+	zoomIn: () => void;
+	zoomOut: () => void;
+	zoomReset: () => void;
 	handleStageDragPointerDown: (event: Konva.KonvaEventObject<PointerEvent>) => void;
 	handleFigureDrop: (event: React.DragEvent<Element>) => void;
 	snappingController: SnappingController

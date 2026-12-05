@@ -10,7 +10,7 @@ import { NodePaddingSchema } from './node-padding';
 import { NodePositionSchema } from './node-position';
 import { NodeRotationSchema } from './node-rotation';
 import { NodeStrokeSchema } from './node-stroke';
-import { NodeType } from './node-type';
+import { NODE_TYPE } from './node-type';
 
 export const FIGURE_TYPE_VALUES = [
 	'rect',
@@ -114,7 +114,7 @@ export const FigureNodeSchema = z.object({
 	...BaseNodeSchema.shape,
 	...NodePositionSchema.shape,
 	...NodeDimensionsSchema.shape,
-	type: z.literal(NodeType.Figure),
+	type: z.literal(NODE_TYPE.Figure),
 	subType: z.union(FIGURE_TYPE_VALUES.map(value => z.literal(value))),
 	rotation: NodeRotationSchema,
 	text: RichTextValueSchema,

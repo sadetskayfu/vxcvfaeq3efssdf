@@ -5,13 +5,13 @@ import { COLORS } from '@/shared/tokens/colors';
 import { useBoardContext } from '../board-context';
 import { boardStore } from '../store/board';
 import { drawingStore } from '../store/drawing';
-import { panStore } from '../store/pan';
 import { useCursorSvgDataUrls } from './use-cursor-svg-data-urls';
+import { stageStore } from '../store/stage';
 
 export function useBoardCursor() {
 	const boardMode = useAtomValue(boardStore.boardModeAtom);
 	const drawingMode = useAtomValue(drawingStore.drawingModeAtom);
-	const isStageDragging = useAtomValue(panStore.isStageDraggingAtom);
+	const isStageDragging = useAtomValue(stageStore.isStageDraggingAtom);
 
 	const { theme } = useTheme();
 	const { stageRef } = useBoardContext();

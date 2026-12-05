@@ -16,13 +16,22 @@ function Corner({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
 	);
 }
 
-export function Border({ className }: { className?: string }) {
+export function Border({
+	className,
+	visibleWhileFocus = true,
+	visibleWhileHover = true,
+	visibleWhileHighlighted = false,
+	alwaysVisible = false,
+}: Border.Props) {
 	return (
 		<span
-			aria-hidden='true'
+			aria-hidden="true"
 			className={cn(
-				`opacity-0 transition-opacity pointer-events-none 
-				group-not-data-disabled:group-hover:opacity-100 group-focus-visible:opacity-100`,
+				`absolute w-full h-full left-0 top-0 opacity-0 transition-opacity pointer-events-none `,
+				visibleWhileFocus && 'group-focus-visible:opacity-100',
+				visibleWhileHover && 'group-not-data-disabled:group-hover:opacity-100',
+				visibleWhileHighlighted && 'group-not-data-disabled:group-data-highlighted:opacity-100',
+				alwaysVisible && 'opacity-100',
 				className
 			)}
 		>
@@ -32,4 +41,14 @@ export function Border({ className }: { className?: string }) {
 			<Corner corner="br" />
 		</span>
 	);
+}
+
+export namespace Border {
+	export type Props = {
+		className?: string;
+		visibleWhileFocus?: boolean;
+		visibleWhileHover?: boolean;
+		visibleWhileHighlighted?: boolean;
+		alwaysVisible?: boolean;
+	};
 }

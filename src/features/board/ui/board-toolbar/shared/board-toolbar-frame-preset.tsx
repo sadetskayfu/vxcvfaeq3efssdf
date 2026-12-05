@@ -22,12 +22,12 @@ export const BoardToolbarFramePreset = React.memo(function BoardToolbarFramePRes
 			variant={pressed ? 'ghost' : 'clear'}
 			color={pressed ? 'accent' : 'secondary'}
             size='3'
-			visibleBorder={pressed}
+			borderProps={{ alwaysVisible: pressed }}
 			onClick={() => setCreationFramePresetKey(presetKey)}
 		>
 			<Icon.Rectangle size={20} width={framePreset.width} height={framePreset.height} />
 			{framePreset.label}
-			<div className="ml-auto text-sm">
+			<div className="ml-auto text-sm text-neutral-400">
 				{framePreset.width}
 				{'\u00D7'}
 				{framePreset.height}&nbsp;{framePreset.unit}

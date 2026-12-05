@@ -1,29 +1,25 @@
 import * as React from 'react';
-import { useAtomValue, useSetAtom } from 'jotai';
+import { useSetAtom, useStore } from 'jotai';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { useWindowSize } from '@/shared/lib/window-size';
 import { roundTo } from '@/shared/utils';
 import { useBoardContext } from '../../board-context';
 import { MIN_NODE_SIZE, ROUNDING_DECIMALS } from '../../constants';
 import { boardStore } from '../../store/board';
 import { nodeCreationStore } from '../../store/node-creation';
-import { panStore } from '../../store/pan';
-import { zoomStore } from '../../store/zoom';
-import { getVisibleStageBounds } from '../../utils/get-visible-stage-bounds';
+import { stageStore } from '../../store/stage';
 import type { Dimensions, Position } from '../../types';
 
 export function useFigureDrop() {
-	const zoom = useAtomValue(zoomStore.zoomAtom);
-	const stagePosition = useAtomValue(panStore.stagePositionAtom);
-	const draggableFigureType = useAtomValue(nodeCreationStore.draggableFigureTypeAtom);
+	const store = useStore()
 	const createFigure = useSetAtom(nodeCreationStore.createFigure);
 	const setBoardMode = useSetAtom(boardStore.boardModeAtom);
-	const setOpenedBoardToolbarPopover = useSetAtom(boardStore.openedBoardToolbarPopover);
+	const setOpenedBoardToolbarPopover = useSetAtom(boardStore.openedBoardToolbarPopoverAtom);
 
-	const { windowWidth, windowHeight } = useWindowSize();
 	const { stageRef } = useBoardContext();
 
 	const handleDrop = useStableCallback((event: React.DragEvent) => {
+		const draggableFigureType = store.get(nodeCreationStore.draggableFigureTypeAtom)
+
 		if (draggableFigureType === null) {
 			return;
 		}
@@ -45,14 +41,7 @@ export function useFigureDrop() {
 			y: 0,
 		};
 
-		const visibleStageBounds = getVisibleStageBounds({
-			zoom,
-			stagePosition,
-			windowHeight,
-			windowWidth,
-		});
-
-		const size = visibleStageBounds.height / 5;
+		const size = store.get(stageStore.visibleStageBoundsAtom).height / 5;
 
 		nodeDimensions.width = size;
 		nodeDimensions.height = size;

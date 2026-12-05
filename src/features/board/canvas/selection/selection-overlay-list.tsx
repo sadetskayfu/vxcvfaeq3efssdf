@@ -3,15 +3,15 @@ import { useAtomValue } from 'jotai';
 import { useTheme } from '@/shared/lib/theme';
 import { COLORS } from '@/shared/tokens/colors';
 import { useBoardContext } from '../../board-context';
-import { nodeSelectionStore } from '../../store/node-selection';
 import { nodesStore } from '../../store/nodes';
 import { isNodeSupportsRotation } from '../../utils/nodes';
 import { SelectionLineOverlay } from './selection-line-overlay';
 import { SelectionOverlay } from './selection-overlay';
+import { selectionStore } from '../../store/selection';
 
 export const SelectionOverlayList = React.memo(function SelectionOverlayList() {
 	const selectedNodes = useAtomValue(nodesStore.getSelectedNodes);
-	const candidateNodes = useAtomValue(nodeSelectionStore.getCandidateNodes);
+	const candidateNodes = useAtomValue(selectionStore.getCandidateNodes);
 
 	const nodes = candidateNodes.length > 0 ? candidateNodes : selectedNodes;
 

@@ -1,8 +1,9 @@
-export { type MyNode, type NodeByType } from './nodes';
+export { type MyNode, type NodeByType, type NodesById } from './nodes';
 export { type NodeType } from './node-type';
 export { type FigureType, type FigureNode, FIGURE_TYPE_VALUES } from './figure-node';
 export { type LineNode, type LineNodePoint, LINE_NODE_HEAD_VALUES } from './line-node';
 export { type FrameNode } from './frame-node';
+export { type SectionNode } from './section-node';
 export { type ImageNode } from './image-node';
 export { type DrawnLineNode } from './drawn-line-node';
 export { type TextNode } from './text-node';

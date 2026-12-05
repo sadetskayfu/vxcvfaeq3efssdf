@@ -1,42 +1,32 @@
 import * as React from 'react';
 import { animate, motionValue } from 'framer-motion';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useStore } from 'jotai';
 import { useBoardContext } from '@/features/board/board-context';
-import { useStableCallback } from '@/shared/hooks/use-stable-callback';
+import { isInsideElement } from '@/shared/utils';
+import { dragStore } from '../store/drag';
 import { nodeCreationStore } from '../store/node-creation';
-import { nodeSelectionStore } from '../store/node-selection';
-import { nodesStore } from '../store/nodes';
-import { panStore } from '../store/pan';
-import { zoomStore } from '../store/zoom';
+import { selectionStore } from '../store/selection';
+import { stageStore } from '../store/stage';
+import { transformerStore } from '../store/transformer';
 import type { Position } from '@/features/board/types';
 import type { AnimationPlaybackControls } from 'framer-motion';
-import { isInsideElement } from '@/shared/utils';
 
 function getNextStep(currentZoom: number, direction: 'in' | 'out'): number {
 	if (direction === 'in') {
-		for (const step of zoomStore.ZOOM_STEPS) {
+		for (const step of stageStore.ZOOM_STEPS) {
 			if (step > currentZoom) return step;
 		}
-		return zoomStore.MAX_ZOOM;
+		return stageStore.MAX_ZOOM;
 	} else {
-		for (let i = zoomStore.ZOOM_STEPS.length - 1; i >= 0; i--) {
-			if (zoomStore.ZOOM_STEPS[i] < currentZoom) return zoomStore.ZOOM_STEPS[i];
+		for (let i = stageStore.ZOOM_STEPS.length - 1; i >= 0; i--) {
+			if (stageStore.ZOOM_STEPS[i] < currentZoom) return stageStore.ZOOM_STEPS[i];
 		}
-		return zoomStore.MIN_ZOOM;
+		return stageStore.MIN_ZOOM;
 	}
 }
 
 export function useZoom({ onZoomStart }: { onZoomStart?: () => void }) {
-	const [zoom, setZoom] = useAtom(zoomStore.zoomAtom);
-	const setStagePosition = useSetAtom(panStore.stagePositionAtom);
-	const isStageDragging = useAtomValue(panStore.isStageDraggingAtom);
-
-	const isNodesDragging = useAtomValue(nodesStore.isNodesDraggingAtom);
-	const isNodesTransforming = useAtomValue(nodesStore.isNodesTransformingAtom);
-	const isNodeCreatingFromRect = useAtomValue(nodeCreationStore.isNodeCreatingFromRect);
-
-	const isSelecting = useAtomValue(nodeSelectionStore.isSelectingAtom);
-
+	const store = useStore();
 	const animationControlRef = React.useRef<AnimationPlaybackControls | null>(null);
 
 	const { stageRef, richTextEditorRef } = useBoardContext();
@@ -79,8 +69,8 @@ export function useZoom({ onZoomStart }: { onZoomStart?: () => void }) {
 					const newX = centerX - worldX * latestZoom;
 					const newY = centerY - worldY * latestZoom;
 
-					setStagePosition({ x: newX, y: newY });
-					setZoom(latestZoom);
+					store.set(stageStore.stagePositionAtom, { x: newX, y: newY });
+					store.set(stageStore.zoomAtom, latestZoom);
 				},
 				onComplete: () => {
 					animationControlRef.current = null;
@@ -92,118 +82,100 @@ export function useZoom({ onZoomStart }: { onZoomStart?: () => void }) {
 		[onZoomStart]
 	);
 
-	const handleZoomWheel = useStableCallback((event: WheelEvent) => {
-		const stage = stageRef.current;
+	const handleZoomWheel = React.useCallback(
+		(event: WheelEvent) => {
+			const stage = stageRef.current;
 
-		if (event.ctrlKey) {
-			return;
-		}
+			if (event.ctrlKey) {
+				return;
+			}
 
-		if (
-			!stage ||
-			isNodesDragging ||
-			isNodesTransforming ||
-			isNodeCreatingFromRect ||
-			isStageDragging ||
-			isSelecting
-		) {
-			return;
-		}
+			if (
+				!stage ||
+				store.get(dragStore.isNodesDraggingAtom) ||
+				store.get(transformerStore.isNodesTransformingAtom) ||
+				store.get(nodeCreationStore.isNodeCreatingFromRect) ||
+				store.get(stageStore.isStageDraggingAtom) ||
+				store.get(selectionStore.isSelectingAtom)
+			) {
+				return;
+			}
 
-		if (!(event.target instanceof HTMLCanvasElement) && !isInsideElement(event.target, richTextEditorRef)) {
-			return;
-		}
+			if (
+				!(event.target instanceof HTMLCanvasElement) &&
+				!isInsideElement(event.target, richTextEditorRef)
+			) {
+				return;
+			}
 
-		onZoomStart?.();
-		stopZoomAnimation();
+			onZoomStart?.();
+			stopZoomAnimation();
 
-		const pointer = stage.getPointerPosition();
+			const pointer = stage.getPointerPosition();
 
-		if (!pointer) {
-			return;
-		}
+			if (!pointer) {
+				return;
+			}
 
-		const mousePointTo = {
-			x: (pointer.x - stage.x()) / zoom,
-			y: (pointer.y - stage.y()) / zoom,
-		};
-		const direction = event.deltaY > 0 ? -1 : 1;
+			const zoom = store.get(stageStore.zoomAtom);
 
-		let newZoom =
-			direction > 0
-				? Math.ceil(zoom * zoomStore.ZOOM_FACTOR * 1000) / 1000
-				: Math.ceil((zoom / zoomStore.ZOOM_FACTOR) * 1000) / 1000;
+			const mousePointTo = {
+				x: (pointer.x - stage.x()) / zoom,
+				y: (pointer.y - stage.y()) / zoom,
+			};
+			const direction = event.deltaY > 0 ? -1 : 1;
 
-		newZoom = Math.max(zoomStore.MIN_ZOOM, Math.min(zoomStore.MAX_ZOOM, newZoom));
+			let newZoom =
+				direction > 0
+					? Math.ceil(zoom * stageStore.ZOOM_FACTOR * 1000) / 1000
+					: Math.ceil((zoom / stageStore.ZOOM_FACTOR) * 1000) / 1000;
 
-		const stagePosition: Position = {
-			x: pointer.x - mousePointTo.x * newZoom,
-			y: pointer.y - mousePointTo.y * newZoom,
-		};
+			newZoom = Math.max(stageStore.MIN_ZOOM, Math.min(stageStore.MAX_ZOOM, newZoom));
 
-		setZoom(newZoom);
-		setStagePosition(stagePosition);
-	});
+			const stagePosition: Position = {
+				x: pointer.x - mousePointTo.x * newZoom,
+				y: pointer.y - mousePointTo.y * newZoom,
+			};
 
-	const handleZoomOut = useStableCallback(() => {
-		if (zoom === zoomStore.MIN_ZOOM || animationControlRef.current) {
+			store.set(stageStore.zoomAtom, newZoom);
+			store.set(stageStore.stagePositionAtom, stagePosition);
+		},
+		[onZoomStart, startZoomAnimation]
+	);
+
+	const zoomOut = React.useCallback(() => {
+		const zoom = store.get(stageStore.zoomAtom);
+
+		if (zoom === stageStore.MIN_ZOOM || animationControlRef.current) {
 			return;
 		}
 
 		const targetZoom = getNextStep(zoom, 'out');
 
 		startZoomAnimation(targetZoom);
-	});
+	}, []);
 
-	const handleZoomIn = useStableCallback(() => {
-		if (zoom === zoomStore.MAX_ZOOM || animationControlRef.current) {
+	const zoomIn = React.useCallback(() => {
+		const zoom = store.get(stageStore.zoomAtom);
+
+		if (zoom === stageStore.MAX_ZOOM || animationControlRef.current) {
 			return;
 		}
 
 		const targetZoom = getNextStep(zoom, 'in');
 
 		startZoomAnimation(targetZoom);
-	});
+	}, [startZoomAnimation]);
 
-	const handleZoomReset = useStableCallback(() => {
-		if (zoom === zoomStore.DEFAULT_ZOOM || animationControlRef.current) {
+	const zoomReset = React.useCallback(() => {
+		const zoom = store.get(stageStore.zoomAtom);
+
+		if (zoom === stageStore.DEFAULT_ZOOM || animationControlRef.current) {
 			return;
 		}
 
-		startZoomAnimation(zoomStore.DEFAULT_ZOOM);
-	});
-
-	React.useEffect(() => {
-		const handleKeyDown = (event: KeyboardEvent) => {
-			const isCtrl = event.ctrlKey || event.metaKey;
-
-			if (!isCtrl) {
-				return;
-			}
-
-			switch (event.key) {
-				case '=':
-				case '+':
-					event.preventDefault();
-					handleZoomIn();
-					break;
-				case '-':
-					event.preventDefault();
-					handleZoomOut();
-					break;
-				case '0':
-					event.preventDefault();
-					handleZoomReset();
-					break;
-			}
-		};
-
-		document.addEventListener('keydown', handleKeyDown);
-
-		return () => {
-			document.removeEventListener('keydown', handleKeyDown);
-		};
-	}, [handleZoomIn, handleZoomOut, handleZoomReset]);
+		startZoomAnimation(stageStore.DEFAULT_ZOOM);
+	}, [startZoomAnimation]);
 
 	React.useEffect(() => {
 		document.addEventListener('wheel', handleZoomWheel);
@@ -213,5 +185,5 @@ export function useZoom({ onZoomStart }: { onZoomStart?: () => void }) {
 		};
 	}, [handleZoomWheel]);
 
-	return { handleZoomIn, handleZoomOut };
+	return { zoomOut, zoomIn, zoomReset };
 }

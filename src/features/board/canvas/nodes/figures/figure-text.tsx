@@ -31,7 +31,6 @@ export function FigureText({ id }: { id: string }) {
 	const node = useAtomValue(nodesStore.getNodeById(id));
 	const colorPresets = useAtomValue(colorPresetsStore.colorPresetsAtom);
 	const isEditing = useAtomValue(nodesStore.isNodeEditing(id));
-	//const forceUpdate = useAtomValue(transformerStore.forceUpdateOnTransform(id));
 
 	const isFigure = isFigureNode(node);
 

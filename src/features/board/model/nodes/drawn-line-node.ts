@@ -6,7 +6,7 @@ import { NodePositionSchema } from './node-position';
 import { NodeRotationSchema } from './node-rotation';
 import { NodeScale } from './node-scale';
 import { NodeStrokeSchema } from './node-stroke';
-import { NodeType } from './node-type';
+import { NODE_TYPE } from './node-type';
 
 export const DrawnLineNodeStylesSchema = z.object({
 	...NodeStrokeSchema.omit({ strokeColor: true }).shape,
@@ -18,7 +18,7 @@ export const DrawnLineNodeSchema = z.object({
 	...BaseNodeSchema.shape,
 	...NodePositionSchema.shape,
 	...NodeScale.shape,
-	type: z.literal(NodeType.DrawnLine),
+	type: z.literal(NODE_TYPE.DrawnLine),
 	points: z.array(z.array(z.number())),
 	rotation: NodeRotationSchema,
 	styles: DrawnLineNodeStylesSchema,

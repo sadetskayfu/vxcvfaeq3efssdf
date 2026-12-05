@@ -1,15 +1,16 @@
-import { useAtomValue, useSetAtom } from 'jotai';
+import { useSetAtom, useStore } from 'jotai';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
+import { boardStore } from '../store/board';
 import { nodesStore } from '../store/nodes';
-import { panStore } from '../store/pan';
+import { stageStore } from '../store/stage';
 import type { NodeType } from '../model/nodes';
 import type Konva from 'konva';
 
 export function useNodeClick() {
-	const selectedNodeIds = useAtomValue(nodesStore.selectedNodeIdsAtom);
-	const isStageWasDragged = useAtomValue(panStore.isStageWasDraggedAtom);
+	const store = useStore();
 	const selectNodes = useSetAtom(nodesStore.selectNodes);
 	const clearSelectedNodes = useSetAtom(nodesStore.clearSelectedNodes);
+	const setBoardContextMenuContentType = useSetAtom(boardStore.boardContextMenuContetTypeAtom);
 
 	const handleClick = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (event.evt.button === 0) {
@@ -17,9 +18,13 @@ export function useNodeClick() {
 			const nodeId = nodeRef.id();
 			const nodeType = nodeRef.name() as NodeType;
 
+			event.cancelBubble = true;
+
+			const isParent = nodeType === 'figure' || nodeType === 'section';
+
 			if (
-				nodeType === 'frame' &&
-				selectedNodeIds.size > 0 &&
+				isParent &&
+				store.get(nodesStore.selectedNodeIdsAtom).size > 0 &&
 				!event.evt.ctrlKey &&
 				!event.evt.shiftKey
 			) {
@@ -37,12 +42,14 @@ export function useNodeClick() {
 	});
 
 	const handlePointerUp = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (event.evt.button === 2 && !isStageWasDragged) {
+		if (event.evt.button === 2 && !store.get(stageStore.isStageWasDraggedAtom)) {
+			event.cancelBubble = true;
+
 			const nodeId = event.currentTarget.id();
 
 			if (nodeId) {
 				selectNodes(new Set([nodeId]), 'replace');
-				// open context menu
+				setBoardContextMenuContentType('nodes');
 			}
 		}
 	});

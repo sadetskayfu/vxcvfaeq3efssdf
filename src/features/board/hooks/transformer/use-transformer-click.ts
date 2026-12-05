@@ -1,18 +1,19 @@
-import { useAtomValue, useSetAtom } from 'jotai';
+import { useSetAtom, useStore } from 'jotai';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useBoardContext } from '../../board-context';
 import { nodesStore } from '../../store/nodes';
-import { panStore } from '../../store/pan';
+import { stageStore } from '../../store/stage';
 import { isKonvaGroup } from '../../utils/konva-nodes';
 import type { NodeType } from '../../model/nodes';
 import type Konva from 'konva';
+import { boardStore } from '../../store/board';
 
 export function useTransformerClick() {
-	const isStageWasStageDragged = useAtomValue(panStore.isStageWasDraggedAtom);
-	const selectedNodeIds = useAtomValue(nodesStore.selectedNodeIdsAtom);
+	const store = useStore()
 	const setNodeIdWhileEditing = useSetAtom(nodesStore.nodeIdWhileEditingAtom);
 	const clearSelectedNodes = useSetAtom(nodesStore.clearSelectedNodes);
 	const selectNodes = useSetAtom(nodesStore.selectNodes);
+	const setBoardContextMenuContentType = useSetAtom(boardStore.boardContextMenuContetTypeAtom)
 
 	const { stageRef, nodeRefs } = useBoardContext();
 
@@ -23,8 +24,8 @@ export function useTransformerClick() {
 	});
 
 	const handlePointerUp = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
-		if (event.evt.button === 2 && !isStageWasStageDragged) {
-			// open context menu
+		if (event.evt.button === 2 && !store.get(stageStore.isStageWasDraggedAtom)) {
+			setBoardContextMenuContentType('nodes')
 		}
 	});
 
@@ -61,6 +62,8 @@ export function useTransformerClick() {
 			return;
 		}
 
+		const selectedNodeIds = store.get(nodesStore.selectedNodeIdsAtom)
+
 		if (
 			selectedNodeIds.size === 1 &&
 			selectedNodeIds.has(nodeId) &&
@@ -70,7 +73,7 @@ export function useTransformerClick() {
 			if (nodeType === 'text' || nodeType === 'figure') {
 				setNodeIdWhileEditing(nodeId);
 			}
-			if (nodeType === 'frame') {
+			if (nodeType === 'frame' || nodeType === 'section') {
 				clearSelectedNodes();
 			}
 		} else {

@@ -4,7 +4,7 @@ import { NodeColorSchema } from './node-color';
 import { NodeOpacitySchema } from './node-opacity';
 import { NodePositionSchema } from './node-position';
 import { NodeStrokeSchema } from './node-stroke';
-import { NodeType } from './node-type';
+import { NODE_TYPE } from './node-type';
 
 export const LINE_NODE_HEAD_VALUES = ['void', 'arrow', 'circle', 'square'] as const;
 
@@ -19,7 +19,7 @@ export const LineNodeStylesSchema = z.object({
 
 export const LineNodeSchema = z.object({
 	...BaseNodeSchema.shape,
-	type: z.literal(NodeType.Line),
+	type: z.literal(NODE_TYPE.Line),
 	points: z.array(z.object({ ...NodePositionSchema.shape, touched: z.boolean() })),
 	styles: LineNodeStylesSchema,
 });

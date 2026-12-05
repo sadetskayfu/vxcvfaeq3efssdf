@@ -5,7 +5,7 @@ import { NodeDimensionsSchema } from './node-dimensions';
 import { NodeOpacitySchema } from './node-opacity';
 import { NodePositionSchema } from './node-position';
 import { NodeRotationSchema } from './node-rotation';
-import { NodeType } from './node-type';
+import { NODE_TYPE } from './node-type';
 
 export const ImageNodeStylesSchema = z.object({
 	cornerRadius: NodeCornerRadiusSchema,
@@ -16,7 +16,7 @@ export const ImageNodeSchema = z.object({
 	...BaseNodeSchema.shape,
 	...NodePositionSchema.shape,
 	...NodeDimensionsSchema.shape,
-	type: z.literal(NodeType.Image),
+	type: z.literal(NODE_TYPE.Image),
 	rotation: NodeRotationSchema,
 	assetId: z.string().optional(),
 	src: z.string().optional(),

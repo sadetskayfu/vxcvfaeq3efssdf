@@ -26,6 +26,7 @@ export const createFrame = atom(
 			parentId: null,
 			type: 'frame',
 			locked: false,
+			visible: true,
 			styles: { ...defaultStyles },
 			...params,
 		};
@@ -56,6 +57,7 @@ export const createImage = atom(
 			type: 'image',
 			rotation: 0,
 			locked: false,
+			visible: true,
 			styles: {
 				opacity: 1,
 				cornerRadius: [0, 0, 0, 0],
@@ -84,6 +86,7 @@ export const createFigure = atom(
 			type: 'figure',
 			rotation: 0,
 			locked: false,
+			visible: true,
 			text: [{ type: 'paragraph', children: [{ text: '' }] }],
 			styles: { ...defaultStyles },
 			...params,
@@ -104,6 +107,7 @@ export const createLine = atom(null, (get, set, points: LineNodePoint[]) => {
 		type: 'line',
 		points: points,
 		locked: false,
+		visible: true,
 		styles: { ...defaultStyles },
 	};
 
@@ -123,6 +127,7 @@ export const createText = atom(
 			type: 'text',
 			rotation: 0,
 			locked: false,
+			visible: true,
 			text: [{ type: 'paragraph', children: [{ text: 'Text' }] }],
 			styles: { ...defaultStyles },
 			...params,

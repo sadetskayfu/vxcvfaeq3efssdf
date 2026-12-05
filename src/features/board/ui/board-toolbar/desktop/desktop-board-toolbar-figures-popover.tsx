@@ -23,7 +23,7 @@ export function DesktopBoardToolbarFiguresPopover({
 	const isOpen = useAtomValue(boardStore.isBoardToolbarPopoverOpen('figures'));
 	const boardMode = useAtomValue(boardStore.boardModeAtom);
 	const toggleBoardMode = useSetAtom(boardStore.toggleBoardMode);
-	const setOpenedPopover = useSetAtom(boardStore.openedBoardToolbarPopover);
+	const setOpenedPopover = useSetAtom(boardStore.openedBoardToolbarPopoverAtom);
 
 	const isActive = isOpen || boardMode === 'figure-creation';
 

@@ -6,7 +6,7 @@ import { NodeFontSchema } from './node-font';
 import { NodeOpacitySchema } from './node-opacity';
 import { NodePositionSchema } from './node-position';
 import { NodeRotationSchema } from './node-rotation';
-import { NodeType } from './node-type';
+import { NODE_TYPE } from './node-type';
 
 export const TextNodeStylesSchema = z.object({
 	...NodeFontSchema.omit({ textAlignY: true }).shape,
@@ -16,7 +16,7 @@ export const TextNodeStylesSchema = z.object({
 export const TextNodeSchema = z.object({
 	...BaseNodeSchema.shape,
 	...NodePositionSchema.shape,
-	type: z.literal(NodeType.Text),
+	type: z.literal(NODE_TYPE.Text),
 	width: NodeWidthSchema,
 	rotation: NodeRotationSchema,
 	text: RichTextValueSchema,

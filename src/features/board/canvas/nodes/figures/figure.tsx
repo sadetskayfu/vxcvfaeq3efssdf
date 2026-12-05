@@ -11,12 +11,11 @@ import { figureSceneFunc } from './figure-scene-func';
 import { FigureText } from './figure-text';
 import { getFigurePathBuilder } from './path';
 import type { NodeProps } from '../node-props';
-import { transformerStore } from '@/features/board/store/transformer';
+import type { Shape } from 'konva/lib/Shape';
 
 export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProps) {
+	const contentRef = React.useRef<Shape>(null);
 	const node = useAtomValue(nodesStore.getNodeById(id));
-
-	useAtomValue(transformerStore.forceNodeRerenderOnTransformResizing(id));
 
 	const isFigure = isFigureNode(node);
 
@@ -27,11 +26,7 @@ export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProp
 		colorPresetsStore.getColorCssStringByIndex(isFigure ? node.styles.strokeColor : null)
 	);
 
-	const { setNodeRef, nodeRefs } = useBoardContext();
-
-	const nodeRef = nodeRefs.current.get(id);
-	const scaleX = nodeRef ? nodeRef.scaleX() : 1;
-	const scaleY = nodeRef ? nodeRef.scaleY() : 1;
+	const { setNodeRef } = useBoardContext();
 
 	if (!isFigure) {
 		return null;
@@ -49,15 +44,28 @@ export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProp
 			rotation={node.rotation}
 			opacity={node.styles.opacity}
 			draggable={true}
+			onTransform={event => {
+				const target = event.target;
+				const scaleX = target.scaleX();
+				const scaleY = target.scaleY();
+
+				contentRef.current?.setAttrs({
+					scaleX: 1 / scaleX,
+					scaleY: 1 / scaleY,
+					width: node.width * scaleX,
+					height: node.height * scaleY,
+				});
+			}}
+			onTransformEnd={() => {
+				contentRef.current?.setAttrs({ scaleX: 1, scaleY: 1 });
+			}}
 			{...otherProps}
 		>
 			<KonvaShape
-				id={`${id}__shape`}
+				ref={contentRef}
 				name={node.type}
-				width={node.width * scaleX}
-				height={node.height * scaleY}
-				scaleX={1 / scaleX}
-				scaleY={1 / scaleY}
+				width={node.width}
+				height={node.height}
 				sceneFunc={(context, shape) =>
 					figureSceneFunc(context, shape, pathBuilder, {
 						strokeEnabled: node.styles.strokeColor !== null,

@@ -1,19 +1,19 @@
 import * as React from 'react';
 import { Line } from 'react-konva';
-import type { Node, NodeConfig } from 'konva/lib/Node';
 import type { Point } from '../../types';
+import type { Node, NodeConfig } from 'konva/lib/Node';
 
 export const SelectionLineOverlay = React.memo(function SelectionLineOverlay({
 	id,
 	setRef,
 	points,
 	strokeColor,
-    strokeWidth,
+	strokeWidth,
 }: {
 	id: string;
 	points: Point[];
 	strokeColor: string;
-    strokeWidth: number
+	strokeWidth: number;
 	setRef: (nodeId: string, node: Node<NodeConfig> | null) => void;
 }) {
 	return (

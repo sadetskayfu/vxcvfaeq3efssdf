@@ -4,9 +4,9 @@ export const BoardGridVariants = ['hidden', 'lines', 'dots'] as const;
 
 export const BoardSettingsSchema = z.object({
 	gridVariant: z.literal(BoardGridVariants),
+	snapToPixel: z.boolean(),
 	snapToGrid: z.boolean(),
 	snapToObject: z.boolean(),
-	showGuidelines: z.boolean(),
 	showMap: z.boolean(),
 });
 
@@ -22,3 +22,4 @@ export type BoardMode =
 	| 'drawing';
 
 export type BoardToolbarPopoverType = 'figures' | 'frames'
+export type BoardContextMenuContentType = 'board' | 'nodes'

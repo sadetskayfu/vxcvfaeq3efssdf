@@ -112,8 +112,7 @@ export function createSnappingController(options: () => SnappingOptions) {
 
 	const clear = () => guideStore.set([]);
 
-	/** Повесить на Stage: запоминает точку нажатия и позиции узлов до начала drag. */
-	function onPointerDown() {
+	function init() {
 		press = pointer();
 		startPositions = new Map();
 		move = null;
@@ -451,13 +450,13 @@ export function createSnappingController(options: () => SnappingOptions) {
 
 	return {
 		guideStore,
-		onPointerDown,
+		init,
+		clear,
 		drag: { start: startMove, move: moveNodes, end: endMove },
 		transformerProps: { anchorDragBoundFunc, onTransformStart, onTransformEnd },
 		vertices: { start: startVertices, move: moveVertices, end },
 		lineEnd: { start: startLineEnd, move: moveLineEnd, end },
 		point: { start: startPoint, move: movePoint, end },
-		clear,
 	};
 }
 

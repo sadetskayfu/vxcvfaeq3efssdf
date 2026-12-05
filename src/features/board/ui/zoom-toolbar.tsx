@@ -5,15 +5,15 @@ import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icons';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { useBoardHandlersContext } from '../board-handlers-context';
-import { zoomStore } from '../store/zoom';
 import { BOARD_SHORTCUTS } from '../board-shortcuts';
+import { stageStore } from '../store/stage';
 
 export const ZoomToolbar = React.memo(function ZoomToolbar() {
-	const zoom = useAtomValue(zoomStore.zoomAtom);
-	const isMaxZoom = useAtomValue(zoomStore.isMaxZoom);
-	const isMinZoom = useAtomValue(zoomStore.isMinZoom);
+	const zoom = useAtomValue(stageStore.zoomAtom);
+	const isMaxZoom = useAtomValue(stageStore.isMaxZoom);
+	const isMinZoom = useAtomValue(stageStore.isMinZoom);
 
-	const { handleZoomOut, handleZoomIn } = useBoardHandlersContext();
+	const { zoomIn, zoomOut } = useBoardHandlersContext();
 
 	const { t } = useTranslation();
 
@@ -26,7 +26,7 @@ export const ZoomToolbar = React.memo(function ZoomToolbar() {
 				<Button
 					aria-label={t('Zoom out')}
 					aria-keyshortcuts={BOARD_SHORTCUTS['zoom-out'].ariaKeyshortcuts}
-					onClick={handleZoomOut}
+					onClick={zoomOut}
 					disabled={isMinZoom}
 					iconButton
 				>
@@ -43,7 +43,7 @@ export const ZoomToolbar = React.memo(function ZoomToolbar() {
 				<Button
 					aria-label={t('Zoom in')}
 					aria-keyshortcuts={BOARD_SHORTCUTS['zoom-in'].ariaKeyshortcuts}
-					onClick={handleZoomIn}
+					onClick={zoomIn}
 					disabled={isMaxZoom}
 					iconButton
 				>

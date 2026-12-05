@@ -1,27 +1,22 @@
 import * as React from 'react';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtom, useSetAtom, useStore } from 'jotai';
 import { useBoardContext } from '@/features/board/board-context';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { useWindowSize } from '@/shared/lib/window-size';
 import { roundTo } from '@/shared/utils';
+import { useBoardHandlersContext } from '../../board-handlers-context';
 import { MIN_NODE_SIZE, ROUNDING_DECIMALS } from '../../constants';
 import { boardStore } from '../../store/board';
 import { nodeCreationStore } from '../../store/node-creation';
-import { panStore } from '../../store/pan';
-import { zoomStore } from '../../store/zoom';
-import { getVisibleStageBounds } from '../../utils/get-visible-stage-bounds';
-import { hasMinDragDistance } from '../../utils/has-min-drag-distance';
+import { stageStore } from '../../store/stage';
+import { hasMinDragDistance } from '../../utils/geometry/has-min-drag-distance';
 import type { Dimensions, Position } from '@/features/board/types';
 import type Konva from 'konva';
-import { useBoardHandlersContext } from '../../board-handlers-context';
 
 export function useFigureCreation() {
-	const zoom = useAtomValue(zoomStore.zoomAtom);
-	const stagePosition = useAtomValue(panStore.stagePositionAtom);
+	const store = useStore()
 	const [boardMode, setBoardMode] = useAtom(boardStore.boardModeAtom);
-	const creationFigureType = useAtomValue(nodeCreationStore.creationFigureTypeAtom);
-	const [creationRect, setCreationRect] = useAtom(nodeCreationStore.creationRectAtom);
-	const [isFigureCreatingFromRect, setIsFigureCreatingFromRect] = useAtom(
+	const setCreationRect = useSetAtom(nodeCreationStore.creationRectAtom);
+	const setIsFigureCreatingFromRect = useSetAtom(
 		nodeCreationStore.isFigureCreatingFromRectAtom
 	);
 	const createFigure = useSetAtom(nodeCreationStore.createFigure);
@@ -29,9 +24,7 @@ export function useFigureCreation() {
 	const [isCreating, setIsCreating] = React.useState<boolean>(false);
 
 	const { stageRef, invertPointToStage } = useBoardContext();
-	const { snappingController } = useBoardHandlersContext()
-
-	const { windowWidth, windowHeight } = useWindowSize();
+	const { snappingController } = useBoardHandlersContext();
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (event.evt.button !== 0 || boardMode !== 'figure-creation') {
@@ -44,7 +37,7 @@ export function useFigureCreation() {
 			return;
 		}
 
-		const point = snappingController.point.start(position, { space: 'screen' })
+		const point = snappingController.point.start(position, { space: 'screen' });
 
 		setCreationRect({
 			x1: point.x,
@@ -56,6 +49,8 @@ export function useFigureCreation() {
 	});
 
 	const handlePointerMove = useStableCallback((event: PointerEvent) => {
+		const creationRect = store.get(nodeCreationStore.creationRectAtom)
+
 		if (!isCreating || !creationRect) {
 			return;
 		}
@@ -66,7 +61,7 @@ export function useFigureCreation() {
 			return;
 		}
 
-		if (!isFigureCreatingFromRect) {
+		if (!store.get(nodeCreationStore.isFigureCreatingFromRectAtom)) {
 			if (
 				hasMinDragDistance(
 					{ x: creationRect.x1, y: creationRect.y1 },
@@ -92,12 +87,16 @@ export function useFigureCreation() {
 			};
 		};
 
-		const point = snappingController.point.move(position, { constrain: isSquare ? toSquare : undefined });
+		const point = snappingController.point.move(position, {
+			constrain: isSquare ? toSquare : undefined,
+		});
 
 		setCreationRect({ ...creationRect, x2: point.x, y2: point.y });
 	});
 
 	const handlePointerUp = useStableCallback(() => {
+		const creationRect = store.get(nodeCreationStore.creationRectAtom)
+
 		if (!isCreating || !creationRect) {
 			return;
 		}
@@ -117,16 +116,11 @@ export function useFigureCreation() {
 			y,
 		};
 
-		if (isFigureCreatingFromRect) {
+		if (store.get(nodeCreationStore.isFigureCreatingFromRectAtom)) {
 			nodeDimensions.width = Math.abs(endPoint.x - startPoint.x);
 			nodeDimensions.height = Math.abs(endPoint.y - startPoint.y);
 		} else {
-			const visibleStageBounds = getVisibleStageBounds({
-				zoom,
-				stagePosition,
-				windowHeight,
-				windowWidth,
-			});
+			const visibleStageBounds = store.get(stageStore.visibleStageBoundsAtom)
 
 			nodeDimensions.width = visibleStageBounds.height / 5;
 			nodeDimensions.height = visibleStageBounds.height / 5;
@@ -139,10 +133,10 @@ export function useFigureCreation() {
 			y: roundTo(nodePosition.y, ROUNDING_DECIMALS),
 			width: roundTo(Math.max(nodeDimensions.width, MIN_NODE_SIZE), ROUNDING_DECIMALS),
 			height: roundTo(Math.max(nodeDimensions.height, MIN_NODE_SIZE), ROUNDING_DECIMALS),
-			subType: creationFigureType,
+			subType: store.get(nodeCreationStore.creationFigureTypeAtom),
 		});
 
-		snappingController.point.end()
+		snappingController.point.end();
 		setIsCreating(false);
 		setIsFigureCreatingFromRect(false);
 		setCreationRect(null);
@@ -154,7 +148,7 @@ export function useFigureCreation() {
 			setIsCreating(false);
 			setIsFigureCreatingFromRect(false);
 			setCreationRect(null);
-			snappingController.point.end()
+			snappingController.point.end();
 		}
 	}, [boardMode, isCreating]);
 

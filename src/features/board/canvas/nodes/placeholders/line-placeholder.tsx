@@ -2,8 +2,8 @@ import { useAtomValue } from 'jotai';
 import { Arrow } from 'react-konva';
 import { nodeCreationStore } from '@/features/board/store/node-creation';
 import { nodesStore } from '@/features/board/store/nodes';
-import { zoomStore } from '@/features/board/store/zoom';
 import { getNodeLineDash } from '../get-node-line-dash';
+import { stageStore } from '@/features/board/store/stage';
 
 export function LinePlaceholder({
 	fillColor,
@@ -13,7 +13,7 @@ export function LinePlaceholder({
 	strokeColor: string;
 }) {
 	const creationRect = useAtomValue(nodeCreationStore.creationRectAtom);
-	const zoom = useAtomValue(zoomStore.zoomAtom);
+	const zoom = useAtomValue(stageStore.zoomAtom);
 	const defaultLineStyles = useAtomValue(nodesStore.getDefaultNodeStylesByKey('line'));
 
 	if (!creationRect) {
