@@ -1,20 +1,19 @@
 import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react-swc';
-import { defineConfig, transformWithEsbuild } from 'vite';
+import { defineConfig, transformWithOxc } from 'vite';
 import type { Plugin } from 'vite';
 
 function inlineScript({ placeholder, path }: { placeholder: string; path: string }): Plugin {
 	return {
 		name: `inline-script:${path}`,
 		async transformIndexHtml(html) {
-			const { code } = await transformWithEsbuild(readFileSync(path, 'utf-8'), path, {
-				loader: 'ts',
-				minify: true,
+			const { code } = await transformWithOxc(readFileSync(path, 'utf-8'), path, {
+				lang: 'ts',
 				target: 'es2017',
 			});
 
-			return html.replace(placeholder, `<script>${code}</script>`);
+			return html.replace(placeholder, `<script type="module">${code}</script>`);
 		},
 	};
 }
@@ -37,7 +36,16 @@ export default defineConfig(({ mode }) => ({
 			'@': '/src',
 		},
 	},
-	esbuild: {
-		drop: mode === 'production' ? ['console', 'debugger'] : [],
+	build: {
+		rolldownOptions: {
+			output: {
+				minify: {
+					compress: {
+						dropConsole: mode === 'production',
+						dropDebugger: mode === 'production',
+					},
+				},
+			},
+		},
 	},
 }));

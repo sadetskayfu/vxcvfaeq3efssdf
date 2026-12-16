@@ -21,6 +21,7 @@ export function BoardSelect() {
 
 	const activeBoardName = useAtomValue(myBoardsStore.getActiveBoardName);
 	const createBoard = useSetAtom(myBoardsStore.createBoard);
+	const duplicateBoard = useSetAtom(myBoardsStore.duplicateBoard)
 
 	const { t } = useTranslation();
 
@@ -105,11 +106,11 @@ export function BoardSelect() {
 					open={duplicateDialogOpen}
 					setOpen={setDuplicateDialogOpen}
 					initialBoardName={initialBoardNameRef.current || ''}
-					onCreate={() => {
+					onCreate={(boardName) => {
 						const boardId = boardIdRef.current;
 
 						if (boardId) {
-							//duplicateBoard(boardId, boardName);
+							duplicateBoard(boardId, boardName);
 							closeRootDialog();
 						}
 					}}
