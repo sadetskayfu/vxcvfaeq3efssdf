@@ -2,8 +2,6 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { Layer, Stage } from 'react-konva';
 import { useBoardContext } from '../board-context';
 import { useBoardHandlersContext } from '../board-handlers-context';
-import { useFigureCreation, useFrameCreation, useLineCreation } from '../hooks/node-creation';
-import { useSelectionRect } from '../hooks/use-selection-rect';
 import { SnapGuides } from '../modules/snapping';
 import { boardStore } from '../store/board';
 import { boardModeAtom } from '../store/board/state';
@@ -11,9 +9,12 @@ import { nodesStore } from '../store/nodes';
 import { stageStore } from '../store/stage';
 import { DropHighlight } from './drop-highlight';
 import { Grid } from './grid';
-import { NodeList } from './node-list';
-import { SelectionOverlayList } from './selection';
+import { LinePointsEditor } from './line-points-editor';
+import { NodeList, useFigureCreation, useFrameCreation, useLineCreation } from './nodes';
+import { SelectionOverlayList, useSelectionRect } from './selection';
 import { Transformer, TransformerRotationBadge, TransformerSizeBadge } from './transformer';
+import { TOKENS } from '@/shared/tokens';
+import { useTheme } from '@/shared/lib/theme';
 
 export function MainStage() {
 	const boardMode = useAtomValue(boardModeAtom);
@@ -24,12 +25,14 @@ export function MainStage() {
 	const clearSelectedNodes = useSetAtom(nodesStore.clearSelectedNodes);
 	const setBoardContextMenuContentType = useSetAtom(boardStore.boardContextMenuContetTypeAtom);
 
-	const { stageRef, nodesLayerRef } = useBoardContext();
-	const { handleStageDragPointerDown, snappingController } = useBoardHandlersContext();
+	const { stageRef, nodesLayerRef, handleStageDragPointerDown } = useBoardContext();
+	const { snappingController } = useBoardHandlersContext();
 	const { handleFigureCreationPointerDown } = useFigureCreation();
 	const { handleLineCreationPointerDown } = useLineCreation();
-	const { handleFrameCreationPointerClick } = useFrameCreation()
+	const { handleFrameCreationPointerClick } = useFrameCreation();
 	const { handleSelectionRectPointerDown } = useSelectionRect();
+
+	const { theme } = useTheme()
 
 	return (
 		<Stage
@@ -48,7 +51,7 @@ export function MainStage() {
 				handleStageDragPointerDown(event);
 				handleFigureCreationPointerDown(event);
 				handleLineCreationPointerDown(event);
-				handleFrameCreationPointerClick(event)
+				handleFrameCreationPointerClick(event);
 
 				if (
 					event.evt.button === 0 &&
@@ -82,11 +85,19 @@ export function MainStage() {
 				<Transformer />
 				<TransformerSizeBadge />
 				<TransformerRotationBadge />
+				<LinePointsEditor />
 				<SnapGuides
 					store={snappingController.guideStore}
 					scale={zoom}
 					x={stagePosition.x}
 					y={stagePosition.y}
+					cornerRadius={4}
+					fillColor={TOKENS.Colors.Accent_500}
+					textColor={TOKENS.Colors.Neutral_950}
+					fontFamily={TOKENS.FontFamily.Base}
+					fontSize={TOKENS.FontSize.Md}
+					fontStyle={TOKENS.FontWeight.Regular}
+					guideColor={theme === 'dark' ? TOKENS.Colors.White : TOKENS.Colors.Neutral_950}
 				/>
 			</Layer>
 		</Stage>

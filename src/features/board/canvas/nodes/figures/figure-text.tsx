@@ -1,15 +1,17 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { useBoardContext } from '@/features/board/board-context';
-import { RichText } from '../rich-text';
-import { serializeText } from '@/shared/ui/editable';
-import type { FigureNode } from '@/features/board/model/nodes';
-import { nodesStore } from '@/features/board/store/nodes';
 import { colorPresetsStore } from '@/features/board/store/color-presets';
-import { isFigureNode } from '@/features/board/utils/nodes';
+import { nodesStore } from '@/features/board/store/nodes';
 import { colorToCss } from '@/features/board/utils/colors';
+import { serializeText } from '@/shared/ui/editable';
+import { RichText } from '../rich-text';
+import type { FigureNode } from '@/features/board/model/nodes';
 
-function getFigureTextHtml(node: FigureNode, getColorCssByIndex: (index: number | null) => string | undefined) {
+function getFigureTextHtml(
+	node: FigureNode,
+	getColorCssByIndex: (index: number | null) => string | undefined
+) {
 	return `
         <div style="
             display: flex;
@@ -32,7 +34,7 @@ export function FigureText({ id }: { id: string }) {
 	const colorPresets = useAtomValue(colorPresetsStore.colorPresetsAtom);
 	const isEditing = useAtomValue(nodesStore.isNodeEditing(id));
 
-	const isFigure = isFigureNode(node);
+	const isFigure = node?.type === 'figure'
 
 	const { nodeRefs } = useBoardContext();
 
@@ -46,17 +48,20 @@ export function FigureText({ id }: { id: string }) {
 	const paddingY = isFigure ? node.styles.paddingY + node.styles.strokeWidth : 0;
 	const containerHeight = height - paddingY * 2;
 	const containerWidth = width - paddingX * 2;
-	const textAlignY = isFigure ? node.styles.textAlignY : 'middle'
+	const textAlignY = isFigure ? node.styles.textAlignY : 'middle';
 
-	const getColorCssByIndex = React.useCallback((index: number | null) => {
-		if (typeof index === 'number') {
-			const color = colorPresets[index]
+	const getColorCssByIndex = React.useCallback(
+		(index: number | null) => {
+			if (typeof index === 'number') {
+				const color = colorPresets[index];
 
-			return colorToCss(color)
-		}
+				return colorToCss(color);
+			}
 
-		return undefined;
-	}, [colorPresets])
+			return undefined;
+		},
+		[colorPresets]
+	);
 
 	const getOffsetY = React.useCallback(
 		(textHeight: number) => {

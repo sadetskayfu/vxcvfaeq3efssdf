@@ -15,12 +15,12 @@ export function Rectangle({
 
 	return (
 		<span
-			className="inline-flex justify-center items-center shrink-0"
+			className="inline-flex shrink-0 items-center justify-center"
 			style={{ width: size, height: size }}
 			aria-hidden="true"
 		>
 			<span
-				className="border border-current rounded-xs"
+				className="rounded-xs border border-current"
 				style={{ width: iconWidth, height: iconHeight }}
 			/>
 		</span>

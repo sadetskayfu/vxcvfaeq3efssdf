@@ -1,13 +1,10 @@
 import { UNMEASURED_SNAP_PX } from './constants';
 import {
-	type Affine,
-	type Point,
-	type Rect,
-	IDENTITY,
 	apply,
 	applyLinear,
 	centerX,
 	centerY,
+	IDENTITY,
 	invert,
 	isAxisAligned,
 	isIdentity,
@@ -19,8 +16,11 @@ import {
 	unionRect,
 } from './geometry';
 import { gridSnapLines } from './grids';
-import { type Guide, distanceLabel, guide, sameGuide } from './guide';
-import { type Scene, ancestors, boundsIn, parentOf, topLevelFrame, worldTransform } from './scene';
+import { distanceLabel, guide, sameGuide } from './guide';
+import { ancestors, boundsIn, parentOf, topLevelFrame, worldTransform } from './scene';
+import type { Affine, Point, Rect } from './geometry';
+import type { Guide } from './guide';
+import type { Scene } from './scene';
 
 /** Положение линии на одной оси и её протяжённость по другой. */
 export type Span = readonly [position: number, from: number, to: number];
@@ -80,7 +80,9 @@ export class Targets {
 		const to = invert(space);
 		const t = new Targets();
 		t.space = space;
-		const movingBoxes = moving.map(id => boundsIn(scene, id, to)).filter((b): b is Rect => b !== null);
+		const movingBoxes = moving
+			.map(id => boundsIn(scene, id, to))
+			.filter((b): b is Rect => b !== null);
 		t.moving = movingBoxes.length ? movingBoxes.reduce(unionRect) : null;
 
 		const parent = parentOf(scene, moving[0]);
@@ -91,7 +93,8 @@ export class Targets {
 
 		const movingSet = new Set(moving);
 		// коннектор, прикреплённый к перемещаемому узлу, перестраивается вместе с ним
-		const carried = (id: string) => movingSet.has(id) || ancestors(scene, id).some(a => movingSet.has(a));
+		const carried = (id: string) =>
+			movingSet.has(id) || ancestors(scene, id).some(a => movingSet.has(a));
 
 		for (const id of scene.children(parent)) {
 			const node = scene.node(id);
@@ -107,7 +110,11 @@ export class Targets {
 			const frame = topLevelFrame(scene, parent);
 			const box = frame === null ? null : boundsIn(scene, frame, to);
 			if (frame !== null && box) {
-				t.addGuides(scene.node(frame)?.guides ?? [], multiply(to, worldTransform(scene, frame)), box);
+				t.addGuides(
+					scene.node(frame)?.guides ?? [],
+					multiply(to, worldTransform(scene, frame)),
+					box
+				);
 			}
 		}
 		return t;
@@ -166,7 +173,11 @@ export class Targets {
 	}
 
 	/** Направляющие, отображённые матрицей `m`; span = null — через весь холст. */
-	private addGuides(guides: readonly { vertical: boolean; offset: number }[], m: Affine, span: Rect | null) {
+	private addGuides(
+		guides: readonly { vertical: boolean; offset: number }[],
+		m: Affine,
+		span: Rect | null
+	) {
 		for (const g of guides) {
 			const line = lineIn(m, g.vertical, g.offset);
 			if (!line) continue;
@@ -215,11 +226,19 @@ export class Targets {
 		const spans = boxSpans(r);
 		const s = this.snapSpans(spans.xs, spans.ys, threshold);
 		const d = applyLinear(this.space, { x: s.dx ?? 0, y: s.dy ?? 0 });
-		return { dx: d.x, dy: d.y, guides: this.toPage(s.guides), snapped: { x: s.dx !== null, y: s.dy !== null } };
+		return {
+			dx: d.x,
+			dy: d.y,
+			guides: this.toPage(s.guides),
+			snapped: { x: s.dx !== null, y: s.dy !== null },
+		};
 	}
 
 	/** Поправка к смещению `d` (координаты страницы): линии или равные интервалы, что ближе. */
-	snapMove(d: Point, threshold: number): { correction: Point; guides: Guide[]; snapped: SnappedAxes } {
+	snapMove(
+		d: Point,
+		threshold: number
+	): { correction: Point; guides: Guide[]; snapped: SnappedAxes } {
 		if (!this.moving) return { correction: { x: 0, y: 0 }, guides: [], snapped: NOTHING };
 
 		const r = offsetRect(this.moving, applyLinear(invert(this.space), d));
@@ -233,7 +252,11 @@ export class Targets {
 
 		const c = { x: dx ?? 0, y: dy ?? 0 };
 		const at = offsetRect(r, c);
-		const guides = [...this.guidesFor(at), ...this.spacingGuides(at, true), ...this.spacingGuides(at, false)];
+		const guides = [
+			...this.guidesFor(at),
+			...this.spacingGuides(at, true),
+			...this.spacingGuides(at, false),
+		];
 		return {
 			correction: applyLinear(this.space, c),
 			guides: this.toPage(guides),
@@ -265,21 +288,44 @@ export class Targets {
 
 		if (l && n && n.x0 - l.x1 > w) {
 			const x0 = (l.x1 + n.x0 - w) / 2;
-			out.push({ x0, gaps: [[l.x1, x0, mid(l, r)], [x0 + w, n.x0, mid(r, n)]] });
+			out.push({
+				x0,
+				gaps: [
+					[l.x1, x0, mid(l, r)],
+					[x0 + w, n.x0, mid(r, n)],
+				],
+			});
 		}
 		if (l && l2 && l.x0 > l2.x1) {
 			const x0 = l.x1 + (l.x0 - l2.x1);
-			out.push({ x0, gaps: [[l2.x1, l.x0, mid(l2, l)], [l.x1, x0, mid(l, r)]] });
+			out.push({
+				x0,
+				gaps: [
+					[l2.x1, l.x0, mid(l2, l)],
+					[l.x1, x0, mid(l, r)],
+				],
+			});
 		}
 		if (n && n2 && n2.x0 > n.x1) {
 			const x0 = n.x0 - (n2.x0 - n.x1) - w;
-			out.push({ x0, gaps: [[x0 + w, n.x0, mid(r, n)], [n.x1, n2.x0, mid(n, n2)]] });
+			out.push({
+				x0,
+				gaps: [
+					[x0 + w, n.x0, mid(r, n)],
+					[n.x1, n2.x0, mid(n, n2)],
+				],
+			});
 		}
-		return out.map(s => ({ shift: s.x0 - r.x0, gaps: s.gaps })).filter(s => Number.isFinite(s.shift));
+		return out
+			.map(s => ({ shift: s.x0 - r.x0, gaps: s.gaps }))
+			.filter(s => Number.isFinite(s.shift));
 	}
 
 	private equalSpacing(r: Rect, threshold: number, horizontal: boolean): number | null {
-		return nearest(this.spacings(r, horizontal).map(s => s.shift), threshold);
+		return nearest(
+			this.spacings(r, horizontal).map(s => s.shift),
+			threshold
+		);
 	}
 
 	private spacingGuides(r: Rect, horizontal: boolean): Guide[] {
@@ -324,7 +370,12 @@ export class Targets {
 	 * пропорций). Берётся ближайшая линия по любой из осей; если её нет, на узел сетки `grid`
 	 * ставится координата по преобладающей оси луча.
 	 */
-	snapAlongRay(origin: Point, point: Point, threshold: number, grid = 0): { point: Point; guides: Guide[] } {
+	snapAlongRay(
+		origin: Point,
+		point: Point,
+		threshold: number,
+		grid = 0
+	): { point: Point; guides: Guide[] } {
 		const to = invert(this.space);
 		const o = apply(to, origin);
 		const q = apply(to, point);
@@ -354,7 +405,12 @@ export class Targets {
 		const q = apply(invert(this.space), p);
 		const s = this.snapSpans([[q.x, q.y, q.y]], [[q.y, q.x, q.x]], threshold);
 		const d = applyLinear(this.space, { x: s.dx ?? 0, y: s.dy ?? 0 });
-		return { dx: d.x, dy: d.y, guides: this.toPage(s.guides), snapped: { x: s.dx !== null, y: s.dy !== null } };
+		return {
+			dx: d.x,
+			dy: d.y,
+			guides: this.toPage(s.guides),
+			snapped: { x: s.dx !== null, y: s.dy !== null },
+		};
 	}
 
 	private toPage(guides: Guide[]): Guide[] {
@@ -367,7 +423,10 @@ export class Targets {
 	}
 
 	/** Несколько точек сразу (вершины). null — по оси ничего не нашлось. */
-	snapPoints(points: readonly Point[], threshold: number): { dx: number | null; dy: number | null; guides: Guide[] } {
+	snapPoints(
+		points: readonly Point[],
+		threshold: number
+	): { dx: number | null; dy: number | null; guides: Guide[] } {
 		const result = this.snapSpans(
 			points.map((p): Span => [p.x, p.y, p.y]),
 			points.map((p): Span => [p.y, p.x, p.x]),
@@ -388,7 +447,8 @@ export class Targets {
 			for (const [line] of candidates) {
 				for (const [v] of values) {
 					const d = line - v;
-					if (Math.abs(d) <= threshold && (found === null || Math.abs(d) < Math.abs(found))) found = d;
+					if (Math.abs(d) <= threshold && (found === null || Math.abs(d) < Math.abs(found)))
+						found = d;
 				}
 			}
 			return found;
@@ -407,7 +467,10 @@ export class Targets {
 	/** Поправка по одной оси (в пространстве привязки). */
 	snapAxis(vertical: boolean, offset: number, threshold: number): number | null {
 		if (!Number.isFinite(offset) || !Number.isFinite(threshold) || threshold < 0) return null;
-		return nearest((vertical ? this.xs : this.ys).map(s => s[0] - offset), threshold);
+		return nearest(
+			(vertical ? this.xs : this.ys).map(s => s[0] - offset),
+			threshold
+		);
 	}
 
 	guidesFor(r: Rect): Guide[] {
@@ -444,7 +507,13 @@ export class Targets {
 }
 
 /** Привязка направляющей по её оси. Возвращает новый offset в координатах владельца или null. */
-export function snapGuide(scene: Scene, owner: string | null, vertical: boolean, offset: number, zoom: number): number | null {
+export function snapGuide(
+	scene: Scene,
+	owner: string | null,
+	vertical: boolean,
+	offset: number,
+	zoom: number
+): number | null {
 	const [a, b, c, d] = worldTransform(scene, owner);
 	const axis = vertical ? Math.hypot(a, b) : Math.hypot(c, d);
 	const threshold = UNMEASURED_SNAP_PX / (Math.max(zoom, 1e-6) * Math.max(axis, 1e-6));

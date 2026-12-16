@@ -18,7 +18,7 @@ export function BoardToolbarToggleButton({
 }) {
 	return (
 		<Tooltip
-			className="flex items-center gap-x-1 pr-1"
+			className="flex items-center gap-x-2 pr-1"
 			content={
 				<React.Fragment>
 					{label} <Key content={displayKeyshortcuts} />

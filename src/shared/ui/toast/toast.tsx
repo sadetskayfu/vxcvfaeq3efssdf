@@ -7,11 +7,7 @@ export function Toast({ className, severity, ...otherProps }: Toast.Props) {
 	return (
 		<BaseToast.Root
 			className={cn(
-				`toast group w-80 max-w-[calc(100vw-1rem)] absolute top-0 left-1/2 -translate-x-1/2 select-none
-                bg-neutral-950 border rounded-none
-                focus-visible:outlne-2 focus-visible:outline-white focus-visible:-outline-offset-1
-                data-[severity="success"]:text-green-400
-                data-[severity="error"]:text-red-400`,
+				`toast group focus-visible:outlne-2 absolute top-0 left-1/2 w-80 max-w-[calc(100vw-1rem)] -translate-x-1/2 rounded-none border bg-neutral-950 select-none focus-visible:-outline-offset-1 focus-visible:outline-white data-[severity="error"]:text-red-400 data-[severity="success"]:text-green-400`,
 				className
 			)}
 			swipeDirection={['up', 'right']}
@@ -20,11 +16,7 @@ export function Toast({ className, severity, ...otherProps }: Toast.Props) {
 		>
 			<BaseToast.Content
 				className={cn(
-					`px-4 py-3 overflow-hidden 
-                    transition-opacity duration-150 ease-out  
-                    data-behind:opacity-0 data-expanded:opacity-100
-                    group-data-[severity="success"]:bg-green-200/10
-                    group-data-[severity="error"]:bg-red-200/10`
+					`overflow-hidden px-4 py-3 transition-opacity duration-150 ease-out group-data-[severity="error"]:bg-red-200/10 group-data-[severity="success"]:bg-green-200/10 data-behind:opacity-0 data-expanded:opacity-100`
 				)}
 			>
 				<div className="flex items-center gap-x-4">
@@ -34,9 +26,7 @@ export function Toast({ className, severity, ...otherProps }: Toast.Props) {
 				</div>
 				<BaseToast.Description
 					className={cn(
-						`pl-9 mt-2 text-xs
-                        group-data-[severity="success"]:text-green-400/50
-                        group-data-[severity="error"]:text-red-400/50`
+						`mt-2 pl-9 text-xs group-data-[severity="error"]:text-red-400/50 group-data-[severity="success"]:text-green-400/50`
 					)}
 				/>
 			</BaseToast.Content>

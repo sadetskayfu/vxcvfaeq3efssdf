@@ -4,13 +4,7 @@ import { cn } from 'tailwind-variants';
 export function ToastViewport({ className, children, ...otherProps }: ToastViewport.Props) {
 	return (
 		<BaseToast.Portal>
-			<BaseToast.Viewport
-				className={cn(
-					'fixed top-5 w-full',
-					className
-				)}
-				{...otherProps}
-			>
+			<BaseToast.Viewport className={cn('fixed top-5 w-full', className)} {...otherProps}>
 				{children}
 			</BaseToast.Viewport>
 		</BaseToast.Portal>

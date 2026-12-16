@@ -1,8 +1,11 @@
 import { SNAP_PX, UNMEASURED_SNAP_PX } from './constants';
-import { type Affine, type Point, apply, invert, isAxisAligned, round } from './geometry';
+import { apply, invert, isAxisAligned, round } from './geometry';
+import { worldTransform } from './scene';
+import { snapGuide } from './targets';
+import type { Affine, Point } from './geometry';
 import type { Guide } from './guide';
-import { type Scene, worldTransform } from './scene';
-import { type Targets, snapGuide } from './targets';
+import type { Scene } from './scene';
+import type { Targets } from './targets';
 
 export type Modifiers = {
 	shift: boolean;
@@ -118,7 +121,10 @@ export type ResizeInput = {
 /** Объекты, затем сетка по свободным осям; линии — для итоговой точки. */
 function snapToObjectsAndGrid(targets: Targets | null, point: Point, zoom: number, grid: number) {
 	if (!targets) {
-		return { point: { x: round(point.x / grid) * grid, y: round(point.y / grid) * grid }, guides: [] as Guide[] };
+		return {
+			point: { x: round(point.x / grid) * grid, y: round(point.y / grid) * grid },
+			guides: [] as Guide[],
+		};
 	}
 	const s = targets.snapPoint(point, threshold(zoom));
 	const p = targets.roundPoint({ x: point.x + s.dx, y: point.y + s.dy }, grid, s.snapped);
@@ -127,7 +133,16 @@ function snapToObjectsAndGrid(targets: Targets | null, point: Point, zoom: numbe
 
 /** Привязка перетаскиваемой ручки ресайза (или конца линии). */
 export function snapResizePoint(input: ResizeInput): { point: Point; guides: Guide[] } {
-	const { targets, zoom, modifiers, settings, onlyBoards, upright, scaleTool = false, gridAlways = false } = input;
+	const {
+		targets,
+		zoom,
+		modifiers,
+		settings,
+		onlyBoards,
+		upright,
+		scaleTool = false,
+		gridAlways = false,
+	} = input;
 	const boards = !scaleTool && upright && onlyBoards;
 	const objects = objectsOn(settings, modifiers) ? targets : null;
 	const grid = !scaleTool && (upright || gridAlways) ? activeGridStep(settings, zoom) : 0;
@@ -153,12 +168,21 @@ export function snapResizePoint(input: ResizeInput): { point: Point; guides: Gui
  * Для ресайза нескольких фреймов: края рамки узла (в координатах родителя) ставятся на целые пиксели,
  * размер не меньше пикселя. Повёрнутые и масштабированные узлы не меняются.
  */
-export function onWholePixels(local: Affine, width: number, height: number): { transform: Affine; width: number; height: number } {
+export function onWholePixels(
+	local: Affine,
+	width: number,
+	height: number
+): { transform: Affine; width: number; height: number } {
 	const [a, b, c, d, e, f] = local;
-	if (!isAxisAligned(local) || Math.abs(Math.abs(a) - 1) > 1e-9 || Math.abs(Math.abs(d) - 1) > 1e-9) {
+	if (
+		!isAxisAligned(local) ||
+		Math.abs(Math.abs(a) - 1) > 1e-9 ||
+		Math.abs(Math.abs(d) - 1) > 1e-9
+	) {
 		return { transform: local, width, height };
 	}
-	const edges = (at: number, flip: boolean, length: number) => (flip ? [at - length, at] : [at, at + length]);
+	const edges = (at: number, flip: boolean, length: number) =>
+		flip ? [at - length, at] : [at, at + length];
 	let [x0, x1] = edges(e, a < 0, width);
 	let [y0, y1] = edges(f, d < 0, height);
 	x0 = round(x0);
@@ -226,7 +250,11 @@ export const ROTATION_SNAP_TOLERANCE = 7.5;
  * Центр вращения притягивается к углам, серединам сторон и центру рамки выделения.
  * null — вернуть центр по умолчанию.
  */
-export function snapRotationOrigin(corners: readonly [Point, Point, Point, Point], p: Point, zoom: number): Point | null {
+export function snapRotationOrigin(
+	corners: readonly [Point, Point, Point, Point],
+	p: Point,
+	zoom: number
+): Point | null {
 	const [a, b, c, d] = corners;
 	const mid = (u: Point, v: Point) => ({ x: (u.x + v.x) / 2, y: (u.y + v.y) / 2 });
 	const candidates = [a, b, c, d, mid(a, b), mid(b, c), mid(c, d), mid(d, a), mid(a, c)];
@@ -234,7 +262,10 @@ export function snapRotationOrigin(corners: readonly [Point, Point, Point, Point
 
 	candidates.forEach((q, index) => {
 		const distance = Math.hypot(q.x - p.x, q.y - p.y);
-		if (distance * Math.max(zoom, 1e-6) <= UNMEASURED_SNAP_PX && (!best || distance < best.distance)) {
+		if (
+			distance * Math.max(zoom, 1e-6) <= UNMEASURED_SNAP_PX &&
+			(!best || distance < best.distance)
+		) {
 			best = { index, distance };
 		}
 	});
@@ -262,7 +293,8 @@ export function rulerGuideOffset(input: RulerGuideInput): number | null {
 	const value = vertical ? local.x : local.y;
 	if (!Number.isFinite(value)) return null;
 
-	const snapped = moved && objectsOn(settings, modifiers) ? snapGuide(scene, owner, vertical, value, zoom) : null;
+	const snapped =
+		moved && objectsOn(settings, modifiers) ? snapGuide(scene, owner, vertical, value, zoom) : null;
 	if (snapped !== null) return snapped;
 	const grid = activeGridStep(settings, zoom);
 	if (grid) return round(value / grid) * grid;

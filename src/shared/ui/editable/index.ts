@@ -9,7 +9,8 @@ export { removeMarks } from './helpers/remove-marks';
 export { addMarks } from './helpers/add-marks';
 export { useActiveMark } from './helpers/use-active-mark';
 export {
-	EditableValueSchema as RichTextValueSchema,
-	type EditableValue as RichTextValue,
+	EditableValueSchema as TextSchema,
+	type EditableValue as TextValue,
+	INITIAL_EDITABLE_VALUE as INITIAL_TEXT,
 	FontStyleSchema,
 } from './editable-types';

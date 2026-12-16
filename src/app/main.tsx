@@ -5,16 +5,19 @@ import { ThemeProvider } from '@/shared/lib/theme';
 import { TranslationProvider } from '@/shared/lib/translation';
 import { WindowSizeProvider } from '@/shared/lib/window-size';
 import { App } from './app';
+import { ModiferKeysProvider } from '@/shared/lib/modifer-keys';
 
 createRoot(document.getElementById('root')!).render(
 	<TranslationProvider>
 		<ThemeProvider>
 			<WindowSizeProvider>
-					<CursorPositionProvider>
+				<CursorPositionProvider>
+					<ModiferKeysProvider>
 						<ToastProvider>
 							<App />
 						</ToastProvider>
-					</CursorPositionProvider>
+					</ModiferKeysProvider>
+				</CursorPositionProvider>
 			</WindowSizeProvider>
 		</ThemeProvider>
 	</TranslationProvider>

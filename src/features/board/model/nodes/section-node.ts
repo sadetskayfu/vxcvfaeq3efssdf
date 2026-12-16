@@ -1,17 +1,21 @@
 import z from 'zod';
 import { BaseNodeSchema } from './base-node';
-import { NodeOptionalColorSchema } from './node-color';
-import { NodeCornerRadiusSchema } from './node-corner-radius';
-import { NodeDimensionsSchema } from './node-dimensions';
-import { NodeOpacitySchema } from './node-opacity';
-import { NodePositionSchema } from './node-position';
-import { NodeStrokeSchema } from './node-stroke';
-import { NODE_TYPE } from './node-type';
+import {
+	NODE_TYPE,
+	NodeClippedSchema,
+	NodeCornerRadiusSchema,
+	NodeDimensionsSchema,
+	NodeOpacitySchema,
+	NodeOptionalColorSchema,
+	NodePositionSchema,
+	NodeStrokeSchema,
+} from './shared';
 
 export const SectionNodeStylesSchema = z.object({
 	fillColor: NodeOptionalColorSchema,
 	cornerRadius: NodeCornerRadiusSchema,
 	opacity: NodeOpacitySchema,
+	clipped: NodeClippedSchema,
 	...NodeStrokeSchema.shape,
 });
 
@@ -19,7 +23,7 @@ export const SectionNodeSchema = z.object({
 	...BaseNodeSchema.shape,
 	...NodePositionSchema.shape,
 	...NodeDimensionsSchema.shape,
-	type: z.literal(NODE_TYPE.Section),
+	type: z.literal(NODE_TYPE.Section).default('section').catch('section'),
 	styles: SectionNodeStylesSchema,
 });
 

@@ -2,8 +2,8 @@ export function omit<T extends object, K extends keyof T>(obj: T, keys: K[]): Om
 	const result = { ...obj };
 
 	for (const key of keys) {
-        delete result[key];
-    }
-    
+		delete result[key];
+	}
+
 	return result;
 }

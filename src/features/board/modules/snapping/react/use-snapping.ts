@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { type SnappingOptions, createSnappingController } from './controller';
+import { createSnappingController } from './controller';
+import type { SnappingOptions } from './controller';
 
 /** Возвращаемый объект и обработчики стабильны между рендерами. */
 export function useSnapping(options: SnappingOptions) {

@@ -1,1 +1,1 @@
-export { Line } from './line'
+export { Line } from './line';

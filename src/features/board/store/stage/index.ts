@@ -1,1 +1,1 @@
-export * as stageStore from './index.parts'
+export * as stageStore from './index.parts';

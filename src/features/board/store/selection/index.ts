@@ -1,1 +1,1 @@
-export * as selectionStore from './index.parts'
+export * as selectionStore from './index.parts';

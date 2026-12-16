@@ -1,4 +1,4 @@
-import { MAX_BOARD_NAME_LENGTH } from "../model";
+import { MAX_BOARD_NAME_LENGTH } from '../model';
 
 export function validateBoardName(name: string, isSubmit: boolean = false) {
 	if (isSubmit) {

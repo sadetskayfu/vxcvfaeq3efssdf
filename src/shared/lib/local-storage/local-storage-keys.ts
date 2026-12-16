@@ -9,4 +9,6 @@ export const LOCAL_STORAGE_KEYS = {
 	DefaultNodeStyles: 'default-node-styles',
 	DrawingPresets: 'drawing-presets',
 	ColorPresets: 'color-presets',
+	NodeCounter: 'node-counter',
+	Stage: 'stage',
 } as const;

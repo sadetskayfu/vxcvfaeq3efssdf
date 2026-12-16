@@ -1,35 +1,52 @@
+import { getRect, isLineIntersectsRect, isRectsIntersect } from '../geometry';
+import { flattenCurve, getPointsBounds } from '../geometry/points';
+import { getLineTension } from './get-line-tension';
+import { isContainerNode, isLineNode, isNodeSupportsRotation } from './is-node';
 import type { MyNode } from '../../model/nodes';
-import type { TreeOptions } from '../../modules/hierarchy';
+import type { Box, TreeOptions } from '../../modules/tree';
+import type { Rect } from '../../types';
+
+function transformRectToBox(rect: Rect): Box {
+	return { minX: rect.x, minY: rect.y, maxX: rect.x + rect.width, maxY: rect.y + rect.height };
+}
+
+function transformBoxToRect(box: Box): Rect {
+	return {
+		x: box.minX,
+		y: box.minY,
+		width: box.maxX - box.minX,
+		height: box.maxY - box.minY,
+	};
+}
 
 export const nodeTreeOptions: TreeOptions<MyNode> = {
-	kind: n => (n.type === 'frame' ? 'section' : 'leaf'),
-	localBox: n => {
-		if (n.type === 'line') {
-			const xs = n.points.map(p => p.x);
-			const ys = n.points.map(p => p.y);
-			return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+	getKind: node => (isContainerNode(node) ? 'section' : 'leaf'),
+	getLocalBox: node => {
+		if (isLineNode(node)) {
+			return transformRectToBox(getPointsBounds(node.points, getLineTension(node)));
 		}
-		const {
-			x,
-			y,
-			width,
-			height,
-			rotation = 0,
-		} = n as { x: number; y: number; width: number; height: number; rotation?: number };
-		const r = (rotation * Math.PI) / 180;
-		const c = Math.cos(r);
-		const s = Math.sin(r);
-		const pts = [
-			[0, 0],
-			[width, 0],
-			[width, height],
-			[0, height],
-		].map(([px, py]) => [x + px * c - py * s, y + px * s + py * c]);
-		return {
-			x0: Math.min(...pts.map(p => p[0])),
-			y0: Math.min(...pts.map(p => p[1])),
-			x1: Math.max(...pts.map(p => p[0])),
-			y1: Math.max(...pts.map(p => p[1])),
-		};
+
+		return transformRectToBox(
+			getRect({
+				x: node.x,
+				y: node.y,
+				width: node.width,
+				height: node.height,
+				rotation: isNodeSupportsRotation(node) ? node.rotation : 0,
+			})
+		);
+	},
+	intersectsLocalBox: (node, localBox, nodeLocalBox) => {
+		if (isLineNode(node)) {
+			const tension = getLineTension(node);
+			const points = tension === 0 ? node.points : flattenCurve(node.points, tension, 24);
+
+			return isLineIntersectsRect(
+				points.flatMap(point => [point.x, point.y]),
+				transformBoxToRect(localBox)
+			);
+		}
+
+		return isRectsIntersect(transformBoxToRect(localBox), transformBoxToRect(nodeLocalBox));
 	},
 };

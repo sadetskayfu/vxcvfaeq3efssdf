@@ -37,7 +37,7 @@ export function DesktopBoardToolbarFramesPopover({
 			}}
 		>
 			<Tooltip
-				className="flex items-center gap-x-1 pr-1"
+				className="flex items-center gap-x-2 pr-1"
 				side="right"
 				content={
 					<React.Fragment>
@@ -59,10 +59,10 @@ export function DesktopBoardToolbarFramesPopover({
 					<Icon.Frame />
 				</Popover.Trigger>
 			</Tooltip>
-			<Popover.Popup anchor={anchorRef} side="right" align="start" className="p-1">
-				<ScrollArea.Root className="h-154 max-h-[calc(100vh-2rem)]">
-					<ScrollArea.Viewport>
-						<ScrollArea.Content className="p-2 pr-7">
+			<Popover.Popup anchor={anchorRef} side="right" align="start" className="p-2">
+				<ScrollArea.Root className="h-163 max-h-[calc(100vh-1.25rem)]">
+					<ScrollArea.Viewport overflowShadow>
+						<ScrollArea.Content className="p-2 pr-8">
 							<BoardToolbarFramePresetList />
 						</ScrollArea.Content>
 					</ScrollArea.Viewport>

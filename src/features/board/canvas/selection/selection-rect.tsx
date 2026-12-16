@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useAtom } from 'jotai';
 import { Rect } from 'react-konva';
 import { useTheme } from '@/shared/lib/theme';
-import { COLORS } from '@/shared/tokens/colors';
+import { TOKENS } from '@/shared/tokens';
 import { selectionStore } from '../../store/selection';
 
 export const SelectionRect = React.memo(function SelectionRect() {
@@ -22,8 +22,8 @@ export const SelectionRect = React.memo(function SelectionRect() {
 			width={Math.abs(selectionRect.x2 - selectionRect.x1)}
 			height={Math.abs(selectionRect.y2 - selectionRect.y1)}
 			strokeScaleEnabled={false}
-			fill={theme === 'dark' ? COLORS['accent-500/10'] : COLORS['accent-700/10']}
-			stroke={theme === 'dark' ? COLORS['accent-500'] : COLORS['accent-700']}
+			fill={theme === 'dark' ? TOKENS.Colors.Accent_500_10 : TOKENS.Colors.Accent_700_10}
+			stroke={theme === 'dark' ? TOKENS.Colors.Accent_500 : TOKENS.Colors.Accent_700}
 			strokeWidth={2}
 		/>
 	);

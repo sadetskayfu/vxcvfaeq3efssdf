@@ -19,7 +19,11 @@ type Operation =
 	| 'paste-styles'
 	| 'zoom-in'
 	| 'zoom-out'
-	| 'zoom-reset';
+	| 'zoom-reset'
+	| 'toggle-lock'
+	| 'toggle-visibility'
+	| 'group-nodes'
+	| 'ungroup-nodes';
 
 export const BOARD_SHORTCUTS: Record<Operation, Shortcut> = {
 	selection: buildShortcut({ code: 'KeyV', meta: false, shift: false }),
@@ -40,4 +44,32 @@ export const BOARD_SHORTCUTS: Record<Operation, Shortcut> = {
 	'zoom-in': buildShortcut({ code: 'Equal', meta: true }),
 	'zoom-out': buildShortcut({ code: 'Minus', meta: true }),
 	'zoom-reset': buildShortcut({ code: 'Digit0', meta: true }),
+	'toggle-lock': buildShortcut({ code: 'KeyL', meta: true, shift: true }),
+	'toggle-visibility': buildShortcut({ code: 'KeyH', meta: true, shift: true }),
+	'group-nodes': buildShortcut({ code: 'KeyG', meta: true, shift: false }),
+	'ungroup-nodes': buildShortcut({ code: 'KeyG', meta: true, shift: true }),
 };
+
+export function isMultiSelectionModifer({
+	ctrlKey,
+	shiftKey,
+	metaKey,
+}: {
+	ctrlKey?: boolean;
+	shiftKey?: boolean;
+	metaKey?: boolean;
+}) {
+	return ctrlKey || shiftKey || metaKey;
+}
+
+export function isRotationSnapModifer({
+	ctrlKey,
+	shiftKey,
+	metaKey,
+}: {
+	ctrlKey?: boolean;
+	shiftKey?: boolean;
+	metaKey?: boolean;
+}) {
+	return ctrlKey || shiftKey || metaKey;
+}

@@ -1,4 +1,5 @@
 import z from 'zod';
+import { ConnectionLineNodeSchema } from './connection-line-node';
 import { DrawnLineNodeSchema } from './drawn-line-node';
 import { FigureNodeSchema } from './figure-node';
 import { FrameNodeSchema } from './frame-node';
@@ -6,11 +7,12 @@ import { ImageNodeSchema } from './image-node';
 import { LineNodeSchema } from './line-node';
 import { SectionNodeSchema } from './section-node';
 import { TextNodeSchema } from './text-node';
-import type { NodeType } from './node-type';
+import type { NodeType } from './shared';
 
 const NodeSchema = z.discriminatedUnion('type', [
 	FigureNodeSchema,
 	LineNodeSchema,
+	ConnectionLineNodeSchema,
 	FrameNodeSchema,
 	SectionNodeSchema,
 	DrawnLineNodeSchema,

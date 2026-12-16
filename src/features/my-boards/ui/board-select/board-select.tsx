@@ -3,12 +3,12 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { useTranslation } from '@/shared/lib/translation';
 import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
+import { myBoardsStore } from '../../store';
 import { CreateBoardDialog } from '../create-board-dialog';
 import { BoardSelectContext } from './board-select-context';
 import { DeleteBoardDialog } from './delete-board-dialog';
 import { ItemList } from './item-list';
 import { RenameBoardDialog } from './rename-board-dialog';
-import { myBoardsStore } from '../../store';
 
 export function BoardSelect() {
 	const [open, setOpen] = React.useState<boolean>(false);
@@ -72,22 +72,28 @@ export function BoardSelect() {
 	return (
 		<Dialog.Root open={open} onOpenChange={setOpen}>
 			<BoardSelectContext.Provider value={contextValue}>
-				<Dialog.Trigger render={<Button className="w-50 rounded-r-none" color="accent" variant="filled" size='4' />}>
-					<span className="font-bold truncate">{activeBoardName}</span>
+				<Dialog.Trigger
+					render={
+						<Button className="w-50 rounded-r-none" color="accent" variant="filled" size="4" />
+					}
+				>
+					<span className="truncate font-bold">{activeBoardName}</span>
 				</Dialog.Trigger>
-				<Dialog.Popup className="w-150" backdrop={true}>
+				<Dialog.Popup className="w-160" backdrop={true}>
 					<Dialog.Header>
 						<h2>{t('Your boards')}</h2>
 					</Dialog.Header>
-					<div className="flex flex-col gap-y-4 p-4">
-						<ItemList />
+					<ItemList />
+					<div className="p-4 mt-2">
 						<CreateBoardDialog
 							onCreate={boardName => {
 								createBoard(boardName);
 								closeRootDialog();
 							}}
 						>
-							<Dialog.Trigger render={<Button color="accent" variant="ghost" />}>
+							<Dialog.Trigger
+								render={<Button className="w-full" color="accent" variant="ghost" size="3" />}
+							>
 								{t('Add new board')}
 							</Dialog.Trigger>
 						</CreateBoardDialog>

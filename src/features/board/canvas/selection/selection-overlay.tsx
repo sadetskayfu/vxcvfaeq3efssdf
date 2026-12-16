@@ -20,7 +20,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay({
 	height: number;
 	rotation: number;
 	strokeColor: string;
-	strokeWidth: number
+	strokeWidth: number;
 	setRef: (nodeId: string, node: Node<NodeConfig> | null) => void;
 }) {
 	return (

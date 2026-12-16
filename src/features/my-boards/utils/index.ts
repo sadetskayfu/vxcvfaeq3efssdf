@@ -1,2 +1,2 @@
-export * from './validate-board-name'
-export * from './get-relative-time-label'
+export * from './validate-board-name';
+export * from './get-relative-time-label';

@@ -16,8 +16,8 @@ type CachedPath = {
 };
 
 export type FigurePathBuilderParams = {
-	cornerRadius?: [number, number, number, number]
-}
+	cornerRadius?: [number, number, number, number];
+};
 
 export type FigurePathBuilder = ((shape: Shape, params?: FigurePathBuilderParams) => Path2D) & {
 	/**
@@ -135,14 +135,7 @@ export function createFigurePathBuilder(svg: string): FigurePathBuilder {
 		const scaleY = height / viewBox.height;
 
 		context.beginPath();
-		drawSvgPath(
-			context,
-			pathData,
-			scaleX,
-			scaleY,
-			-viewBox.x * scaleX,
-			-viewBox.y * scaleY
-		);
+		drawSvgPath(context, pathData, scaleX, scaleY, -viewBox.x * scaleX, -viewBox.y * scaleY);
 	};
 
 	return builder;

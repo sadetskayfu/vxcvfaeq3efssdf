@@ -1,6 +1,9 @@
-import { type Point, type Rect, centerX, centerY } from './geometry';
-import { type Guide, distanceLabel, guide } from './guide';
-import { type Scene, boundsIn } from './scene';
+import { centerX, centerY } from './geometry';
+import { distanceLabel, guide } from './guide';
+import { boundsIn } from './scene';
+import type { Point, Rect } from './geometry';
+import type { Guide } from './guide';
+import type { Scene } from './scene';
 
 const EPS = 1e-6;
 const MAX_BOXES = 512;
@@ -11,7 +14,10 @@ function measured(out: Guide[], a: Point, b: Point) {
 }
 
 const contains = (outer: Rect, inner: Rect) =>
-	outer.x0 <= inner.x0 + EPS && outer.y0 <= inner.y0 + EPS && outer.x1 >= inner.x1 - EPS && outer.y1 >= inner.y1 - EPS;
+	outer.x0 <= inner.x0 + EPS &&
+	outer.y0 <= inner.y0 + EPS &&
+	outer.x1 >= inner.x1 - EPS &&
+	outer.y1 >= inner.y1 - EPS;
 
 function overlapMid(a0: number, a1: number, b0: number, b1: number): number | null {
 	const lo = Math.max(a0, b0);
@@ -22,14 +28,22 @@ function overlapMid(a0: number, a1: number, b0: number, b1: number): number | nu
 function siblingBoxes(scene: Scene, parent: string | null, exclude: readonly string[]): Rect[] {
 	return scene
 		.children(parent)
-		.filter(id => !exclude.includes(id) && scene.node(id) !== undefined && scene.node(id)?.visible !== false)
+		.filter(
+			id =>
+				!exclude.includes(id) && scene.node(id) !== undefined && scene.node(id)?.visible !== false
+		)
 		.slice(0, MAX_BOXES)
 		.map(id => boundsIn(scene, id))
 		.filter((b): b is Rect => b !== null);
 }
 
 /** Alt при перетаскивании: расстояния до ближайшего соседа с каждой стороны или до края фрейма. */
-export function neighbours(scene: Scene, parent: string | null, exclude: readonly string[], a: Rect): Guide[] {
+export function neighbours(
+	scene: Scene,
+	parent: string | null,
+	exclude: readonly string[],
+	a: Rect
+): Guide[] {
 	const out: Guide[] = [];
 	if (![a.x0, a.y0, a.x1, a.y1].every(Number.isFinite)) return out;
 
@@ -39,11 +53,13 @@ export function neighbours(scene: Scene, parent: string | null, exclude: readonl
 	for (let side = 0; side < 4; side++) {
 		let hit: { edge: number; mid: number; distance: number } | null = null;
 		for (const b of boxes) {
-			const mid = side < 2 ? overlapMid(a.y0, a.y1, b.y0, b.y1) : overlapMid(a.x0, a.x1, b.x0, b.x1);
+			const mid =
+				side < 2 ? overlapMid(a.y0, a.y1, b.y0, b.y1) : overlapMid(a.x0, a.x1, b.x0, b.x1);
 			if (mid === null) continue;
 			const edge = [b.x1, b.x0, b.y1, b.y0][side];
 			const distance = [a.x0 - b.x1, b.x0 - a.x1, a.y0 - b.y1, b.y0 - a.y1][side];
-			if (distance >= -EPS && (hit === null || distance < hit.distance)) hit = { edge, mid, distance };
+			if (distance >= -EPS && (hit === null || distance < hit.distance))
+				hit = { edge, mid, distance };
 		}
 		if (!hit) {
 			if (!frame || !contains(frame, a)) continue;

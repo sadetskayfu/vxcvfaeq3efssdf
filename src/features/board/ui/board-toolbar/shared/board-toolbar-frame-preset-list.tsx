@@ -42,10 +42,10 @@ export function BoardToolbarFramePresetList() {
 		<div className="flex flex-col gap-y-7">
 			{Object.values(FRAME_PRESET_CATEGORIES).map(category => (
 				<div key={category} className="flex flex-col gap-y-2">
-					<div className="flex items-center gap-x-3 text-neutral-950 dark:text-white font-bold">
-						<FramePresetCategoryIcon className='text-2xl' category={category} />
+					<div className="flex items-center gap-x-3 font-bold text-neutral-950 dark:text-white">
+						<FramePresetCategoryIcon className="text-2xl" category={category} />
 						{category}
-                        <span className='w-full h-px bg-neutral-300 dark:bg-neutral-700 rounded-full' />
+						<span className="h-px w-full rounded-full bg-neutral-300 dark:bg-neutral-700" />
 					</div>
 					<div className="flex flex-col gap-y-2">
 						{FRAME_PRESETS_BY_CATEGORIES[category].map(frame => (

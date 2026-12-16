@@ -43,7 +43,7 @@ export function Tooltip(props: Tooltip.Props) {
 				>
 					<BaseTooltip.Popup
 						className={cn(
-							`origin-(--transform-origin) bg-neutral-950 dark:bg-white px-2 py-1 text-white dark:text-neutral-950 rounded-sm transition-[transform,scale,opacity] data-ending-style:scale-90 data-ending-style:opacity-0 data-instant:transition-none data-starting-style:scale-90 data-starting-style:opacity-0`,
+							`origin-(--transform-origin) rounded-sm bg-neutral-950 px-2 py-1 text-white transition-[transform,scale,opacity] data-ending-style:scale-90 data-ending-style:opacity-0 data-instant:transition-none data-starting-style:scale-90 data-starting-style:opacity-0 dark:bg-white dark:text-neutral-950`,
 							{ 'w-(--anchor-width)': anchorWidth },
 							{ 'min-w-(--anchor-width)': minAnchorWidth },
 							className

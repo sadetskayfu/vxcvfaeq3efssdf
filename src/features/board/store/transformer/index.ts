@@ -1,1 +1,1 @@
-export * as transformerStore from './index.parts'
+export * as transformerStore from './index.parts';

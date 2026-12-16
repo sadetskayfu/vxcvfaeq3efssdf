@@ -1,8 +1,10 @@
 import { SNAP_PX } from './constants';
-import { type Point, IDENTITY, apply, round } from './geometry';
-import type { Guide } from './guide';
-import { type Scene, worldTransform } from './scene';
+import { apply, IDENTITY, round } from './geometry';
+import { worldTransform } from './scene';
 import { Targets } from './targets';
+import type { Point } from './geometry';
+import type { Guide } from './guide';
+import type { Scene } from './scene';
 
 const MAX_POINTS = 20_000;
 const MAX_NODES = 200_000;
@@ -81,10 +83,16 @@ export type PointSnapOptions = {
 };
 
 /** Общая поправка для перетаскиваемых точек. */
-export function snapVertices(t: Targets, points: readonly Point[], options: PointSnapOptions): { delta: Point; guides: Guide[] } {
+export function snapVertices(
+	t: Targets,
+	points: readonly Point[],
+	options: PointSnapOptions
+): { delta: Point; guides: Guide[] } {
 	const { zoom, objects, pixel, grab, lock = null, step = 1 } = options;
 	const pts = points.slice(0, MAX_MOVING);
-	const found = objects ? t.snapPoints(pts, SNAP_PX / Math.max(zoom, 1e-6)) : { dx: null, dy: null };
+	const found = objects
+		? t.snapPoints(pts, SNAP_PX / Math.max(zoom, 1e-6))
+		: { dx: null, dy: null };
 	const delta = { x: found.dx ?? 0, y: found.dy ?? 0 };
 
 	if (pixel && grab && Number.isFinite(grab.x) && Number.isFinite(grab.y)) {
@@ -94,6 +102,11 @@ export function snapVertices(t: Targets, points: readonly Point[], options: Poin
 	if (lock === true) delta.y = 0;
 	if (lock === false) delta.x = 0;
 
-	const guides = objects ? t.snapPoints(pts.map(p => ({ x: p.x + delta.x, y: p.y + delta.y })), 0).guides : [];
+	const guides = objects
+		? t.snapPoints(
+				pts.map(p => ({ x: p.x + delta.x, y: p.y + delta.y })),
+				0
+			).guides
+		: [];
 	return { delta, guides };
 }

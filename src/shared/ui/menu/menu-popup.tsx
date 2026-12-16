@@ -46,16 +46,17 @@ export function MenuPopup(props: MenuPopup.Props) {
 				<BaseMenu.Popup
 					className={cn(
 						// prettier-ignore
-						`bg-neutral-900 border border-neutral-800 shadow-xl shadow-neutral-950
+						`p-2 bg-white shadow-xl shadow-neutral-300 dark:bg-neutral-800 dark:shadow-neutral-950
 						origin-(--transform-origin) outline-hidden 
+						rounded-lg
 						transition-[transform,scale,opacity,translate] duration-150 ease-out
 						data-instant:transition-none`,
 						{
 							'w-(--anchor-width)': anchorWidth,
 							'min-w-(--anchor-width)': minAnchorWidth,
-							'data-starting-style:scale-90 data-starting-style:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0':
+							'data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0':
 								animation === 'scale',
-							'data-starting-style:opacity-0 data-starting-style:translate-x-10 data-ending-style:opacity-0 data-ending-style:translate-x-10':
+							'data-ending-style:translate-x-10 data-ending-style:opacity-0 data-starting-style:translate-x-10 data-starting-style:opacity-0':
 								animation === 'from-right',
 						},
 						className

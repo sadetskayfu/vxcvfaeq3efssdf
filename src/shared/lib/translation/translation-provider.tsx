@@ -9,14 +9,9 @@ const storedLanguage = myLocalStorage.getItem({
 });
 const systemLanguage = navigator.language.split('-')[0].toLocaleLowerCase();
 
-export function TranslationProvider({
-	children,
-}: {
-	children: React.ReactNode;
-}) {
+export function TranslationProvider({ children }: { children: React.ReactNode }) {
 	const [language, setLanguage] = React.useState<Language>(
-		storedLanguage ||
-			(systemLanguage === 'ru' || systemLanguage === 'en' ? systemLanguage : 'en')
+		storedLanguage || (systemLanguage === 'ru' || systemLanguage === 'en' ? systemLanguage : 'en')
 	);
 
 	const handleSetLanguage = React.useCallback(
@@ -26,9 +21,13 @@ export function TranslationProvider({
 
 			setLanguage(resolvedLanguage);
 
-			myLocalStorage.setItem({ key: myLocalStorage.keys.Language, item: resolvedLanguage, delay: 0 });
+			myLocalStorage.setItem({
+				key: myLocalStorage.keys.Language,
+				item: resolvedLanguage,
+				delay: 0,
+			});
 
-			document.documentElement.lang = resolvedLanguage
+			document.documentElement.lang = resolvedLanguage;
 		},
 		[language]
 	);

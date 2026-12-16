@@ -23,6 +23,6 @@ export const getColorCssStringByIndex = atomFamily((index: number | null | undef
 			return '';
 		}
 
-		return colorToCss(preset)
+		return colorToCss(preset);
 	})
 );

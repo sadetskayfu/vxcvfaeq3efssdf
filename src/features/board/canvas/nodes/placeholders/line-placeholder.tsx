@@ -2,8 +2,8 @@ import { useAtomValue } from 'jotai';
 import { Arrow } from 'react-konva';
 import { nodeCreationStore } from '@/features/board/store/node-creation';
 import { nodesStore } from '@/features/board/store/nodes';
-import { getNodeLineDash } from '../get-node-line-dash';
 import { stageStore } from '@/features/board/store/stage';
+import { getNodeLineDash } from '../get-node-line-dash';
 
 export function LinePlaceholder({
 	fillColor,

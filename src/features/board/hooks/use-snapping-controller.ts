@@ -5,7 +5,7 @@ import { boardStore } from '../store/board';
 import { nodesStore } from '../store/nodes';
 import { stageStore } from '../store/stage';
 import { isRectsIntersect } from '../utils/geometry';
-import { getNodeRect, isFigureNode, isFrameNode, isLineNode } from '../utils/nodes';
+import { getNodeRect, isContainerNode, isLineNode, isNodeSupportsRotation } from '../utils/nodes';
 
 function getSnapThreshold(zoom: number) {
 	if (zoom > 4) {
@@ -62,44 +62,20 @@ export function useSnappingController() {
 							id: node.id,
 							parentId: node.parentId,
 							points: node.points,
-							visible: node.visible && nodeInViewport,
-						});
-					}
-
-					if (isFigureNode(node)) {
-						return boxNode({
-							id: node.id,
-							parentId: node.parentId,
-							x: node.x,
-							y: node.y,
-							width: node.width,
-							height: node.height,
-							rotation: node.rotation,
-							visible: node.visible && nodeInViewport,
-						});
-					}
-
-					if (isFrameNode(node)) {
-						return boxNode({
-							id: node.id,
-							parentId: node.parentId,
-							x: node.x,
-							y: node.y,
-							width: node.width,
-							height: node.height,
-							type: 'frame',
-							visible: node.visible && nodeInViewport,
+							visible: !node.hidden && nodeInViewport,
 						});
 					}
 
 					return boxNode({
 						id: node.id,
-						x: 0,
-						y: 0,
-						width: 0,
-						height: 0,
-						rotation: 0,
-						visible: node.visible && nodeInViewport,
+						parentId: node.parentId,
+						type: isContainerNode(node) ? 'section' : 'layer',
+						x: node.x,
+						y: node.y,
+						width: node.width,
+						height: node.height,
+						rotation: isNodeSupportsRotation(node) ? node.rotation : 0,
+						visible: !node.hidden && nodeInViewport,
 					});
 				})
 			),
@@ -108,11 +84,11 @@ export function useSnappingController() {
 		getNode: id => nodeRefs.current.get(id),
 		getTransformer: () => transformerRef.current,
 		duplicateOnAlt: false,
-		settings: {
+		settings: () => ({
 			snapPixel: store.get(boardStore.boardSettingsAtom).snapToPixel,
 			snapToGrid: store.get(boardStore.boardSettingsAtom).snapToGrid,
 			snapObjects: store.get(boardStore.boardSettingsAtom).snapToObject,
 			gridStep: getSnapThreshold,
-		},
+		}),
 	});
 }

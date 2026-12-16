@@ -1,16 +1,54 @@
 import { atom } from 'jotai';
+import { isEqual } from 'lodash';
 import { v4 } from 'uuid';
+import { myBoardsStore } from '@/features/my-boards';
+import { myLocalStorage } from '@/shared/lib/local-storage';
+import { INITIAL_TEXT } from '@/shared/ui/editable';
+import { placeNewNode } from '../../utils/nodes';
+import { drawingPresetsStore } from '../drawing-presets';
 import { nodesStore } from '../nodes';
+import { nodeCounterAtom } from './state';
 import type { FramePresetKey } from '../../model/frame-presets';
 import type {
+	DrawnLineNode,
 	FigureNode,
 	FigureType,
 	FrameNode,
 	ImageNode,
 	LineNode,
-	LineNodePoint,
+	NodeCounter,
+	NodeType,
 	TextNode,
 } from '../../model/nodes';
+import type { Point } from '../../types';
+
+export const updateNodeCounter = atom(
+	null,
+	(get, set, counter: ((nodeCounter: NodeCounter) => NodeCounter) | NodeCounter) => {
+		const oldCounter = get(nodeCounterAtom);
+
+		const resolvedCounter = typeof counter === 'function' ? counter(oldCounter) : counter;
+
+		if (isEqual(oldCounter, resolvedCounter)) {
+			return;
+		}
+
+		const activeBoardId = get(myBoardsStore.activeBoardIdAtom);
+
+		if (activeBoardId) {
+			myLocalStorage.setItem({
+				key: myLocalStorage.getKey([myLocalStorage.keys.NodeCounter, activeBoardId]),
+				item: resolvedCounter,
+			});
+		}
+
+		set(nodeCounterAtom, resolvedCounter);
+	}
+);
+
+export const increaseNodeCounter = atom(null, (_, set, nodeType: NodeType) => {
+	set(updateNodeCounter, prev => ({ ...prev, [nodeType]: prev[nodeType] + 1 }));
+});
 
 export const createFrame = atom(
 	null,
@@ -19,54 +57,66 @@ export const createFrame = atom(
 		set,
 		params: { x: number; y: number; width: number; height: number; presetKey: FramePresetKey }
 	) => {
+		const nodeCounter = get(nodeCounterAtom);
 		const defaultStyles = get(nodesStore.defaultNodeStylesAtom).frame;
 
 		const frame: FrameNode = {
 			id: v4(),
 			parentId: null,
+			name: `Frame ${nodeCounter.frame}`,
 			type: 'frame',
 			locked: false,
-			visible: true,
+			hidden: false,
 			styles: { ...defaultStyles },
 			...params,
 		};
 
-		set(nodesStore.updateNodes, { nodes: prev => [...prev, frame], historyDelay: 0 });
+		set(nodesStore.updateNodes, {
+			nodes: previousNodes => placeNewNode(previousNodes, frame),
+			historyDelay: 0,
+		});
+		set(increaseNodeCounter, 'frame');
 	}
 );
 
 export const createImage = atom(
 	null,
 	(
-		_,
+		get,
 		set,
 		params: {
 			x: number;
 			y: number;
 			width: number;
 			height: number;
-			assetId?: string;
-			src?: string;
+			assetId: string | null;
+			src: string | null;
 		}
 	) => {
+		const nodeCounter = get(nodeCounterAtom);
+		const defaultStyles = get(nodesStore.defaultNodeStylesAtom).image;
 		const id = v4();
 
 		const image: ImageNode = {
 			id,
 			parentId: null,
+			name: `Image ${nodeCounter.image}`,
 			type: 'image',
 			rotation: 0,
 			locked: false,
-			visible: true,
+			hidden: false,
 			styles: {
-				opacity: 1,
-				cornerRadius: [0, 0, 0, 0],
+				...defaultStyles,
 			},
 			...params,
 		};
 
-		set(nodesStore.updateNodes, { nodes: prev => [...prev, image], historyDelay: 0 });
+		set(nodesStore.updateNodes, {
+			nodes: previousNodes => [...previousNodes, image],
+			historyDelay: 0,
+		});
 		set(nodesStore.selectNodes, new Set([id]), 'replace');
+		set(increaseNodeCounter, 'image');
 	}
 );
 
@@ -78,82 +128,109 @@ export const createFigure = atom(
 		params: { x: number; y: number; width: number; height: number; subType: FigureType }
 	) => {
 		const defaultStyles = get(nodesStore.defaultNodeStylesAtom).figure;
+		const nodeCounter = get(nodeCounterAtom);
 		const id = v4();
 
 		const figure: FigureNode = {
 			id,
 			parentId: null,
+			name: `Figure ${nodeCounter.figure}`,
 			type: 'figure',
 			rotation: 0,
 			locked: false,
-			visible: true,
-			text: [{ type: 'paragraph', children: [{ text: '' }] }],
+			hidden: false,
+			text: INITIAL_TEXT,
 			styles: { ...defaultStyles },
 			...params,
 		};
 
-		set(nodesStore.updateNodes, { nodes: prev => [...prev, figure], historyDelay: 0 });
+		set(nodesStore.updateNodes, {
+			nodes: previousNodes => placeNewNode(previousNodes, figure),
+			historyDelay: 0,
+		});
 		set(nodesStore.selectNodes, new Set([id]), 'replace');
+		set(increaseNodeCounter, 'figure');
 	}
 );
 
-export const createLine = atom(null, (get, set, points: LineNodePoint[]) => {
+export const createLine = atom(null, (get, set, points: Point[]) => {
 	const defaultStyles = get(nodesStore.defaultNodeStylesAtom).line;
+	const nodeCounter = get(nodeCounterAtom);
 	const id = v4();
 
 	const line: LineNode = {
 		id: id,
 		parentId: null,
+		name: `Line ${nodeCounter.line}`,
 		type: 'line',
 		points: points,
 		locked: false,
-		visible: true,
+		hidden: false,
 		styles: { ...defaultStyles },
 	};
 
-	set(nodesStore.updateNodes, { nodes: prev => [...prev, line], historyDelay: 0 });
+	set(nodesStore.updateNodes, {
+		nodes: previousNodes => placeNewNode(previousNodes, line),
+		historyDelay: 0,
+	});
 	set(nodesStore.selectNodes, new Set([id]), 'replace');
+	set(increaseNodeCounter, 'line');
 });
 
 export const createText = atom(
 	null,
 	(get, set, params: { x: number; y: number; width: number }) => {
 		const defaultStyles = get(nodesStore.defaultNodeStylesAtom).text;
-
+		const nodeCounter = get(nodeCounterAtom);
 		const id = v4();
+
 		const text: TextNode = {
 			id,
 			parentId: null,
+			name: `Text ${nodeCounter.text}`,
 			type: 'text',
 			rotation: 0,
 			locked: false,
-			visible: true,
-			text: [{ type: 'paragraph', children: [{ text: 'Text' }] }],
+			hidden: false,
+			text: INITIAL_TEXT,
 			styles: { ...defaultStyles },
+			height: 0,
 			...params,
 		};
 
-		set(nodesStore.updateNodes, { nodes: prev => [...prev, text], historyDelay: 0 });
+		set(nodesStore.updateNodes, {
+			nodes: previousNodes => placeNewNode(previousNodes, text),
+			historyDelay: 0,
+		});
 		set(nodesStore.selectedNodeIdsAtom, new Set([id]));
 		set(nodesStore.nodeIdWhileEditingAtom, id);
+		set(increaseNodeCounter, 'text');
 	}
 );
 
-// export const createDrawnLine = atom(null, (get, set, points: number[][]) => {
-// 	const preset = get(drawingStore.getActivePreset);
-// 	const id = v4();
+export const createDrawnLine = atom(null, (get, set, points: Point[]) => {
+	const nodeCounter = get(nodeCounterAtom);
+	const preset = get(drawingPresetsStore.getActiveDrawingPreset);
+	const id = v4();
 
-// 	const drawnLine: DrawnLine = {
-// 		id: id,
-// 		type: 'drawnLine',
-// 		x: 0,
-// 		y: 0,
-// 		scaleX: 1,
-// 		scaleY: 1,
-// 		rotation: 0,
-// 		points: points,
-// 		styles: { ...preset },
-// 	};
+	const drawnLine: DrawnLineNode = {
+		id: id,
+		parentId: null,
+		type: 'drawnLine',
+		name: `Drawn line ${nodeCounter.drawnLine}`,
+		hidden: false,
+		locked: false,
+		x: 0,
+		y: 0,
+		scaleX: 1,
+		scaleY: 1,
+		rotation: 0,
+		points: points,
+		styles: { ...preset },
+	};
 
-// 	set(nodesStore.updateNodes, { nodes: prev => [...prev, drawnLine], historyDelay: 0 });
-// });
+	set(nodesStore.updateNodes, {
+		nodes: previousNodes => placeNewNode(previousNodes, drawnLine),
+		historyDelay: 0,
+	});
+});

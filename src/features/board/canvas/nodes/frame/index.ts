@@ -1,1 +1,1 @@
-export { Frame } from './frame'
+export { Frame } from './frame';

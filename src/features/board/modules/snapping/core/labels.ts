@@ -1,10 +1,12 @@
-import { type Point, type Rect, rect } from './geometry';
+import { rect } from './geometry';
+import type { Point, Rect } from './geometry';
 
 const GAP = 4;
 
 export type LabelLine = { a: Point; b: Point; width: number; height: number };
 
-const intersects = (p: Rect, r: Rect) => p.x0 <= r.x1 && r.x0 <= p.x1 && p.y0 <= r.y1 && r.y0 <= p.y1;
+const intersects = (p: Rect, r: Rect) =>
+	p.x0 <= r.x1 && r.x0 <= p.x1 && p.y0 <= r.y1 && r.y0 <= p.y1;
 
 /** Размещение подписей без наложений. Все величины — в экранных пикселях. */
 export function placeLabels(lines: readonly LabelLine[], avoid: readonly Rect[] = []): Rect[] {
@@ -32,9 +34,12 @@ export function placeLabels(lines: readonly LabelLine[], avoid: readonly Rect[] 
 			centres.push(move(out, offset), move(out, -offset));
 		}
 
-		const box = (c: Point) => rect(c.x - width / 2, c.y - height / 2, c.x + width / 2, c.y + height / 2);
+		const box = (c: Point) =>
+			rect(c.x - width / 2, c.y - height / 2, c.x + width / 2, c.y + height / 2);
 		const free = (r: Rect) =>
-			!placed.some(p => intersects(rect(p.x0 - GAP / 2, p.y0 - GAP / 2, p.x1 + GAP / 2, p.y1 + GAP / 2), r));
+			!placed.some(p =>
+				intersects(rect(p.x0 - GAP / 2, p.y0 - GAP / 2, p.x1 + GAP / 2, p.y1 + GAP / 2), r)
+			);
 
 		let result = centres.map(box).find(free);
 		if (!result) {

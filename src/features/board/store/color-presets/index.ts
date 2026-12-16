@@ -1,1 +1,1 @@
-export * as colorPresetsStore from './index,parts'
+export * as colorPresetsStore from './index,parts';

@@ -16,7 +16,7 @@ export function ScrollAreaScrollbar({
 			)}
 			{...otherProps}
 		>
-			<BaseScrollArea.Thumb className="rounded-full data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full bg-neutral-500/20 transition-colors hover:bg-neutral-500" />
+			<BaseScrollArea.Thumb className="rounded-full bg-neutral-500/20 transition-colors hover:bg-neutral-500 data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full" />
 		</BaseScrollArea.Scrollbar>
 	);
 }

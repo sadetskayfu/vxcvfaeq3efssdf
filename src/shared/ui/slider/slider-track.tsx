@@ -5,7 +5,7 @@ export function SliderTrack({ children, className, ...otherProps }: React.Compon
 	return (
 		<BaseSlider.Control
 			className={cn(
-				'py-2 px-2.5 flex items-center select-none touch-none data-disabled:opacity-35 data-disabled:cursor-not-allowed',
+				'flex touch-none items-center px-2.5 py-2 select-none data-disabled:cursor-not-allowed data-disabled:opacity-35',
 				className
 			)}
 			{...otherProps}

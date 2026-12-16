@@ -6,7 +6,7 @@ export function isFiniteRect(rect: Rect) {
 		Number.isFinite(rect.y) &&
 		Number.isFinite(rect.width) &&
 		Number.isFinite(rect.height) &&
-        rect.width > 0 &&
-        rect.height > 0
+		rect.width > 0 &&
+		rect.height > 0
 	);
 }

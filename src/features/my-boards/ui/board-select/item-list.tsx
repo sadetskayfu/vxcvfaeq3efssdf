@@ -13,9 +13,9 @@ export const ItemList = React.memo(function ItemList() {
 	const { language } = useTranslation();
 
 	return (
-		<ScrollArea.Root className="max-h-50 min-h-0 flex flex-col">
+		<ScrollArea.Root className="flex max-h-50 min-h-0 flex-col">
 			<ScrollArea.Viewport overflowShadow>
-				<ScrollArea.Content variablePadding>
+				<ScrollArea.Content className="flex flex-col gap-y-2 px-4 py-2 data-has-overflow-y:pr-8">
 					{boards.map(board => (
 						<Item
 							key={board.id}
@@ -28,7 +28,7 @@ export const ItemList = React.memo(function ItemList() {
 					))}
 				</ScrollArea.Content>
 			</ScrollArea.Viewport>
-			<ScrollArea.Scrollbar />
+			<ScrollArea.Scrollbar allwaysVisible />
 		</ScrollArea.Root>
 	);
 });

@@ -24,8 +24,8 @@ export const TextSchema = z.object({
 	text: z.string(),
 });
 
-export type Marks = z.infer<typeof MarksSchema>
-export type MarkKey = keyof Marks
+export type Marks = z.infer<typeof MarksSchema>;
+export type MarkKey = keyof Marks;
 export type Text = z.infer<typeof TextSchema>;
 
 type ParagraphElement = {
@@ -70,12 +70,17 @@ export const ElementSchema: z.ZodType<Element> = z.union([
 ]);
 
 const DescendantSchema: z.ZodType<Descendant> = z.union([TextSchema, z.lazy(() => ElementSchema)]);
+
 export const EditableValueSchema = z.array(DescendantSchema);
 
 export type EditableValue = z.infer<typeof EditableValueSchema>;
 export type ElementType = Element['type'];
 export type CustomEditor = BaseEditor & ReactEditor;
 export type ElementFormat = Exclude<ElementType, 'paragraph' | 'list-item'> | FontStyleType;
+
+export const INITIAL_EDITABLE_VALUE: EditableValue = [
+	{ type: 'paragraph', children: [{ text: '' }] },
+];
 
 declare module 'slate' {
 	interface CustomTypes {

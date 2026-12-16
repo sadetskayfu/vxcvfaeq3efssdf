@@ -1,5 +1,5 @@
-import type { LucideProps } from 'lucide-react';
 import { cn } from 'tailwind-variants';
+import type { LucideProps } from 'lucide-react';
 
 export function Twitter({ className, ...otherProps }: LucideProps) {
 	return (

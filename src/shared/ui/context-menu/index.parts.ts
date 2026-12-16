@@ -14,5 +14,5 @@ export namespace Root {
 	export type Props = BaseContextMenu.Root.Props;
 }
 export namespace Trigger {
-	export type Props = BaseContextMenu.Trigger.Props
+	export type Props = BaseContextMenu.Trigger.Props;
 }

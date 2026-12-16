@@ -1,57 +1,56 @@
 import * as React from 'react';
 import { Transformer as KonvaTransformer } from 'react-konva';
+import { useModiferKeys } from '@/shared/lib/modifer-keys';
 import { useTheme } from '@/shared/lib/theme';
-import { COLORS } from '@/shared/tokens/colors';
 import { useBoardContext } from '../../board-context';
-import {
-	useTransformer,
-	useTransformerClick,
-	useTransformerDrag,
-	useTransformerTransform,
-} from '../../hooks/transformer';
-import { setAnchorStyles } from './set-anchor-styles';
-import type { Rect } from 'konva/lib/shapes/Rect';
 import { useBoardHandlersContext } from '../../board-handlers-context';
+import { isRotationSnapModifer } from '../../board-shortcuts';
 import { ROTATION_SNAP_TOLERANCE, ROTATION_SNAPS } from '../../modules/snapping';
-import { useShiftKey } from '@/shared/hooks/use-shift-key';
-
-
-const ANCHOR_SIZE = 15;
-const ROTATER_SIZE = 20;
+import { BOARD_TOKENS } from '../../tokens';
+import { setAnchorStyles } from './set-anchor-styles';
+import { useTransformer } from './use-transformer';
+import { useTransformerClick } from './use-transformer-click';
+import { useTransformerDrag } from './use-transformer-drag';
+import { useTransformerTransform } from './use-transformer-transform';
+import type { Rect } from 'konva/lib/shapes/Rect';
 
 export const Transformer = React.memo(function Transformer() {
 	const { transformerRef } = useBoardContext();
-	const { snappingController } = useBoardHandlersContext()
+	const { snappingController } = useBoardHandlersContext();
 	const { theme } = useTheme();
 
 	const { enabledAnchors } = useTransformer();
-	const { handleClick, handlePointerDown, handlePointerUp } = useTransformerClick();
+	const { handleClick, handlePointerUp } = useTransformerClick();
 	const { handleDragStart, handleDragMove, handleDragEnd } = useTransformerDrag();
 	const { handleTransformStart, handleTransformMove, handleTransformEnd } =
 		useTransformerTransform();
 
-	const strokeColor = theme === 'dark' ? COLORS['accent-500'] : COLORS['accent-700'];
-	const fillColor = theme === 'dark' ? COLORS['neutral-800'] : COLORS['white'];
+	const strokeColor =
+		theme === 'dark' ? BOARD_TOKENS.Transformer.Stroke_Dark : BOARD_TOKENS.Transformer.Stroke_Light;
+	const fillColor = theme === 'dark' ? BOARD_TOKENS.Grid.Fill_Dark : BOARD_TOKENS.Grid.Fill_Light;
 
-	const isShiftKey = useShiftKey()
+	const { modiferKeys } = useModiferKeys();
 
-	const handleAnchorStyles = React.useCallback((anchor: Rect) => {
-		const transformer = transformerRef.current;
+	const handleAnchorStyles = React.useCallback(
+		(anchor: Rect) => {
+			const transformer = transformerRef.current;
 
-		if (transformer) {
-			const transformerWidth = transformer.width();
-			const transformerHeight = transformer.height();
+			if (transformer) {
+				const transformerWidth = transformer.width();
+				const transformerHeight = transformer.height();
 
-			setAnchorStyles(anchor, {
-				transformerWidth,
-				transformerHeight,
-				anchorSize: ANCHOR_SIZE,
-				rotaterSize: ROTATER_SIZE,
-				fillColor,
-				strokeColor,
-			});
-		}
-	}, [theme, transformerRef]);
+				setAnchorStyles(anchor, {
+					transformerWidth,
+					transformerHeight,
+					anchorSize: BOARD_TOKENS.Transformer.AnchorSize,
+					rotaterSize: BOARD_TOKENS.Transformer.RotaterSize,
+					fillColor,
+					strokeColor,
+				});
+			}
+		},
+		[theme, transformerRef]
+	);
 
 	return (
 		<KonvaTransformer
@@ -59,16 +58,16 @@ export const Transformer = React.memo(function Transformer() {
 			draggable={true}
 			flipEnabled={false}
 			shouldOverdrawWholeArea={true}
-			rotationSnaps={isShiftKey ? ROTATION_SNAPS : undefined}
-			rotationSnapTolerance={ROTATION_SNAP_TOLERANCE}
-			borderStrokeWidth={2}
+			rotationSnaps={isRotationSnapModifer(modiferKeys) ? ROTATION_SNAPS : [0, 90, 180, 270]}
+			rotationSnapTolerance={isRotationSnapModifer(modiferKeys) ? ROTATION_SNAP_TOLERANCE : 3}
+			borderStrokeWidth={BOARD_TOKENS.Transformer.StrokeWidth}
 			borderStroke={strokeColor}
-			anchorSize={ANCHOR_SIZE}
-			anchorStrokeWidth={2}
-			anchorCornerRadius={ANCHOR_SIZE}
+			anchorSize={BOARD_TOKENS.Transformer.AnchorSize}
+			anchorStrokeWidth={BOARD_TOKENS.Transformer.StrokeWidth}
+			anchorCornerRadius={BOARD_TOKENS.Transformer.AnchorCornerRadius}
 			anchorStroke={strokeColor}
 			anchorFill={fillColor}
-			rotateAnchorOffset={30}
+			rotateAnchorOffset={BOARD_TOKENS.Transformer.AnchorOffset}
 			rotateLineVisible={false}
 			onDragStart={handleDragStart}
 			onDragMove={handleDragMove}
@@ -77,7 +76,6 @@ export const Transformer = React.memo(function Transformer() {
 			onTransform={handleTransformMove}
 			onTransformEnd={handleTransformEnd}
 			onClick={handleClick}
-			onPointerDown={handlePointerDown}
 			onPointerUp={handlePointerUp}
 			enabledAnchors={enabledAnchors.anchors}
 			rotateEnabled={enabledAnchors.rotater}

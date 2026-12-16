@@ -91,7 +91,7 @@ export function getItem<T>({
 				localStorage.removeItem(key);
 			}
 
-			return null;
+			return null
 		}
 	} catch {
 		console.error('Failed to parse JSON');
@@ -116,9 +116,19 @@ export function removeUnknownKeys() {
 	const supportedKeys = Object.values(LOCAL_STORAGE_KEYS);
 
 	for (const key of Object.keys(localStorage)) {
-		const isSupported = supportedKeys.some(supported => key.startsWith(supported));
+		const isSupported = supportedKeys.some(
+			supported => key.startsWith(supported) || key.endsWith(supported)
+		);
 
 		if (!isSupported) {
+			localStorage.removeItem(key);
+		}
+	}
+}
+
+export function removeKeys(str: string) {
+	for (const key of Object.keys(localStorage)) {
+		if (key.startsWith(str) || key.endsWith(str)) {
 			localStorage.removeItem(key);
 		}
 	}

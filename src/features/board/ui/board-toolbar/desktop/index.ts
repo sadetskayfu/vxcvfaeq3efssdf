@@ -1,1 +1,1 @@
-export { DesktopBoardToolbar } from './desktop-board-toolbar'
+export { DesktopBoardToolbar } from './desktop-board-toolbar';

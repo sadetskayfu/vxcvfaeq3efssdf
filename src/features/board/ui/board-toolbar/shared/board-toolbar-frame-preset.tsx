@@ -21,7 +21,7 @@ export const BoardToolbarFramePreset = React.memo(function BoardToolbarFramePRes
 			aria-pressed={pressed ? 'true' : 'false'}
 			variant={pressed ? 'ghost' : 'clear'}
 			color={pressed ? 'accent' : 'secondary'}
-            size='3'
+			size="3"
 			borderProps={{ alwaysVisible: pressed }}
 			onClick={() => setCreationFramePresetKey(presetKey)}
 		>

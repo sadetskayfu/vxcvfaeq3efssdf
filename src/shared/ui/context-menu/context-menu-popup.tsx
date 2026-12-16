@@ -29,6 +29,6 @@ export function ContextMenuPopup(props: ContextMenuPopup.Props) {
 
 export namespace ContextMenuPopup {
 	export type Props = BaseContextMenu.Popup.Props & {
-			portalTarget?: BaseContextMenu.Portal.Props['container'];
+		portalTarget?: BaseContextMenu.Portal.Props['container'];
 	};
 }

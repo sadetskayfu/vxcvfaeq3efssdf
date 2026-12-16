@@ -1,4 +1,5 @@
-import { IDENTITY, type Affine, type Point, type Rect, isFiniteRect, multiply, rect, transformRectBBox } from './geometry';
+import { IDENTITY, isFiniteRect, multiply, rect, transformRectBBox } from './geometry';
+import type { Affine, Point, Rect } from './geometry';
 
 export type RulerGuide = { vertical: boolean; offset: number };
 
@@ -46,7 +47,10 @@ export type Scene = {
 };
 
 /** Порядок узлов в массиве задаёт порядок детей. */
-export function createScene(nodes: readonly SnapNode[], pageGuides: readonly RulerGuide[] = []): Scene {
+export function createScene(
+	nodes: readonly SnapNode[],
+	pageGuides: readonly RulerGuide[] = []
+): Scene {
 	const byId = new Map<string, SnapNode>();
 	const children = new Map<string | null, string[]>();
 
@@ -89,7 +93,10 @@ export function worldTransform(scene: Scene, id: string | null): Affine {
 export function boundsIn(scene: Scene, id: string, to: Affine = IDENTITY): Rect | null {
 	const node = scene.node(id);
 	if (!node) return null;
-	const box = transformRectBBox(multiply(to, worldTransform(scene, id)), rect(0, 0, node.width, node.height));
+	const box = transformRectBBox(
+		multiply(to, worldTransform(scene, id)),
+		rect(0, 0, node.width, node.height)
+	);
 	return isFiniteRect(box) ? box : null;
 }
 
@@ -101,7 +108,8 @@ export function topLevelFrame(scene: Scene, id: string): string | null {
 }
 
 /** Фреймы и секции всегда встают на целые пиксели. */
-export const alwaysOnPixels = (node: SnapNode | undefined) => node?.type === 'frame' || node?.type === 'section';
+export const alwaysOnPixels = (node: SnapNode | undefined) =>
+	node?.type === 'frame' || node?.type === 'section';
 
 /** Прямоугольная фигура. x, y — левый верхний угол (точка вращения, как у Konva.Rect), rotation в градусах. */
 export function boxNode(
@@ -117,7 +125,12 @@ export function boxNode(
 }
 
 /** Ломаная по точкам в координатах родителя. */
-export function polylineNode(props: { id: string; points: Point[]; parentId?: string | null; visible?: boolean }): SnapNode {
+export function polylineNode(props: {
+	id: string;
+	points: Point[];
+	parentId?: string | null;
+	visible?: boolean;
+}): SnapNode {
 	const { points, ...node } = props;
 	const xs = points.map(p => p.x);
 	const ys = points.map(p => p.y);

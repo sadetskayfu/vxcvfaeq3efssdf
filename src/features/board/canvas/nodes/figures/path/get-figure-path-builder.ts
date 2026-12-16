@@ -27,12 +27,12 @@ function initBuilders() {
 		}
 	});
 
-	return result
+	return result;
 }
 
 export function getFigurePathBuilder(figureType: FigureType): FigurePathBuilder {
 	if (!builders) {
-		builders = initBuilders()
+		builders = initBuilders();
 	}
 
 	return builders[figureType];

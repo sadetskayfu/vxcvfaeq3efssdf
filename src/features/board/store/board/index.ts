@@ -1,1 +1,1 @@
-export * as boardStore from './index.parts'
+export * as boardStore from './index.parts';

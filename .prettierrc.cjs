@@ -8,7 +8,8 @@ module.exports = {
 	bracketSpacing: true,
 	arrowParens: 'avoid',
 
-	plugins: ['prettier-plugin-tailwindcss', '@ianvs/prettier-plugin-sort-imports'],
+	plugins: ['@ianvs/prettier-plugin-sort-imports'],
+	tailwindFunctions: ['cn', 'cva', 'tv'],
 
 	importOrder: [
 		'^react$',

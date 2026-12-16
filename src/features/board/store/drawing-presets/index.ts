@@ -1,0 +1,1 @@
+export * as drawingPresetsStore from './index.parts'

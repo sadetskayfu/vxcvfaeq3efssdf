@@ -4,7 +4,7 @@ import { useTranslation } from '@/shared/lib/translation';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icons';
 import { Tooltip } from '@/shared/ui/tooltip';
-import { useBoardHandlersContext } from '../board-handlers-context';
+import { useBoardContext } from '../board-context';
 import { BOARD_SHORTCUTS } from '../board-shortcuts';
 import { stageStore } from '../store/stage';
 
@@ -13,15 +13,12 @@ export const ZoomToolbar = React.memo(function ZoomToolbar() {
 	const isMaxZoom = useAtomValue(stageStore.isMaxZoom);
 	const isMinZoom = useAtomValue(stageStore.isMinZoom);
 
-	const { zoomIn, zoomOut } = useBoardHandlersContext();
+	const { zoomIn, zoomOut } = useBoardContext();
 
 	const { t } = useTranslation();
 
 	return (
-		<div
-			aria-label={t('Zoom toolbar')}
-			className="p-3 rounded-lg bg-white dark:bg-neutral-800 shadow-xl shadow-neutral-300 dark:shadow-neutral-950 flex items-center gap-x-3"
-		>
+		<div aria-label={t('Zoom toolbar')} className="flex items-center gap-x-3">
 			<Tooltip content={t('Zoom out')}>
 				<Button
 					aria-label={t('Zoom out')}
@@ -35,7 +32,7 @@ export const ZoomToolbar = React.memo(function ZoomToolbar() {
 			</Tooltip>
 			<span
 				aria-label={`${t('Current zoom')}: ${zoom * 100}%`}
-				className="w-14 flex justify-center"
+				className="flex w-14 justify-center"
 			>
 				{Math.round(zoom * 100) + '%'}
 			</span>

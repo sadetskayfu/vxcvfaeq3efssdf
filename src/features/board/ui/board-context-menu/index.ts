@@ -1,1 +1,1 @@
-export { BoardContextMenu } from './board-context-menu'
+export { BoardContextMenu } from './board-context-menu';

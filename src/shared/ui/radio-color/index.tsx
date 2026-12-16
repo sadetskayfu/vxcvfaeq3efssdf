@@ -15,9 +15,9 @@ export function RadioColor({
 			)}
 			{...otherProps}
 		>
-			<span className="absolute w-full h-full" style={{ backgroundColor: color ?? undefined }} />
+			<span className="absolute h-full w-full" style={{ backgroundColor: color ?? undefined }} />
 			{color === null && (
-				<div className="absolute h-px w-full -rotate-45 group-data-checked:hidden bg-neutral-300" />
+				<div className="absolute h-px w-full -rotate-45 bg-neutral-300 group-data-checked:hidden" />
 			)}
 			<svg
 				aria-hidden

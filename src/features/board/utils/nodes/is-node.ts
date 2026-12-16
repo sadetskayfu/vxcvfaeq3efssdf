@@ -1,0 +1,57 @@
+import { NODE_TYPE } from '../../model/nodes';
+import type { MyNode } from '../../model/nodes';
+import type Konva from 'konva';
+
+function isKonvaNode(node: unknown): node is Konva.Node {
+	return typeof (node as Konva.Node)?.hasName === 'function';
+}
+
+export function isContainerNode(node: MyNode | Konva.Node | null | undefined) {
+	if (!node) {
+		return false;
+	}
+
+	if (isKonvaNode(node)) {
+		return node.hasName(NODE_TYPE.Frame) || node.hasName(NODE_TYPE.Section);
+	}
+
+	return node.type === 'frame' || node.type === 'section';
+}
+
+export function isEditableNode(node: MyNode | Konva.Node | null | undefined) {
+	if (!node) {
+		return false;
+	}
+
+	if (isKonvaNode(node)) {
+		return node.hasName(NODE_TYPE.Figure) || node.hasName(NODE_TYPE.Text);
+	}
+
+	return node.type === 'figure' || node.type === 'text';
+}
+
+export function isNodeSupportsText(node: MyNode) {
+	return 'text' in node;
+}
+
+export function isNodeSupportsRounding(node: MyNode) {
+	return 'cornerRadius' in node;
+}
+
+export function isNodeSupportsRotation(node: MyNode) {
+	return 'rotation' in node;
+}
+
+export function isLineNode(node: MyNode) {
+	return 'points' in node;
+}
+
+export function isBoxNode(node: MyNode): node is MyNode & { width: number; height: number } {
+	return 'width' in node && 'height' in node;
+}
+
+export function isNodeSupportsScale(
+	node: MyNode
+): node is MyNode & { scaleX: number; scaleY: number } {
+	return 'scaleX' in node && 'scaleY' in node;
+}

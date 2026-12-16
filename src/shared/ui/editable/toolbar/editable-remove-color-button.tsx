@@ -12,8 +12,8 @@ export function EditableRemoveColorButton({
 }: EditableRemoveColorButton.Props) {
 	const editor = useSlate();
 
-    const marks = Editor.marks(editor);
-    const active = marks ? !marks[format] : true
+	const marks = Editor.marks(editor);
+	const active = marks ? !marks[format] : true;
 	const state: EditableRemoveColorButton.State = React.useMemo(
 		() => ({
 			active,
@@ -30,7 +30,7 @@ export function EditableRemoveColorButton({
 			{
 				'aria-pressed': active ? 'true' : 'false',
 				onClick: () => {
-					Editor.removeMark(editor, format)
+					Editor.removeMark(editor, format);
 				},
 			},
 			otherProps

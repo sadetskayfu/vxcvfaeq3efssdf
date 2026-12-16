@@ -33,7 +33,7 @@ export const Button = React.forwardRef(function Button(
 	return (
 		<BaseButton
 			className={cn(
-				`relative group py-0 flex items-center justify-center rounded-md select-none focus-visible:outline-none transition-colors data-disabled:opacity-35 data-disabled:cursor-not-allowed`,
+				`group relative flex items-center justify-center rounded-md py-0 transition-colors select-none focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-35`,
 				buttonVariants({ ...finalVariants }),
 				context?.className,
 				className
@@ -86,7 +86,7 @@ const buttonVariants = tv({
 		{
 			variant: 'filled',
 			color: 'accent',
-			class: `text-neutral-950 bg-accent-700 dark:bg-accent-500 not-data-disabled:active:bg-accent-600 border-none outline-offset-2`,
+			class: `bg-accent-700 dark:bg-accent-500 not-data-disabled:active:bg-accent-600 border-none text-white dark:text-neutral-950 outline-offset-2`,
 		},
 		{
 			variant: 'ghost',
@@ -96,33 +96,33 @@ const buttonVariants = tv({
 		{
 			variant: 'outlined',
 			color: 'accent',
-			class: `text-accent-500 bg-transparent not-data-disabled:active:bg-accent-500/10 border border-accent-500`,
+			class: `text-accent-500 not-data-disabled:active:bg-accent-500/10 border-accent-500 border bg-transparent`,
 		},
 
 		{
 			variant: 'ghost',
 			color: 'red',
-			class: `text-red-400 bg-red-200/10 not-data-disabled:active:bg-red-200/15 border-none`,
+			class: `border-none bg-red-200/10 text-red-400 not-data-disabled:active:bg-red-200/15`,
 		},
 		{
 			variant: 'clear',
 			color: 'red',
-			class: `text-red-400 not-data-disabled:active:bg-red-200/15 border-none`,
+			class: `border-none text-red-400 not-data-disabled:active:bg-red-200/15`,
 		},
 		{
 			variant: 'clear',
 			color: 'secondary',
-			class: `text-neutral-800 dark:text-neutral-100 bg-transparent not-data-disabled:active:bg-neutral-300/10 border-none`,
+			class: `border-none bg-transparent text-neutral-800 not-data-disabled:active:bg-neutral-400/20 dark:text-neutral-100`,
 		},
 		{
 			variant: 'ghost',
 			color: 'secondary',
-			class: `text-neutral-300 bg-neutral-300/10 not-data-disabled:active:bg-neutral-300/15 border-none`,
+			class: `border-none bg-neutral-300/10 text-neutral-300 not-data-disabled:active:bg-neutral-300/15`,
 		},
 		{
 			variant: 'outlined',
 			color: 'secondary',
-			class: `text-neutral-300 bg-transparent not-data-disabled:active:bg-neutral-300/10 border border-neutral-700`,
+			class: `border border-neutral-700 bg-transparent text-neutral-300 not-data-disabled:active:bg-neutral-300/10`,
 		},
 	],
 });

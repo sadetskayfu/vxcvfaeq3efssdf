@@ -19,7 +19,7 @@ export function BoardToolbarHistoryButtons() {
 	return (
 		<React.Fragment>
 			<Tooltip
-				className="flex items-center gap-x-1 pr-1"
+				className="flex items-center gap-x-2 pr-1"
 				content={
 					<React.Fragment>
 						{t('Undo')} <Key content={BOARD_SHORTCUTS.undo.displayKeyshortcuts} />

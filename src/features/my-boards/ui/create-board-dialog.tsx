@@ -61,8 +61,8 @@ export function CreateBoardDialog({
 				<Dialog.Header>
 					<h2>{t('Board creating')}</h2>
 				</Dialog.Header>
-				<div className="flex flex-col gap-y-5 p-4 pt-5">
-					<div className="flex flex-col gap-y-1">
+				<div className="p-4 pt-2">
+					<div className="flex flex-col gap-y-2">
 						<Input
 							ref={inputRef}
 							value={boardName}
@@ -81,11 +81,12 @@ export function CreateBoardDialog({
 						<MaxLengthIndicator value={boardName} maxLength={MAX_BOARD_NAME_LENGTH} />
 					</div>
 					<Button
-						className="ml-auto"
+						className="ml-auto mt-6"
 						onClick={handleBoardCreate}
 						disabled={boardName.length === 0}
 						variant="ghost"
 						color="accent"
+						size='3'
 					>
 						{t('Create board')}
 					</Button>

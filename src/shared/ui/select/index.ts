@@ -1,1 +1,1 @@
-export * as Select from './index.parts'
+export * as Select from './index.parts';

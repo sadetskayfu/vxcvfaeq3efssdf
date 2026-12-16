@@ -2,9 +2,8 @@ import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { boardStore } from '@/features/board/store/board';
 import { useTheme } from '@/shared/lib/theme';
-import { COLORS } from '@/shared/tokens/colors';
 import { stageStore } from '../../store/stage';
-import { DotGrid } from './dot-grid';
+import { BOARD_TOKENS } from '../../tokens';
 import { LineGrid } from './line-grid';
 
 export const Grid = React.memo(function Grid() {
@@ -14,7 +13,8 @@ export const Grid = React.memo(function Grid() {
 
 	const { theme } = useTheme();
 
-	const gridColor = theme === 'dark' ? COLORS['neutral-950'] : COLORS['neutral-300'];
+	const gridColor =
+		theme === 'dark' ? BOARD_TOKENS.Grid.Stroke_Dark : BOARD_TOKENS.Grid.Stroke_Light;
 
 	if (gridVariant === 'hidden') {
 		return null;
@@ -24,7 +24,7 @@ export const Grid = React.memo(function Grid() {
 		case 'lines':
 			return <LineGrid zoom={zoom} bounds={visibleStageBounds} color={gridColor} />;
 		case 'dots':
-			return <DotGrid zoom={zoom} bounds={visibleStageBounds} />;
+			return <LineGrid zoom={zoom} bounds={visibleStageBounds} color={gridColor} />;
 		default:
 			return null;
 	}

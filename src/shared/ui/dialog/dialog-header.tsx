@@ -1,24 +1,21 @@
+import * as React from 'react';
 import { Dialog } from '@base-ui/react';
 import { cn } from 'tailwind-variants';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icons';
+import { Separator } from '../separator';
 
 export function DialogHeader({ children, className }: DialogHeader.Props) {
 	return (
-		<div
-			className={cn(
-				'flex items-center justify-between gap-x-2 border-b border-neutral-700 py-2 pr-2 pl-4',
-				className
-			)}
-		>
-			<Dialog.Title className='text-white' render={children} />
-			<Dialog.Close
-				aria-label="Close"
-				render={<Button size="2" iconButton />}
-			>
-				<Icon.X />
-			</Dialog.Close>
-		</div>
+		<React.Fragment>
+			<div className={cn('flex items-center justify-between pl-4 pt-2', className)}>
+				<Dialog.Title className="font-bold text-neutral-950 dark:text-white" render={children} />
+				<Dialog.Close aria-label="Close" render={<Button size="3" iconButton className="-my-2" />}>
+					<Icon.X />
+				</Dialog.Close>
+			</div>
+			<Separator role='none' className='my-4' />
+		</React.Fragment>
 	);
 }
 

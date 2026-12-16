@@ -10,7 +10,7 @@ export const UnzoomedStage = React.memo(function UnzoomedStage() {
 
 	return (
 		<Stage
-			className="absolute left-0 top-0 pointer-events-none"
+			className="pointer-events-none absolute top-0 left-0"
 			width={stageSize.width}
 			height={stageSize.height}
 		>

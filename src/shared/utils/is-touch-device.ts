@@ -1,3 +1,3 @@
 import { android, ios } from './platform';
 
-export const isTouchDevice = android || ios
+export const isTouchDevice = android || ios;

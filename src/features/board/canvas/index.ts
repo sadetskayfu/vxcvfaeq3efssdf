@@ -1,2 +1,2 @@
-export { MainStage } from './main-stage'
-export { UnzoomedStage } from './unzoomed-stage'
+export { MainStage } from './main-stage';
+export { UnzoomedStage } from './unzoomed-stage';

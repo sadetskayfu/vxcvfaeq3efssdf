@@ -8,7 +8,8 @@ export const IDENTITY: Affine = [1, 0, 0, 1, 0, 0];
 export const rect = (x0: number, y0: number, x1: number, y1: number): Rect => ({ x0, y0, x1, y1 });
 export const centerX = (r: Rect) => (r.x0 + r.x1) / 2;
 export const centerY = (r: Rect) => (r.y0 + r.y1) / 2;
-export const offsetRect = (r: Rect, d: Point): Rect => rect(r.x0 + d.x, r.y0 + d.y, r.x1 + d.x, r.y1 + d.y);
+export const offsetRect = (r: Rect, d: Point): Rect =>
+	rect(r.x0 + d.x, r.y0 + d.y, r.x1 + d.x, r.y1 + d.y);
 export const unionRect = (a: Rect, b: Rect): Rect =>
 	rect(Math.min(a.x0, b.x0), Math.min(a.y0, b.y0), Math.max(a.x1, b.x1), Math.max(a.y1, b.y1));
 export const isFiniteRect = (r: Rect) => [r.x0, r.y0, r.x1, r.y1].every(Number.isFinite);
@@ -60,7 +61,11 @@ const AXIS_EPS = 1e-7;
 export const isAxisAligned = (m: Affine) => Math.abs(m[1]) < AXIS_EPS && Math.abs(m[2]) < AXIS_EPS;
 
 /** Линия x = offset (vertical) или y = offset после `m`, если она осталась параллельна оси. */
-export function lineIn(m: Affine, vertical: boolean, offset: number): { vertical: boolean; offset: number } | null {
+export function lineIn(
+	m: Affine,
+	vertical: boolean,
+	offset: number
+): { vertical: boolean; offset: number } | null {
 	const [a, b, c, d, e, f] = m;
 	let line: { vertical: boolean; offset: number };
 

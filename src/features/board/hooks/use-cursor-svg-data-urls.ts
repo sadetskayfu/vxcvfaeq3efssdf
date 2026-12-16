@@ -1,14 +1,6 @@
 import { svgStrToDataUrl } from '@/shared/utils';
 
-const CURSOR_TYPE_VALUES = [
-	'hand',
-	'hand-grab',
-	'eraser',
-	'pen',
-	'frame',
-	'plus',
-	'text',
-] as const;
+const CURSOR_TYPE_VALUES = ['hand', 'hand-grab', 'eraser', 'pen', 'frame', 'plus', 'text'] as const;
 
 type CursorType = (typeof CURSOR_TYPE_VALUES)[number];
 type CursorSvgParams = {

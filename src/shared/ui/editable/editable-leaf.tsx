@@ -1,5 +1,5 @@
-import type { RenderLeafProps } from 'slate-react';
 import type { Editable } from './editable';
+import type { RenderLeafProps } from 'slate-react';
 
 export function EditableLeaf({
 	getColorHex,

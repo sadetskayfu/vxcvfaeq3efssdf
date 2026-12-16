@@ -1,12 +1,12 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { useTheme } from '@/shared/lib/theme';
-import { COLORS } from '@/shared/tokens/colors';
+import { TOKENS } from '@/shared/tokens';
 import { useBoardContext } from '../board-context';
 import { boardStore } from '../store/board';
 import { drawingStore } from '../store/drawing';
-import { useCursorSvgDataUrls } from './use-cursor-svg-data-urls';
 import { stageStore } from '../store/stage';
+import { useCursorSvgDataUrls } from './use-cursor-svg-data-urls';
 
 export function useBoardCursor() {
 	const boardMode = useAtomValue(boardStore.boardModeAtom);
@@ -19,8 +19,8 @@ export function useBoardCursor() {
 	const cursorDataUrls = useCursorSvgDataUrls({
 		width: 24,
 		height: 24,
-		fill: theme === 'dark' ? COLORS['neutral-800'] : COLORS['white'],
-		stroke: theme === 'dark' ? COLORS['white'] : COLORS['neutral-950'],
+		fill: theme === 'dark' ? TOKENS.Colors.Neutral_950 : TOKENS.Colors.White,
+		stroke: theme === 'dark' ? TOKENS.Colors.White : TOKENS.Colors.Neutral_950,
 	});
 
 	React.useEffect(() => {

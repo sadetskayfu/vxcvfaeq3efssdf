@@ -20,7 +20,7 @@ export const BoardToolbarFigureButton = React.memo(function BoardToolbarFigureBu
 }) {
 	return (
 		<Button
-			className="w-15 h-15 p-3"
+			className="h-15 w-15 p-3"
 			aria-label={label}
 			aria-pressed={pressed ? 'true' : 'false'}
 			aria-keyshortcuts={
@@ -32,7 +32,7 @@ export const BoardToolbarFigureButton = React.memo(function BoardToolbarFigureBu
 			}
 			variant={pressed ? 'ghost' : 'clear'}
 			color={pressed ? 'accent' : 'secondary'}
-			borderProps={{ alwaysVisible: pressed}}
+			borderProps={{ alwaysVisible: pressed }}
 			onClick={() => setCreationFigureType(figureType)}
 		>
 			<img
@@ -42,7 +42,7 @@ export const BoardToolbarFigureButton = React.memo(function BoardToolbarFigureBu
 				onDragEnd={() => setDraggableFigureType(null)}
 			/>
 			{(figureType === 'rect' || figureType === 'ellipse') && (
-				<span className="absolute text-neutral-800 font-bold" aria-hidden="true">
+				<span className="absolute font-bold text-neutral-800" aria-hidden="true">
 					{figureType === 'rect'
 						? BOARD_SHORTCUTS['rectangle-creation'].displayKeyshortcuts
 						: BOARD_SHORTCUTS['ellipse-creation'].displayKeyshortcuts}

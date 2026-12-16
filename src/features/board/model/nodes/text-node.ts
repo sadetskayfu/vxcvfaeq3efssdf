@@ -1,12 +1,14 @@
 import z from 'zod';
-import { RichTextValueSchema } from '@/shared/ui/editable';
+import { INITIAL_TEXT, TextSchema } from '@/shared/ui/editable';
 import { BaseNodeSchema } from './base-node';
-import { NodeWidthSchema } from './node-dimensions';
-import { NodeFontSchema } from './node-font';
-import { NodeOpacitySchema } from './node-opacity';
-import { NodePositionSchema } from './node-position';
-import { NodeRotationSchema } from './node-rotation';
-import { NODE_TYPE } from './node-type';
+import {
+	NODE_TYPE,
+	NodeDimensionsSchema,
+	NodeFontSchema,
+	NodeOpacitySchema,
+	NodePositionSchema,
+	NodeRotationSchema,
+} from './shared';
 
 export const TextNodeStylesSchema = z.object({
 	...NodeFontSchema.omit({ textAlignY: true }).shape,
@@ -16,10 +18,10 @@ export const TextNodeStylesSchema = z.object({
 export const TextNodeSchema = z.object({
 	...BaseNodeSchema.shape,
 	...NodePositionSchema.shape,
+	...NodeDimensionsSchema.shape,
 	type: z.literal(NODE_TYPE.Text),
-	width: NodeWidthSchema,
 	rotation: NodeRotationSchema,
-	text: RichTextValueSchema,
+	text: TextSchema.default(INITIAL_TEXT).catch(INITIAL_TEXT),
 	styles: TextNodeStylesSchema,
 });
 

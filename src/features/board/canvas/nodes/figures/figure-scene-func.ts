@@ -1,11 +1,10 @@
-
+import { EMPTY_OBJECT } from '@/shared/utils';
+import { getNodeLineDash } from '../get-node-line-dash';
 import type { FigurePathBuilder } from './path/create-figure-path-builder';
+import type { NodeStrokeStyle } from '@/features/board/model/nodes';
+import type { NodeCornerRadius } from '@/features/board/model/nodes/shared/node-corner-radius';
 import type { Context } from 'konva/lib/Context';
 import type { Shape } from 'konva/lib/Shape';
-import { EMPTY_OBJECT } from '@/shared/utils';
-import type { NodeStrokeStyle } from '@/features/board/model/nodes';
-import type { NodeCornerRadius } from '@/features/board/model/nodes/node-corner-radius';
-import { getNodeLineDash } from '../get-node-line-dash';
 
 export type FigureSceneFuncParams = {
 	fillColor?: string;
@@ -17,9 +16,8 @@ export type FigureSceneFuncParams = {
 };
 
 function isSvgExportContext(context: Context) {
-	const nativeContext = (
-		context as unknown as { _context?: { getSerializedSvg?: unknown } }
-	)._context;
+	const nativeContext = (context as unknown as { _context?: { getSerializedSvg?: unknown } })
+		._context;
 
 	return typeof nativeContext?.getSerializedSvg === 'function';
 }

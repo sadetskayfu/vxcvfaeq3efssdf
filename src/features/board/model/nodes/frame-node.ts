@@ -1,21 +1,23 @@
 import z from 'zod';
-import { FRAME_PRESET_KEYS } from '../frame-presets';
 import { BaseNodeSchema } from './base-node';
-import { NodeOptionalColorSchema } from './node-color';
-import { NodeDimensionsSchema } from './node-dimensions';
-import { NodePositionSchema } from './node-position';
-import { NODE_TYPE } from './node-type';
+import {
+	NODE_TYPE,
+	NodeClippedSchema,
+	NodeDimensionsSchema,
+	NodeOptionalColorSchema,
+	NodePositionSchema,
+} from './shared';
 
 export const FrameNodeStylesSchema = z.object({
 	fillColor: NodeOptionalColorSchema,
+	clipped: NodeClippedSchema,
 });
 
 export const FrameNodeSchema = z.object({
 	...BaseNodeSchema.shape,
 	...NodePositionSchema.shape,
 	...NodeDimensionsSchema.shape,
-	type: z.literal(NODE_TYPE.Frame),
-	presetKey: z.literal(FRAME_PRESET_KEYS).nullable(),
+	type: z.literal(NODE_TYPE.Frame).default('frame').catch('frame'),
 	styles: FrameNodeStylesSchema,
 });
 

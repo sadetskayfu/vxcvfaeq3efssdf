@@ -1,30 +1,40 @@
 import z from 'zod';
 import { BaseNodeSchema } from './base-node';
-import { NodeColorSchema } from './node-color';
-import { NodeOpacitySchema } from './node-opacity';
-import { NodePositionSchema } from './node-position';
-import { NodeStrokeSchema } from './node-stroke';
-import { NODE_TYPE } from './node-type';
+import {
+	LineNodeClosedSchema,
+	LineNodeHeadSchema,
+	LineNodePointsSchema,
+	LineNodeRoundedSchema,
+	NODE_TYPE,
+	NodeColorSchema,
+	NodeOpacitySchema,
+	NodeOptionalColorSchema,
+	NodeStrokeSchema,
+} from './shared';
 
-export const LINE_NODE_HEAD_VALUES = ['void', 'arrow', 'circle', 'square'] as const;
+export const LINE_TYPE_VALUES = ['straight', 'curved'] as const;
 
 export const LineNodeStylesSchema = z.object({
 	...NodeStrokeSchema.omit({ strokeColor: true }).shape,
+	...LineNodeHeadSchema.shape,
 	strokeColor: NodeColorSchema,
-	startHead: z.union(LINE_NODE_HEAD_VALUES.map(value => z.literal(value))),
-	endHead: z.union(LINE_NODE_HEAD_VALUES.map(value => z.literal(value))),
-	rounded: z.boolean(),
+	fillColor: NodeOptionalColorSchema,
+	rounded: LineNodeRoundedSchema,
+	closed: LineNodeClosedSchema,
+	subType: z
+		.union(LINE_TYPE_VALUES.map(value => z.literal(value)))
+		.default('straight')
+		.catch('straight'),
 	opacity: NodeOpacitySchema,
 });
 
 export const LineNodeSchema = z.object({
 	...BaseNodeSchema.shape,
-	type: z.literal(NODE_TYPE.Line),
-	points: z.array(z.object({ ...NodePositionSchema.shape, touched: z.boolean() })),
+	type: z.literal(NODE_TYPE.Line).default('line').catch('line'),
+	points: LineNodePointsSchema,
 	styles: LineNodeStylesSchema,
 });
 
-export type LineNodePoint = z.infer<typeof LineNodeSchema.shape.points>[number];
-export type LineNodeHead = (typeof LINE_NODE_HEAD_VALUES)[number];
 export type LineNodeStyles = z.infer<typeof LineNodeStylesSchema>;
 export type LineNode = z.infer<typeof LineNodeSchema>;
+export type LineType = (typeof LINE_TYPE_VALUES)[number];

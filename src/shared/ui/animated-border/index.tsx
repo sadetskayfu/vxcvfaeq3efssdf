@@ -51,7 +51,7 @@ export function AnimatedBorder({
 			{
 				className: cn(
 					'relative',
-					applyDisabledStyles && 'data-disabled:opacity-35 data-disabled:cursor-not-allowed',
+					applyDisabledStyles && 'data-disabled:cursor-not-allowed data-disabled:opacity-35',
 					applyFocusedStyles && 'focus-visible:outline-2',
 					applyFocusedStyles && color === 'secondary' && 'focus-visible:outline-white',
 					applyFocusedStyles && color === 'accent' && 'focus-visible:outline-green-400',
@@ -75,7 +75,7 @@ export function AnimatedBorder({
 							<motion.span
 								key={corner}
 								className={cn(
-									`absolute w-2 h-2 opacity-0`,
+									`absolute h-2 w-2 opacity-0`,
 									cornerStyles[corner],
 									color === 'secondary' && 'border-neutral-300',
 									color === 'accent' && 'border-green-400',
@@ -100,6 +100,6 @@ export namespace AnimatedBorder {
 		infinityRepeat?: boolean;
 		applyFocusedStyles?: boolean;
 		applyDisabledStyles?: boolean;
-		disabledWhenPopupOpen?: boolean
+		disabledWhenPopupOpen?: boolean;
 	};
 }

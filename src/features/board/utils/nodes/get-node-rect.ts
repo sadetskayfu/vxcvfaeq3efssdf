@@ -7,7 +7,7 @@ export function getNodeRect(
 	relativeTo: 'viewport' | 'stage'
 ): Rect | null {
 	if (node === null) {
-		return null
+		return null;
 	}
 
 	let rect: Rect | null = null;

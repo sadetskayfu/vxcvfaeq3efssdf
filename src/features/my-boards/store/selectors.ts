@@ -12,10 +12,10 @@ export const getActiveBoardName = atom(get => {
 	const activeBoard = get(getActiveBoard);
 
 	if (activeBoard) {
-		return activeBoard.name
+		return activeBoard.name;
 	}
 
-	return ''
+	return '';
 });
 
 export const getSortedBoardsByLastOpen = atom(get => {

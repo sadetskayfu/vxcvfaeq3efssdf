@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { Shape as KonvaShape, Rect } from 'react-konva';
 import { nodeCreationStore } from '@/features/board/store/node-creation';
+import { BOARD_TOKENS } from '@/features/board/tokens';
 import { figureSceneFunc, getFigurePathBuilder } from '../figures';
 
 export function FigurePlaceholder({
@@ -32,7 +33,7 @@ export function FigurePlaceholder({
 				width={width}
 				height={height}
 				stroke={strokeColor}
-				strokeWidth={2}
+				strokeWidth={BOARD_TOKENS.CreationNodePlaceholder.StrokeWidth}
 				strokeScaleEnabled={false}
 				listening={false}
 			/>

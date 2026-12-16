@@ -58,8 +58,8 @@ export function RenameBoardDialog({
 				<Dialog.Header>
 					<h2>{t('Board name changes')}</h2>
 				</Dialog.Header>
-				<div className="flex flex-col gap-y-5 p-4 pt-5">
-					<div className="flex flex-col gap-y-1">
+				<div className="p-4 pt-2">
+					<div className="flex flex-col gap-y-2">
 						<Input
 							ref={inputRef}
 							value={newName}
@@ -78,11 +78,12 @@ export function RenameBoardDialog({
 						<MaxLengthIndicator value={newName} maxLength={MAX_BOARD_NAME_LENGTH} />
 					</div>
 					<Button
-						className="ml-auto"
+						className="ml-auto mt-6"
 						onClick={handleRename}
 						disabled={newName.length === 0}
 						color="accent"
 						variant="ghost"
+						size='3'
 					>
 						{t('Change name')}
 					</Button>

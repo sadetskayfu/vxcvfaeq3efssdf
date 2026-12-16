@@ -5,23 +5,33 @@ export type FontAsset = {
 	url: string;
 };
 
-export const FONT_ASSETS = [
+export const FONT_FAMILY = {
+	ShantellSans: 'Shantell Sans',
+}
+
+export const FONT_ASSETS: FontAsset[] = [
 	{
-		family: 'Roboto',
+		family: FONT_FAMILY.ShantellSans,
 		weight: 400,
 		style: 'normal',
-		url: '/fonts/Roboto-Regular.ttf',
+		url: '/fonts/shantell-sans/woff2/shantell-sans-regular.woff2',
 	},
 	{
-		family: 'Roboto',
+		family: FONT_FAMILY.ShantellSans,
 		weight: 700,
 		style: 'normal',
-		url: '/fonts/Roboto-Bold.ttf',
+		url: '/fonts/shantell-sans/woff2/shantell-sans-bold.woff2',
 	},
 	{
-		family: 'Roboto',
+		family: FONT_FAMILY.ShantellSans,
 		weight: 400,
 		style: 'italic',
-		url: '/fonts/Roboto-Italic.ttf',
+		url: '/fonts/shantell-sans/woff2/shantell-sans-regular-italic.woff2',
 	},
-] as const satisfies readonly FontAsset[];
+	{
+		family: FONT_FAMILY.ShantellSans,
+		weight: 700,
+		style: 'italic',
+		url: '/fonts/shantell-sans/woff2/shantell-sans-bold-italic.woff2',
+	},
+];

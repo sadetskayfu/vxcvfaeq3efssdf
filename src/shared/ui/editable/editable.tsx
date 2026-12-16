@@ -73,7 +73,7 @@ export function Editable({
 
 					if (offsetY > 0 || offsetX > 0) {
 						onScrollSelectionIntoView?.(offsetX, offsetY);
-					}	
+					}
 				}}
 				onKeyDown={event => {
 					if (event.key !== 'Escape') {

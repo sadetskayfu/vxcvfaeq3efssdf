@@ -1,1 +1,1 @@
-export * as nodesStore from './index.parts'
+export * as nodesStore from './index.parts';

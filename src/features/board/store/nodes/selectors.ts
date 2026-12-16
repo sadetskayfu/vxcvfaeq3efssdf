@@ -1,23 +1,17 @@
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import {
-	type CopiedNodeStylesKey,
-	type DefaultNodeStylesKey,
-	type MyNode,
-	type NodeStylesMap,
-	type NodeType,
-} from '../../model/nodes';
-import { NODE_TYPE_VALUES } from '../../model/nodes/node-type';
-import {
-	copiedNodeStylesAtom,
-	defaultNodeStylesAtom,
 	nodeIdWhileEditingAtom,
 	nodesByIdAtom,
 	nodesByParentAtom,
 	nodesByTypeAtom,
+	nodeTreeAtom,
 	selectedNodeIdsAtom,
 } from './state';
-import type { Atom } from 'jotai';
+import type {
+	MyNode,
+	NodeType,
+} from '../../model/nodes';
 
 export const getNodeById = atomFamily((id: string | null) =>
 	atom(get => {
@@ -32,24 +26,20 @@ export const getNodeById = atomFamily((id: string | null) =>
 );
 
 export const getSelectedNodes = atom(get => {
-	const selectedNodeIds = get(selectedNodeIdsAtom);
+	const selectedIds = get(selectedNodeIdsAtom);
 	const nodesById = get(nodesByIdAtom);
 
-	if (selectedNodeIds.size === 0) {
-		return [];
-	}
+	const selectedNodes: MyNode[] = [];
 
-	const result: MyNode[] = [];
-
-	selectedNodeIds.forEach(id => {
+	selectedIds.forEach(id => {
 		const node = nodesById.get(id);
 
 		if (node) {
-			result.push(node);
+			selectedNodes.push(node);
 		}
 	});
 
-	return result;
+	return selectedNodes;
 });
 
 export const getNodesByParentId = atomFamily((parentId: string) =>
@@ -58,7 +48,7 @@ export const getNodesByParentId = atomFamily((parentId: string) =>
 	})
 );
 
-export const getSelectedIdsByType = atomFamily((type: NodeType) =>
+export const getSelectedNodesByType = atomFamily((type: NodeType) =>
 	atom(get => {
 		const nodeIds = get(nodesByTypeAtom).get(type);
 		const selectedNodeIds = get(selectedNodeIdsAtom);
@@ -77,20 +67,27 @@ export const getSelectedIdsByType = atomFamily((type: NodeType) =>
 
 export const hasSelectedNodeByType = atomFamily((type: NodeType) =>
 	atom(get => {
-		return get(getSelectedIdsByType(type)).length > 0;
+		return get(getSelectedNodesByType(type)).length > 0;
 	})
 );
 
 export const hasMixedSelectedNodeTypes = atom(get => {
-	const selectedNodes = get(getSelectedNodes);
+	const selectedIds = get(selectedNodeIdsAtom);
 
-	if (selectedNodes.length < 2) {
+	if (selectedIds.size < 2) {
 		return false;
 	}
 
-	const firstType = selectedNodes[0].type;
+	const nodesById = get(nodesByIdAtom);
+	const [firstSelectedId] = selectedIds;
 
-	return selectedNodes.some(node => node.type !== firstType);
+	const firstType = nodesById.get(firstSelectedId)?.type;
+
+	return [...selectedIds].some(id => {
+		const node = nodesById.get(id);
+
+		return node && node.type !== firstType;
+	});
 });
 
 export const isNodeEditing = atomFamily((nodeId: string) =>
@@ -105,31 +102,28 @@ export const isNodeSelected = atomFamily((nodeId: string) =>
 	})
 );
 
+export const isSelectedByParent = atomFamily((nodeId: string) =>
+	atom(get => {
+		const ancestorIds = get(nodeTreeAtom).ancestors(nodeId);
+		const selectedIds = get(selectedNodeIdsAtom);
+
+		for (const ancestor of ancestorIds) {
+			if (selectedIds.has(ancestor)) {
+				return true;
+			}
+		}
+
+		return false;
+	})
+);
+
 export const hasNodeWhileEditing = atom(get => {
 	return Boolean(get(nodeIdWhileEditingAtom));
 });
 
-export const getDefaultNodeStylesByKey = atomFamily((key: DefaultNodeStylesKey) =>
-	atom(get => {
-		return get(defaultNodeStylesAtom)[key];
-	})
-) as <K extends DefaultNodeStylesKey>(key: K) => Atom<NodeStylesMap[K]>;
 
-export const hasCopiedNodeStylesByKey = atomFamily((key: CopiedNodeStylesKey) =>
+export const isContainsKids = atomFamily((id: string) =>
 	atom(get => {
-		return Boolean(get(copiedNodeStylesAtom)[key]);
+		return get(nodesByParentAtom).has(id);
 	})
 );
-
-export const isPasteStylesEnabled = atom(get => {
-	for (const type of NODE_TYPE_VALUES) {
-		const hasCopiedStyles = get(hasCopiedNodeStylesByKey(type));
-		const hasSelected = get(hasSelectedNodeByType(type));
-
-		if (hasCopiedStyles && hasSelected) {
-			return true;
-		}
-	}
-
-	return false;
-});

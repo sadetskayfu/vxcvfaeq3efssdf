@@ -1,5 +1,5 @@
 import { Editor, Node } from 'slate';
-import type { CustomEditor, ElementFormat, FontStyleType,  } from '../editable-types';
+import type { CustomEditor, ElementFormat, FontStyleType } from '../editable-types';
 
 export function isActive(
 	editor: CustomEditor,

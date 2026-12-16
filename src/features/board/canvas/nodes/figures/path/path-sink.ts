@@ -7,14 +7,7 @@ export type PathSink = {
 	rect(x: number, y: number, width: number, height: number): void;
 	moveTo(x: number, y: number): void;
 	lineTo(x: number, y: number): void;
-	bezierCurveTo(
-		cp1x: number,
-		cp1y: number,
-		cp2x: number,
-		cp2y: number,
-		x: number,
-		y: number
-	): void;
+	bezierCurveTo(cp1x: number, cp1y: number, cp2x: number, cp2y: number, x: number, y: number): void;
 	arcTo(x1: number, y1: number, x2: number, y2: number, radius: number): void;
 	ellipse(
 		x: number,
@@ -29,7 +22,4 @@ export type PathSink = {
 	closePath(): void;
 };
 
-export type OutlinePathSink = Pick<
-	PathSink,
-	'moveTo' | 'lineTo' | 'bezierCurveTo' | 'closePath'
->;
+export type OutlinePathSink = Pick<PathSink, 'moveTo' | 'lineTo' | 'bezierCurveTo' | 'closePath'>;

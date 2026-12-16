@@ -1,29 +1,39 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { useTheme } from '@/shared/lib/theme';
-import { COLORS } from '@/shared/tokens/colors';
 import { useBoardContext } from '../../board-context';
 import { nodesStore } from '../../store/nodes';
-import { isNodeSupportsRotation } from '../../utils/nodes';
+import { selectionStore } from '../../store/selection';
+import { BOARD_TOKENS } from '../../tokens';
+import { getLineTension, isNodeSupportsRotation } from '../../utils/nodes';
 import { SelectionLineOverlay } from './selection-line-overlay';
 import { SelectionOverlay } from './selection-overlay';
-import { selectionStore } from '../../store/selection';
 
 export const SelectionOverlayList = React.memo(function SelectionOverlayList() {
-	const selectedNodes = useAtomValue(nodesStore.getSelectedNodes);
-	const candidateNodes = useAtomValue(selectionStore.getCandidateNodes);
+	const tree = useAtomValue(nodesStore.nodeTreeAtom);
+	const candidateIds = useAtomValue(selectionStore.candidateNodeIdsAtom);
+	const selectedIds = useAtomValue(nodesStore.selectedNodeIdsAtom);
 
-	const nodes = candidateNodes.length > 0 ? candidateNodes : selectedNodes;
+	const resolvedIds = [...new Set([...candidateIds, ...selectedIds])];
 
 	const { setNodeSelectionOverlayRef } = useBoardContext();
 	const { theme } = useTheme();
 
-	const strokeColor = theme === 'dark' ? COLORS['accent-500'] : COLORS['accent-700'];
-	const strokeWidth = 2;
+	const strokeColor =
+		theme === 'dark'
+			? BOARD_TOKENS.SelectionOverlay.Stroke_Dark
+			: BOARD_TOKENS.SelectionOverlay.Stroke_Light;
 
 	return (
 		<React.Fragment>
-			{nodes.map(node => {
+			{resolvedIds.map(id => {
+				const node = tree.node(id);
+				const offset = tree.originOf(id);
+
+				if (!node) {
+					return null;
+				}
+
 				switch (node.type) {
 					case 'figure':
 					case 'frame':
@@ -32,13 +42,13 @@ export const SelectionOverlayList = React.memo(function SelectionOverlayList() {
 							<SelectionOverlay
 								key={node.id}
 								id={node.id}
-								x={node.x}
-								y={node.y}
+								x={node.x + offset.x}
+								y={node.y + offset.y}
 								width={node.width}
 								height={node.height}
 								rotation={isNodeSupportsRotation(node) ? node.rotation : 0}
 								strokeColor={strokeColor}
-								strokeWidth={strokeWidth}
+								strokeWidth={BOARD_TOKENS.SelectionOverlay.StrokeWidth}
 								setRef={setNodeSelectionOverlayRef}
 							/>
 						);
@@ -48,8 +58,12 @@ export const SelectionOverlayList = React.memo(function SelectionOverlayList() {
 								key={node.id}
 								id={node.id}
 								points={node.points}
+								x={offset.x}
+								y={offset.y}
 								strokeColor={strokeColor}
-								strokeWidth={strokeWidth}
+								strokeWidth={BOARD_TOKENS.SelectionOverlay.StrokeWidth}
+								tension={getLineTension(node)}
+								closed={node.styles.closed}
 								setRef={setNodeSelectionOverlayRef}
 							/>
 						);

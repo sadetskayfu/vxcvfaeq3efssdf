@@ -1,1 +1,1 @@
-export * as dragStore from './index.parts'
+export * as dragStore from './index.parts';

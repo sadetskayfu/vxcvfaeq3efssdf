@@ -1,4 +1,8 @@
-export function Corner({ corner }: { corner: 'top-left' | 'top-right' | 'bottom-right' | 'bottom-left' }) {
+export function Corner({
+	corner,
+}: {
+	corner: 'top-left' | 'top-right' | 'bottom-right' | 'bottom-left';
+}) {
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"

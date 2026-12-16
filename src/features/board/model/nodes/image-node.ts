@@ -1,11 +1,13 @@
 import z from 'zod';
 import { BaseNodeSchema } from './base-node';
-import { NodeCornerRadiusSchema } from './node-corner-radius';
-import { NodeDimensionsSchema } from './node-dimensions';
-import { NodeOpacitySchema } from './node-opacity';
-import { NodePositionSchema } from './node-position';
-import { NodeRotationSchema } from './node-rotation';
-import { NODE_TYPE } from './node-type';
+import {
+	NODE_TYPE,
+	NodeCornerRadiusSchema,
+	NodeDimensionsSchema,
+	NodeOpacitySchema,
+	NodePositionSchema,
+	NodeRotationSchema,
+} from './shared';
 
 export const ImageNodeStylesSchema = z.object({
 	cornerRadius: NodeCornerRadiusSchema,
@@ -16,10 +18,10 @@ export const ImageNodeSchema = z.object({
 	...BaseNodeSchema.shape,
 	...NodePositionSchema.shape,
 	...NodeDimensionsSchema.shape,
-	type: z.literal(NODE_TYPE.Image),
+	type: z.literal(NODE_TYPE.Image).default('image').catch('image'),
 	rotation: NodeRotationSchema,
-	assetId: z.string().optional(),
-	src: z.string().optional(),
+	assetId: z.string().nullable().default(null).catch(null),
+	src: z.string().nullable().default(null).catch(null),
 	styles: ImageNodeStylesSchema,
 });
 

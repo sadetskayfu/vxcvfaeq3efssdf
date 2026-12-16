@@ -12,14 +12,11 @@ export const RadioListItem = React.forwardRef(function RadioListItem(
 		<ListItem ref={forwardedRef} className={cn('group', className)} {...otherProps}>
 			{children}
 			<span
-				className={
-					// prettier-ignore
-					`w-2 h-2
-                    bg-green-400 
+				className={`w-2 h-2 rounded-full
+                    bg-accent-700 dark:bg-accent-500 
                     opacity-0 transition-opacity
                     group-data-checked:opacity-100
-                    group-data-selected:opacity-100`
-				}
+                    group-data-selected:opacity-100`}
 			/>
 		</ListItem>
 	);

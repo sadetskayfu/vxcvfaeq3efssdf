@@ -1,16 +1,18 @@
 import z from 'zod';
-import { RichTextValueSchema } from '@/shared/ui/editable';
+import { INITIAL_TEXT, TextSchema } from '@/shared/ui/editable';
 import { BaseNodeSchema } from './base-node';
-import { NodeOptionalColorSchema } from './node-color';
-import { NodeCornerRadiusSchema } from './node-corner-radius';
-import { NodeDimensionsSchema } from './node-dimensions';
-import { NodeFontSchema } from './node-font';
-import { NodeOpacitySchema } from './node-opacity';
-import { NodePaddingSchema } from './node-padding';
-import { NodePositionSchema } from './node-position';
-import { NodeRotationSchema } from './node-rotation';
-import { NodeStrokeSchema } from './node-stroke';
-import { NODE_TYPE } from './node-type';
+import {
+	NODE_TYPE,
+	NodeCornerRadiusSchema,
+	NodeDimensionsSchema,
+	NodeFontSchema,
+	NodeOpacitySchema,
+	NodeOptionalColorSchema,
+	NodePaddingSchema,
+	NodePositionSchema,
+	NodeRotationSchema,
+	NodeStrokeSchema,
+} from './shared';
 
 export const FIGURE_TYPE_VALUES = [
 	'rect',
@@ -114,10 +116,13 @@ export const FigureNodeSchema = z.object({
 	...BaseNodeSchema.shape,
 	...NodePositionSchema.shape,
 	...NodeDimensionsSchema.shape,
-	type: z.literal(NODE_TYPE.Figure),
-	subType: z.union(FIGURE_TYPE_VALUES.map(value => z.literal(value))),
+	type: z.literal(NODE_TYPE.Figure).default('figure').catch('figure'),
+	subType: z
+		.union(FIGURE_TYPE_VALUES.map(value => z.literal(value)))
+		.default('rect')
+		.catch('rect'),
 	rotation: NodeRotationSchema,
-	text: RichTextValueSchema,
+	text: TextSchema.default(INITIAL_TEXT).catch(INITIAL_TEXT),
 	styles: FigureNodeStylesSchema,
 });
 

@@ -1,14 +1,16 @@
 import { isEqual } from 'lodash';
 import { roundTo } from '@/shared/utils';
 import { ROUNDING_DECIMALS } from '../../constants';
-import { dropNodes, Tree } from '../../modules/hierarchy';
-import { isKonvaLine } from '../konva-nodes';
-import { isLineNode } from './index';
+import { dropNodes, Tree } from '../../modules/tree';
+import { roundPoint } from '../geometry/points';
+import { isKonvaLine } from './is-konva-node';
+import { isLineNode } from './is-node';
 import { nodeTreeOptions } from './node-tree-options';
 import { translateNode } from './translate-node';
-import type { LineNodePoint, MyNode } from '../../model/nodes';
+import type { MyNode } from '../../model/nodes';
 import type { Point } from '../../types';
 import type Konva from 'konva';
+import { getKonvaLine } from './get-konva-line';
 
 export function commitDrag({
 	nodes,
@@ -37,20 +39,19 @@ export function commitDrag({
 		const y = nodeRef.y();
 
 		if (isLineNode(node)) {
-			const newPoints: LineNodePoint[] = node.points.map(p => ({
-				...p,
-				x: roundTo(p.x + x, ROUNDING_DECIMALS),
-				y: roundTo(p.y + y, ROUNDING_DECIMALS),
-			}));
+			const newPoints = node.points.map(p => roundPoint({ x: p.x + x, y: p.y + y }));
+			const flatPoints = newPoints.flatMap(p => [p.x, p.y])
+	
+			const lineRef = getKonvaLine(nodeRef)
 
-			const newAttrs = { x: 0, y: 0, points: newPoints.flatMap(p => [p.x, p.y]) };
-
-			if (isKonvaLine(nodeRef)) {
-				nodeRef.setAttrs(newAttrs);
-			}
+			lineRef?.points(flatPoints)
+			nodeRef.setAttrs({ x: 0, y: 0 })
+			
 			if (isKonvaLine(overlayRef)) {
-				overlayRef.setAttrs(newAttrs);
+				overlayRef.points(flatPoints);
+				overlayRef.absolutePosition(nodeRef.absolutePosition());
 			}
+
 			if (isEqual(node.points, newPoints)) {
 				return node;
 			}
@@ -64,7 +65,7 @@ export function commitDrag({
 		const newY = roundTo(y, ROUNDING_DECIMALS);
 
 		nodeRef.setAttrs({ x: newX, y: newY });
-		overlayRef?.setAttrs({ x: newX, y: newY });
+		overlayRef?.absolutePosition(nodeRef.absolutePosition());
 
 		if (node.x === newX && node.y === newY) {
 			return node;

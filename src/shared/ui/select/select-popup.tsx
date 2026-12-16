@@ -46,17 +46,15 @@ export function SelectPopup(props: SelectPopup.Props) {
 			>
 				<BaseSelect.Popup
 					className={cn(
-						`
-						bg-neutral-900 border border-neutral-800 shadow-xl shadow-neutral-950 outline-hidden 
-						origin-(--transform-origin) transition-[transform,scale,opacity,translate] data-instant:transition-none`,
+						`origin-(--transform-origin) p-2 rounded-lg bg-white shadow-xl shadow-neutral-700 dark:bg-neutral-800 dark:shadow-neutral-950 outline-hidden transition-[transform,scale,opacity,translate] data-instant:transition-none`,
 						{
 							'w-(--anchor-width)': anchorWidth,
 							'min-w-(--anchor-width)': minAnchorWidth,
-							'data-starting-style:scale-90 data-starting-style:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0':
+							'data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0':
 								animation === 'scale',
-							'data-starting-style:opacity-0 data-starting-style:translate-x-10 data-ending-style:opacity-0 data-ending-style:translate-x-10':
+							'data-ending-style:translate-x-10 data-ending-style:opacity-0 data-starting-style:translate-x-10 data-starting-style:opacity-0':
 								animation === 'from-right',
-							'data-starting-style:opacity-0 data-starting-style:-translate-x-10 data-ending-style:opacity-0 data-ending-style:-translate-x-10':
+							'data-ending-style:-translate-x-10 data-ending-style:opacity-0 data-starting-style:-translate-x-10 data-starting-style:opacity-0':
 								animation === 'from-left',
 						},
 						className

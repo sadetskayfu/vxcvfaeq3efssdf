@@ -6,6 +6,7 @@ import { FIGURE_TYPE_VALUES } from '@/features/board/model/nodes';
 import { boardStore } from '@/features/board/store/board';
 import { nodeCreationStore } from '@/features/board/store/node-creation';
 import { useTranslation } from '@/shared/lib/translation';
+import { TOKENS } from '@/shared/tokens';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icons';
 import { Key } from '@/shared/ui/key';
@@ -13,7 +14,6 @@ import { Popover } from '@/shared/ui/popover';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { BoardToolbarFigureButton } from '../shared/board-toolber-figure-button';
-import { COLORS } from '@/shared/tokens/colors';
 
 export function DesktopBoardToolbarFiguresPopover({
 	anchorRef,
@@ -41,7 +41,7 @@ export function DesktopBoardToolbarFiguresPopover({
 			}}
 		>
 			<Tooltip
-				className="flex items-center gap-x-1 pr-1"
+				className="flex items-center gap-x-2 pr-1"
 				side="right"
 				content={
 					<React.Fragment>
@@ -64,10 +64,10 @@ export function DesktopBoardToolbarFiguresPopover({
 					<Icon.Shapes />
 				</Popover.Trigger>
 			</Tooltip>
-			<Popover.Popup anchor={anchorRef} side="right" align="start" className="p-1">
-				<ScrollArea.Root className="h-154 max-h-[calc(100vh-2rem)]">
-					<ScrollArea.Viewport>
-						<ScrollArea.Content className="p-2 pr-7">
+			<Popover.Popup anchor={anchorRef} side="right" align="start" className="p-2">
+				<ScrollArea.Root className="h-163 max-h-[calc(100vh-1.25rem)]">
+					<ScrollArea.Viewport overflowShadow>
+						<ScrollArea.Content className="p-2 pr-8">
 							<FigureList />
 						</ScrollArea.Content>
 					</ScrollArea.Viewport>
@@ -85,7 +85,11 @@ function FigureList() {
 
 	const { t } = useTranslation();
 
-	const figureSvgDataUrls = useFigureSvgDataUrls({ width: 300, height: 300, fill: COLORS['neutral-300'] });
+	const figureSvgDataUrls = useFigureSvgDataUrls({
+		width: 300,
+		height: 300,
+		fill: TOKENS.Colors.Neutral_400,
+	});
 
 	return (
 		<div className="grid grid-cols-3 gap-2">

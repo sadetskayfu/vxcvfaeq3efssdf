@@ -1,5 +1,7 @@
-import { type Affine, type Rect, apply, rect } from './geometry';
-import { type LayoutGrid, type Scene, worldTransform } from './scene';
+import { apply, rect } from './geometry';
+import { worldTransform } from './scene';
+import type { Affine, Rect } from './geometry';
+import type { LayoutGrid, Scene } from './scene';
 
 const MAX_SNAP_LINES = 200_000;
 
@@ -44,7 +46,8 @@ export function gridLines(grid: LayoutGrid, width: number, height: number): Rect
 	} else {
 		size = fixed;
 		const span = size * count + gutter * (count - 1);
-		start = align === 'min' ? offset : align === 'center' ? (total - span) / 2 : total - offset - span;
+		start =
+			align === 'min' ? offset : align === 'center' ? (total - span) / 2 : total - offset - span;
 	}
 
 	for (let i = 0; i < count; i++) {
@@ -61,7 +64,11 @@ export function gridsShown(scene: Scene, frame: string): boolean {
 }
 
 /** Линии привязки сеток фрейма, отображённые из его координат матрицей `m`. */
-export function gridSnapLines(scene: Scene, frame: string, m: Affine): { xs: number[]; ys: number[] } {
+export function gridSnapLines(
+	scene: Scene,
+	frame: string,
+	m: Affine
+): { xs: number[]; ys: number[] } {
 	const xs: number[] = [];
 	const ys: number[] = [];
 	const node = scene.node(frame);

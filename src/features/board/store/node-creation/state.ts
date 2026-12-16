@@ -1,9 +1,20 @@
 import { atom } from 'jotai';
-import type { Rect2 } from '../../types';
-import type { FigureType } from '../../model/nodes';
 import type { FramePresetKey } from '../../model/frame-presets';
+import type { FigureType, NodeCounter } from '../../model/nodes';
+import type { Rect2 } from '../../types';
 
-/* Viewport */
+export const DEFAULT_NODE_COUNTER: NodeCounter = {
+	figure: 1,
+	frame: 1,
+	section: 1,
+	line: 1,
+	image: 1,
+	text: 1,
+	connectionLine: 1,
+	drawnLine: 1,
+};
+
+export const nodeCounterAtom = atom<NodeCounter>(DEFAULT_NODE_COUNTER);
 export const creationRectAtom = atom<Rect2 | null>(null);
 export const isFigureCreatingFromRectAtom = atom<boolean>(false);
 export const isLineCreatingFromRectAtom = atom<boolean>(false);

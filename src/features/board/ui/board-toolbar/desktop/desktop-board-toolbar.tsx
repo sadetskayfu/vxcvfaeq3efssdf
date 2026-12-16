@@ -3,6 +3,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { BOARD_SHORTCUTS } from '@/features/board/board-shortcuts';
 import { boardStore } from '@/features/board/store/board';
 import { useTranslation } from '@/shared/lib/translation';
+import { FloatingPanel } from '@/shared/ui/floating-panel';
 import { Icon } from '@/shared/ui/icons';
 import { TooltipGroup } from '@/shared/ui/tooltip';
 import { BoardToolbarHistoryButtons } from '../shared/board-toolbar-history-buttons';
@@ -18,14 +19,8 @@ export function DesktopBoardToolbar() {
 	const { t } = useTranslation();
 
 	return (
-		<div
-			aria-label={t('Board toolbar')}
-			className="absolute top-1/2 -translate-y-1/2 left-5 flex flex-col gap-y-3"
-		>
-			<div
-				ref={toolbarRef}
-				className="bg-white dark:bg-neutral-800 shadow-xl shadow-neutral-300 dark:shadow-neutral-950 rounded-lg p-3 flex flex-col gap-y-1"
-			>
+		<div aria-label={t('Board toolbar')} className="flex flex-col gap-y-5">
+			<FloatingPanel ref={toolbarRef} className="flex flex-col gap-y-2">
 				<TooltipGroup>
 					<BoardToolbarToggleButton
 						label={t('Select')}
@@ -57,12 +52,14 @@ export function DesktopBoardToolbar() {
 					</BoardToolbarToggleButton>
 					<DesktopBoardToolbarFramesPopover anchorRef={toolbarRef} />
 				</TooltipGroup>
-			</div>
-			<div className="bg-white dark:bg-neutral-800 shadow-xl shadow-neutral-300 dark:shadow-neutral-950 rounded-lg p-3 flex flex-col gap-y-1">
+			</FloatingPanel>
+			<FloatingPanel>
 				<TooltipGroup>
-					<BoardToolbarHistoryButtons />
+					<div className='flex flex-col gap-y-2'>
+						<BoardToolbarHistoryButtons />
+					</div>
 				</TooltipGroup>
-			</div>
+			</FloatingPanel>
 		</div>
 	);
 }

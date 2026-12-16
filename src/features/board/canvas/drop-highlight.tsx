@@ -1,27 +1,44 @@
 import { useAtomValue } from 'jotai';
 import { Rect } from 'react-konva';
+import { useTheme } from '@/shared/lib/theme';
+import { useBoardContext } from '../board-context';
 import { dragStore } from '../store/drag';
-import { nodesStore } from '../store/nodes';
-import { stageStore } from '../store/stage';
+import { BOARD_TOKENS } from '../tokens';
+import { getNodeRect } from '../utils/nodes';
 
-export function DropHighlight({ accent = '#0d99ff' }: { accent?: string }) {
+export function DropHighlight() {
 	const targetId = useAtomValue(dragStore.dropTargetIdAtom);
-	const tree = useAtomValue(nodesStore.nodeTreeAtom);
-	const zoom = useAtomValue(stageStore.zoomAtom);
-	const box = targetId ? tree.worldBox(targetId) : null;
 
-	if (!box) return null;
+	const { theme } = useTheme();
+	const { nodeRefs } = useBoardContext();
+
+	const nodeRef = targetId ? nodeRefs.current.get(targetId) : null;
+
+	if (!nodeRef) {
+		return null;
+	}
+
+	const box = getNodeRect(nodeRef, 'stage');
+
+	if (!box) {
+		return null;
+	}
 
 	return (
 		<Rect
-			x={box.x0}
-			y={box.y0}
-			width={box.x1 - box.x0}
-			height={box.y1 - box.y0}
-			stroke={accent}
-			strokeWidth={1 / zoom}
+			x={box.x}
+			y={box.y}
+			width={box.width}
+			height={box.height}
+			stroke={
+				theme === 'dark'
+					? BOARD_TOKENS.SelectionOverlay.Stroke_Dark
+					: BOARD_TOKENS.SelectionOverlay.Stroke_Light
+			}
+			strokeWidth={BOARD_TOKENS.SelectionOverlay.StrokeWidth}
 			listening={false}
 			perfectDrawEnabled={false}
+			strokeScaleEnabled={false}
 		/>
 	);
 }

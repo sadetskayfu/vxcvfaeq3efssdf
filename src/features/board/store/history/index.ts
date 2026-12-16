@@ -1,1 +1,1 @@
-export * as historyStore from './index.parts'
+export * as historyStore from './index.parts';

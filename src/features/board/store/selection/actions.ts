@@ -8,4 +8,3 @@ export const clearCandidateNodes = atom(null, (get, set) => {
 		set(candidateNodeIdsAtom, new Set());
 	}
 });
-

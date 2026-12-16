@@ -2,7 +2,8 @@ import * as React from 'react';
 import { useSetAtom } from 'jotai';
 import { cn } from 'tailwind-variants';
 import { useTranslation } from '@/shared/lib/translation';
-import { Button } from '@/shared/ui/button';
+import { BaseButton } from '@/shared/ui/base-button';
+import { Border } from '@/shared/ui/border';
 import { Icon } from '@/shared/ui/icons';
 import { Menu } from '@/shared/ui/menu';
 import { myBoardsStore } from '../../store';
@@ -25,69 +26,66 @@ export const Item = React.memo(function BoardItem(
 	const { handleRename, handleDuplicate, handleDelete, closeRootDialog } = useBoardSelectContext();
 
 	return (
-		<div className="relative hover:bg-green-200/10">
-			<div
-				className={cn(
-					`grid grid-cols-2 gap-x-4 items-center
-					py-2 pl-4 
-					select-none
-					focus:outline-none focus-visible:bg-green-200/10`,
-					!active && 'active:bg-green-200/15',
-					className
-				)}
-				tabIndex={0}
-				onClick={() => {
+		<div
+			className={cn(
+				`group relative grid grid-cols-[1fr_100px_auto] items-center gap-x-4 select-none focus:outline-none active:bg-neutral-400/20`,
+				className
+			)}
+			tabIndex={0}
+			onClick={() => {
+				if (!active) {
+					selectBoard(id);
+					closeRootDialog();
+				}
+			}}
+			onKeyDown={event => {
+				if (event.key === 'Enter' && !event.repeat) {
 					if (!active) {
 						selectBoard(id);
 						closeRootDialog();
 					}
-				}}
-				onKeyDown={event => {
-					if (event.key === 'Enter' && !event.repeat) {
-						if (!active) {
-							selectBoard(id);
-							closeRootDialog();
-						}
-					}
-				}}
-				{...otherProps}
-			>
-				<div className="flex gap-x-2">
-					<span className="truncate text-white">{name}</span>
-					{active && (
-						<span className="bg-green-200/10 px-1.5 py-1 text-xs text-green-400">
-							{t('active')}
-						</span>
-					)}
-				</div>
-				<span className="pr-12 text-xs text-neutral-500">{lastOpened}</span>
+				}
+			}}
+			{...otherProps}
+		>
+			<Border />
+			<div className="min-w-0 flex gap-x-2 pl-4">
+				<div className="truncate">{name}</div>
+				{active && (
+					<span className="bg-accent-700/10 dark:bg-accent-500/10 px-1.5 py-1 rounded-sm text-xs text-accent-700 dark:text-accent-500">
+						{t('active')}
+					</span>
+				)}
 			</div>
-			<Menu.Root modal={false}>
-				<Menu.Trigger
-					render={<Button size="2" variant="clear" iconButton />}
-					className="absolute right-1 top-1/2 -translate-y-1/2 data-popup-open:text-green-400! data-popup-open:bg-green-200/10!"
-					aria-label={t('Menu')}
-				>
-					<Icon.EllipsisVertical />
-				</Menu.Trigger>
-				<Menu.Popup className="p-1" side="left">
-					<Menu.Item nativeButton render={<button />} onClick={() => handleRename(id, name)}>
-						{t('Change name')}
-					</Menu.Item>
-					<Menu.Item nativeButton render={<button />} onClick={() => handleDuplicate(id, name)}>
-						{t('Duplicate')}
-					</Menu.Item>
-					<Menu.Item
-						nativeButton
-						render={<button />}
-						disabled={deleteDisabled}
-						onClick={() => handleDelete(id, name)}
-						className="text-red-400"
+			<span className="text-sm text-neutral-400">{lastOpened}</span>
+			<div onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+				<Menu.Root modal={false}>
+					<Menu.Trigger
+						render={<BaseButton variant="clear" color="secondary" iconButton />}
+						className="data-popup-open:bg-accent-700/10 data-popup-open:text-accent-700 dark:data-popup-open:bg-accent-500/10 dark:data-popup-open:text-accent-500!"
+						aria-label={t('Menu')}
 					>
-						{t('Delete')}
-					</Menu.Item>
-				</Menu.Popup>
-			</Menu.Root>
+						<Icon.EllipsisVertical />
+					</Menu.Trigger>
+					<Menu.Popup side="left">
+						<Menu.Item nativeButton render={<button />} onClick={() => handleRename(id, name)}>
+							{t('Change name')}
+						</Menu.Item>
+						<Menu.Item nativeButton render={<button />} onClick={() => handleDuplicate(id, name)}>
+							{t('Duplicate')}
+						</Menu.Item>
+						<Menu.Item
+							nativeButton
+							render={<button />}
+							disabled={deleteDisabled}
+							onClick={() => handleDelete(id, name)}
+							className="text-red-400"
+						>
+							{t('Delete')}
+						</Menu.Item>
+					</Menu.Popup>
+				</Menu.Root>
+			</div>
 		</div>
 	);
 });

@@ -12,7 +12,7 @@ const IMAGES_DIRECTORY_NAME = 'images';
  */
 async function getImagesDirectory(): Promise<FileSystemDirectoryHandle> {
 	const root = await navigator.storage.getDirectory();
-	
+
 	return root.getDirectoryHandle(IMAGES_DIRECTORY_NAME, { create: true });
 }
 

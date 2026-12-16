@@ -1,2 +1,2 @@
-export { WindowSizeProvider } from './window-size-provider'
-export { useWindowSize } from './use-window-size'
+export { WindowSizeProvider } from './window-size-provider';
+export { useWindowSize } from './use-window-size';

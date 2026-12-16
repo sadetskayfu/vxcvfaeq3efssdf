@@ -1,6 +1,6 @@
 import { roundTo } from '@/shared/utils';
 import { ROUNDING_DECIMALS } from '../../constants';
-import { isLineNode } from './is-line-node';
+import { isLineNode } from './is-node';
 import type { MyNode } from '../../model/nodes';
 
 export function translateNode(node: MyNode, dx: number, dy: number): MyNode {

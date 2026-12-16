@@ -2,9 +2,10 @@ import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { Group, Shape as KonvaShape } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
+import { ROOT_NODE_NAME } from '@/features/board/constants';
 import { colorPresetsStore } from '@/features/board/store/color-presets';
 import { nodesStore } from '@/features/board/store/nodes';
-import { isFigureNode, isNodeSupportsRounding } from '@/features/board/utils/nodes';
+import { isNodeSupportsRounding } from '@/features/board/utils/nodes';
 import { isNotEmptyText } from '@/shared/ui/editable';
 import { figureHitFunc } from './figure-hit-func';
 import { figureSceneFunc } from './figure-scene-func';
@@ -16,8 +17,10 @@ import type { Shape } from 'konva/lib/Shape';
 export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProps) {
 	const contentRef = React.useRef<Shape>(null);
 	const node = useAtomValue(nodesStore.getNodeById(id));
+	const isHidden = useAtomValue(nodesStore.isNodeHidden(id))
+	const isLocked = useAtomValue(nodesStore.isNodeLocked(id))
 
-	const isFigure = isFigureNode(node);
+	const isFigure = node?.type === 'figure'
 
 	const fillColor = useAtomValue(
 		colorPresetsStore.getColorCssStringByIndex(isFigure ? node.styles.fillColor : null)
@@ -28,7 +31,7 @@ export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProp
 
 	const { setNodeRef } = useBoardContext();
 
-	if (!isFigure) {
+	if (!isFigure || isHidden) {
 		return null;
 	}
 
@@ -38,12 +41,13 @@ export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProp
 		<Group
 			ref={ref => setNodeRef(id, ref)}
 			id={id}
-			name={node.type}
+			name={`${node.type} ${ROOT_NODE_NAME}`}
 			x={node.x}
 			y={node.y}
 			rotation={node.rotation}
 			opacity={node.styles.opacity}
 			draggable={true}
+			listening={!isHidden && !isLocked}
 			onTransform={event => {
 				const target = event.target;
 				const scaleX = target.scaleX();
@@ -63,7 +67,6 @@ export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProp
 		>
 			<KonvaShape
 				ref={contentRef}
-				name={node.type}
 				width={node.width}
 				height={node.height}
 				sceneFunc={(context, shape) =>

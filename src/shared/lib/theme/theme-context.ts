@@ -3,8 +3,8 @@ import z from 'zod';
 
 export const THEME = {
 	Dark: 'dark',
-	Light: 'light'
-} as const
+	Light: 'light',
+} as const;
 
 export const ThemeSchema = z.enum(THEME);
 

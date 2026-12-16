@@ -47,16 +47,16 @@ export function PopoverPopup(props: PopoverPopup.Props) {
 			>
 				<BasePopover.Popup
 					className={cn(
-						`
-						rounded-lg bg-white dark:bg-neutral-800 shadow-xl shadow-neutral-300 dark:shadow-neutral-950 outline-hidden 
-						origin-(--transform-origin) transition-[transform,scale,opacity,translate] ease-out data-instant:transition-none`,
+						`origin-(--transform-origin) rounded-lg bg-white shadow-xl shadow-neutral-300 transition-[transform,scale,opacity,translate] ease-out outline-none data-instant:transition-none dark:bg-neutral-800 dark:shadow-neutral-950`,
 						{
 							'w-(--anchor-width)': anchorWidth,
 							'min-w-(--anchor-width)': minAnchorWidth,
-							'data-starting-style:scale-90 data-starting-style:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0':
+							'data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0':
 								animation === 'scale',
-							'data-starting-style:opacity-0 data-starting-style:translate-x-10 data-ending-style:opacity-0 data-ending-style:translate-x-10':
+							'data-ending-style:translate-x-10 data-ending-style:opacity-0 data-starting-style:translate-x-10 data-starting-style:opacity-0':
 								animation === 'from-right',
+							'data-ending-style:-translate-x-10 data-ending-style:opacity-0 data-starting-style:-translate-x-10 data-starting-style:opacity-0':
+								animation === 'from-left',
 						},
 						className
 					)}
@@ -78,6 +78,6 @@ export namespace PopoverPopup {
 			anchorWidth?: boolean;
 			minAnchorWidth?: boolean;
 			portalTarget?: BasePopover.Portal.Props['container'];
-			animation?: 'scale' | 'from-right';
+			animation?: 'scale' | 'from-right' | 'from-left';
 		};
 }

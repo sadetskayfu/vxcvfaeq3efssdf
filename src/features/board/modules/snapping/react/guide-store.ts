@@ -1,4 +1,5 @@
-import { type Guide, sameGuide } from '../core/guide';
+import { sameGuide } from '../core/guide';
+import type { Guide } from '../core/guide';
 
 export type GuideStore = {
 	get(): readonly Guide[];

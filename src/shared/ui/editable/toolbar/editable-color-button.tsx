@@ -14,15 +14,11 @@ export function EditableColorButton({
 	...otherProps
 }: EditableColorButton.Props) {
 	const editor = useSlate();
-	const active = isActive(
-		editor,
-		colorValue,
-		format
-	);
+	const active = isActive(editor, colorValue, format);
 
 	const state: EditableColorButton.State = React.useMemo(
 		() => ({
-			active
+			active,
 		}),
 		[active]
 	);
@@ -36,7 +32,11 @@ export function EditableColorButton({
 			{
 				'aria-pressed': active ? 'true' : 'false',
 				onClick: () => {
-					Editor.addMark(editor, format === 'highlight-color' ? 'highlightColor' : format, colorValue);
+					Editor.addMark(
+						editor,
+						format === 'highlight-color' ? 'highlightColor' : format,
+						colorValue
+					);
 				},
 			},
 			otherProps

@@ -1,1 +1,1 @@
-export * as drawingStore from './state'
+export * as drawingStore from './state';

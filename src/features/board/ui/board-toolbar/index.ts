@@ -1,1 +1,1 @@
-export { BoardToolbar } from './board-toolbar'
+export { BoardToolbar } from './board-toolbar';

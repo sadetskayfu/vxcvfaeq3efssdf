@@ -2,9 +2,12 @@ import escapeHtml from 'escape-html';
 import { Text } from 'slate';
 import type { Descendant } from 'slate';
 
-export function serializeText(node: Descendant, getHexColor: (colorValue: any) => string | undefined): string {
+export function serializeText(
+	node: Descendant,
+	getHexColor: (colorValue: any) => string | undefined
+): string {
 	if (Text.isText(node)) {
-        if (node.text === '') return `<br/>`
+		if (node.text === '') return `<br/>`;
 
 		let string = escapeHtml(node.text);
 

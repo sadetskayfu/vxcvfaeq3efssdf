@@ -1,6 +1,7 @@
 import { useAtomValue } from 'jotai';
 import { Rect } from 'react-konva';
 import { nodeCreationStore } from '@/features/board/store/node-creation';
+import { BOARD_TOKENS } from '@/features/board/tokens';
 
 export function TextPlaceholder({
 	fillColor,
@@ -28,7 +29,7 @@ export function TextPlaceholder({
 			height={height}
 			stroke={strokeColor}
 			fill={fillColor}
-			strokeWidth={2}
+			strokeWidth={BOARD_TOKENS.CreationNodePlaceholder.StrokeWidth}
 			strokeScaleEnabled={false}
 			listening={false}
 		/>

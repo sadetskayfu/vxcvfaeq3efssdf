@@ -17,7 +17,14 @@ export function AddNewBoardButton() {
 			<Tooltip content={t('Add new board')} side="bottom">
 				<Dialog.Trigger
 					render={
-						<Button className='rounded-l-none' aria-label={t('Add new board')} variant="ghost" color="accent" size='4' iconButton />
+						<Button
+							className="rounded-l-none"
+							aria-label={t('Add new board')}
+							variant="ghost"
+							color="accent"
+							size="4"
+							iconButton
+						/>
 					}
 				>
 					<Icon.Plus />

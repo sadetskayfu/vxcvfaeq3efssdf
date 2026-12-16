@@ -1,1 +1,1 @@
-export { RadioVisual } from './radio-visual'
+export { RadioVisual } from './radio-visual';

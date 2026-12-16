@@ -1,11 +1,9 @@
 import { SNAP_PX } from '../core/constants';
-import { type Affine, type Point, applyLinear, invert, isAxisAligned, offsetRect, unionRect } from '../core/geometry';
+import { applyLinear, invert, isAxisAligned, offsetRect, unionRect } from '../core/geometry';
 import {
-	type Modifiers,
-	type SnapSettings,
-	DEFAULT_SETTINGS,
 	activeGridStep,
 	constrainTo45,
+	DEFAULT_SETTINGS,
 	setDuplicate,
 	settleOnPixels,
 	snapDrawPoint,
@@ -14,9 +12,12 @@ import {
 } from '../core/gestures';
 import { neighbours } from '../core/measure';
 import { snapVertices, targetsForPoints } from '../core/point-targets';
-import { type Scene, alwaysOnPixels, boundsIn, parentOf, worldTransform } from '../core/scene';
+import { alwaysOnPixels, boundsIn, parentOf, worldTransform } from '../core/scene';
 import { Targets } from '../core/targets';
 import { createGuideStore } from './guide-store';
+import type { Affine, Point } from '../core/geometry';
+import type { Modifiers, SnapSettings } from '../core/gestures';
+import type { Scene } from '../core/scene';
 
 /* Минимальные структурные типы Konva — контроллер не зависит от библиотеки. */
 export type KonvaNodeLike = {
@@ -117,7 +118,9 @@ export function createSnappingController(options: () => SnappingOptions) {
 		startPositions = new Map();
 		move = null;
 		const scene = options().getScene();
-		
+
+		console.log('Snapping init')
+
 		const walk = (parent: string | null) => {
 			for (const id of scene.children(parent)) {
 				const node = options().getNode(id);
@@ -209,7 +212,9 @@ export function createSnappingController(options: () => SnappingOptions) {
 			const boxes = move.ids.flatMap(id => boundsIn(scene, id) ?? []);
 			const box = boxes.length ? offsetRect(boxes.reduce(unionRect), result.delta) : null;
 			guideStore.set(
-				box ? neighbours(scene, parentOf(scene, move.ids[0]), move.duplicate ? [] : move.ids, box) : []
+				box
+					? neighbours(scene, parentOf(scene, move.ids[0]), move.duplicate ? [] : move.ids, box)
+					: []
 			);
 		} else {
 			guideStore.set(result.guides);
@@ -223,7 +228,11 @@ export function createSnappingController(options: () => SnappingOptions) {
 		const finished = move;
 		move = null;
 		if (finished) {
-			options().onMoveEnd?.({ ids: finished.ids, delta: finished.delta, duplicate: finished.duplicate });
+			options().onMoveEnd?.({
+				ids: finished.ids,
+				delta: finished.delta,
+				duplicate: finished.duplicate,
+			});
 		}
 	}
 
@@ -241,7 +250,9 @@ export function createSnappingController(options: () => SnappingOptions) {
 			sin: Math.abs(transformer.height() / diagonal),
 			targets: Targets.gather(scene, ids),
 			onlyBoards: ids.every(id => alwaysOnPixels(scene.node(id))),
-			upright: single ? isAxisAligned(single) : Math.abs(Math.sin((transformer.rotation() * Math.PI) / 180)) < 1e-7,
+			upright: single
+				? isAxisAligned(single)
+				: Math.abs(Math.sin((transformer.rotation() * Math.PI) / 180)) < 1e-7,
 		};
 	}
 
@@ -411,7 +422,14 @@ export function createSnappingController(options: () => SnappingOptions) {
 			return toOutput(result.point);
 		}
 
-		const result = snapDrawPoint({ targets, board, point: toPage(point), zoom, modifiers, settings: config });
+		const result = snapDrawPoint({
+			targets,
+			board,
+			point: toPage(point),
+			zoom,
+			modifiers,
+			settings: config,
+		});
 		guideStore.set(result.guides);
 		return toOutput(result.point);
 	}
@@ -419,7 +437,12 @@ export function createSnappingController(options: () => SnappingOptions) {
 	/** Начало жеста. Возвращает привязанную точку в тех же координатах, что получила. */
 	function startPoint(
 		point: Point,
-		config: { space?: 'page' | 'screen'; excludeIds?: readonly string[]; board?: boolean; evt?: object } = {}
+		config: {
+			space?: 'page' | 'screen';
+			excludeIds?: readonly string[];
+			board?: boolean;
+			evt?: object;
+		} = {}
 	): Point {
 		const { space = 'page', excludeIds = [], board = false, evt } = config;
 		free = {
@@ -436,7 +459,10 @@ export function createSnappingController(options: () => SnappingOptions) {
 	 * `constrain` (квадрат, шаг 45°) получает сырую точку и возвращает точку на луче из начальной;
 	 * начальная — значение, которое вернул `start`.
 	 */
-	function movePoint(point: Point, config: { evt?: object; constrain?: (p: Point) => Point } = {}): Point {
+	function movePoint(
+		point: Point,
+		config: { evt?: object; constrain?: (p: Point) => Point } = {}
+	): Point {
 		return snapFree(point, config.evt, config.constrain);
 	}
 

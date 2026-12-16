@@ -1,5 +1,5 @@
-import type { LucideProps } from "lucide-react";
-import { cn } from "tailwind-variants";
+import { cn } from 'tailwind-variants';
+import type { LucideProps } from 'lucide-react';
 
 export function LinkedIn({ className, ...otherProps }: LucideProps) {
 	return (

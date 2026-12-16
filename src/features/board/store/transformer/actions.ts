@@ -1,9 +1,9 @@
 import { atom } from 'jotai';
+import { atomFamily } from 'jotai-family';
 import { isEqual } from 'lodash';
+import { nodesStore } from '../nodes';
 import { transformerDimensionsAtom, transformerRectAtom } from './state';
 import type { Dimensions, Rect } from '../../types';
-import { atomFamily } from 'jotai-family';
-import { nodesStore } from '../nodes';
 
 export const setTransformerRect = atom(null, (_, set, rect: Rect | null) => {
 	set(transformerRectAtom, prev => {
