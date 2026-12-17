@@ -2,11 +2,11 @@ import * as React from 'react';
 import { Board, BoardProvider, BoardToolbar, LayersDrawer, ZoomToolbar } from '@/features/board';
 import { useInitBoards } from '@/features/my-boards';
 import { Toasts } from '@/features/toasts';
-import { FloatingPanel } from '@/shared/ui/floating-panel';
 import { Header } from '@/widgets/header';
 import { ThemeSwitcher } from '@/widgets/theme-switcher';
 import { TranslationSelect } from '@/widgets/translation-select';
 import './styles/index.css';
+import { FloatingPanel } from '@/features/board/ui';
 
 export function App() {
 	useInitBoards();

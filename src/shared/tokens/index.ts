@@ -16,6 +16,10 @@ export const TOKENS = {
 		Small: 1,
 		Base: 2,
 	},
+	CornerRadius: {
+		Sm: 4,
+		Md: 6,
+	},
 	Colors: {
 		White: '#fff',
 		Neutral_950: '#0a0a0a',

@@ -3,7 +3,6 @@ import { animate, motionValue } from 'framer-motion';
 import { useAtomValue, useStore } from 'jotai';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { isInsideElement } from '@/shared/utils';
-import { dragStore } from '../store/drag';
 import { nodeCreationStore } from '../store/node-creation';
 import { nodesStore } from '../store/nodes';
 import { selectionStore } from '../store/selection';
@@ -97,7 +96,7 @@ export function useZoom({
 
 		if (
 			!stage ||
-			store.get(dragStore.isNodesDraggingAtom) ||
+			store.get(transformerStore.isNodesDraggingAtom) ||
 			store.get(transformerStore.isNodesTransformingAtom) ||
 			store.get(nodeCreationStore.isNodeCreatingFromRect) ||
 			store.get(stageStore.isStageDraggingAtom) ||

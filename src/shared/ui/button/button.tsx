@@ -81,22 +81,33 @@ const buttonVariants = tv({
 		iconButton: {
 			true: 'aspect-square p-0',
 		},
+		variant: {
+			filled: 'border-none text-white dark:text-neutral-950',
+			outlined: 'border bg-transparent',
+			clear: 'border-none bg-transparent',
+			ghost: 'border-none',
+		},
+		color: {
+			accent: '',
+			secondary: '',
+			red: '',
+		},
 	},
 	compoundVariants: [
 		{
 			variant: 'filled',
 			color: 'accent',
-			class: `bg-accent-700 dark:bg-accent-500 not-data-disabled:active:bg-accent-600 border-none text-white dark:text-neutral-950 outline-offset-2`,
+			class: `bg-accent-700 dark:bg-accent-500 not-data-disabled:active:bg-accent-600`,
 		},
 		{
 			variant: 'ghost',
 			color: 'accent',
-			class: `text-accent-700 dark:text-accent-500 bg-accent-700/10 dark:bg-accent-500/10 not-data-disabled:active:bg-accent-700/20 dark:not-data-disabled:active:bg-accent-500/20 border-none`,
+			class: `text-accent-700 dark:text-accent-500 bg-accent-700/10 dark:bg-accent-500/10 not-data-disabled:active:bg-accent-700/20 dark:not-data-disabled:active:bg-accent-500/20`,
 		},
 		{
 			variant: 'outlined',
 			color: 'accent',
-			class: `text-accent-500 not-data-disabled:active:bg-accent-500/10 border-accent-500 border bg-transparent`,
+			class: `text-accent-500 not-data-disabled:active:bg-accent-500/10 border-accent-500`,
 		},
 
 		{
@@ -107,22 +118,22 @@ const buttonVariants = tv({
 		{
 			variant: 'clear',
 			color: 'red',
-			class: `border-none text-red-400 not-data-disabled:active:bg-red-200/15`,
+			class: `text-red-400 not-data-disabled:active:bg-red-200/15`,
 		},
 		{
 			variant: 'clear',
 			color: 'secondary',
-			class: `border-none bg-transparent text-neutral-800 not-data-disabled:active:bg-neutral-400/20 dark:text-neutral-100`,
+			class: `text-neutral-800 not-data-disabled:active:bg-neutral-400/20 dark:text-neutral-100`,
 		},
 		{
 			variant: 'ghost',
 			color: 'secondary',
-			class: `border-none bg-neutral-300/10 text-neutral-300 not-data-disabled:active:bg-neutral-300/15`,
+			class: `bg-neutral-300/10 text-neutral-300 not-data-disabled:active:bg-neutral-300/15`,
 		},
 		{
 			variant: 'outlined',
 			color: 'secondary',
-			class: `border border-neutral-700 bg-transparent text-neutral-300 not-data-disabled:active:bg-neutral-300/10`,
+			class: `border-neutral-700 bg-transparent text-neutral-300 not-data-disabled:active:bg-neutral-300/10`,
 		},
 	],
 });

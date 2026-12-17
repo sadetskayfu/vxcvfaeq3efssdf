@@ -3,9 +3,9 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { BOARD_SHORTCUTS } from '@/features/board/board-shortcuts';
 import { boardStore } from '@/features/board/store/board';
 import { useTranslation } from '@/shared/lib/translation';
-import { FloatingPanel } from '@/shared/ui/floating-panel';
 import { Icon } from '@/shared/ui/icons';
 import { TooltipGroup } from '@/shared/ui/tooltip';
+import { FloatingPanel } from '../../floating-panel';
 import { BoardToolbarHistoryButtons } from '../shared/board-toolbar-history-buttons';
 import { BoardToolbarToggleButton } from '../shared/board-toolbar-toggle-button';
 import { DesktopBoardToolbarFiguresPopover } from './desktop-board-toolbar-figures-popover';
@@ -55,7 +55,7 @@ export function DesktopBoardToolbar() {
 			</FloatingPanel>
 			<FloatingPanel>
 				<TooltipGroup>
-					<div className='flex flex-col gap-y-2'>
+					<div className="flex flex-col gap-y-2">
 						<BoardToolbarHistoryButtons />
 					</div>
 				</TooltipGroup>

@@ -54,7 +54,7 @@ export function TextBadge({
 				width={textSize.width + paddingX}
 				height={textSize.height + paddingY}
 				fill={TOKENS.Colors.Accent_500}
-				cornerRadius={4}
+				cornerRadius={TOKENS.CornerRadius.Sm}
 			/>
 			<Text
 				ref={textNodeRef}

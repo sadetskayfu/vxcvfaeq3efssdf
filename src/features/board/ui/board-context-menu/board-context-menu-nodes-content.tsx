@@ -38,6 +38,7 @@ export function BoardContextMenuNodesContent() {
 				label={t('Delete')}
 				shortcuts={BOARD_SHORTCUTS['delete-nodes'].displayKeyshortcuts}
 				onClick={deleteNodes}
+				className='text-red-400'
 			/>
 		</React.Fragment>
 	);

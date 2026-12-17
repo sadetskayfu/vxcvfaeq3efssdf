@@ -1,8 +1,8 @@
 import { useAtomValue } from 'jotai';
 import { boardStore } from '@/features/board/store/board';
 import { nodeCreationStore } from '@/features/board/store/node-creation';
-import { BOARD_TOKENS } from '@/features/board/tokens';
 import { useTheme } from '@/shared/lib/theme';
+import { TOKENS } from '@/shared/tokens';
 import { FigurePlaceholder } from './figure-placeholder';
 import { LinePlaceholder } from './line-placeholder';
 import { TextPlaceholder } from './text-placeholder';
@@ -16,14 +16,8 @@ export function NodePlaceholder() {
 
 	const { theme } = useTheme();
 
-	const strokeColor =
-		theme === 'dark'
-			? BOARD_TOKENS.CreationNodePlaceholder.Stroke_Dark
-			: BOARD_TOKENS.CreationNodePlaceholder.Stroke_Light;
-	const fillColor =
-		theme === 'dark'
-			? BOARD_TOKENS.CreationNodePlaceholder.Fill_Dark
-			: BOARD_TOKENS.CreationNodePlaceholder.Fill_Light;
+	const strokeColor = theme === 'dark' ? TOKENS.Colors.Accent_500 : TOKENS.Colors.Accent_700;
+	const fillColor = theme === 'dark' ? TOKENS.Colors.Accent_500_10 : TOKENS.Colors.Accent_700_10;
 
 	if (!creationRect) {
 		return null;

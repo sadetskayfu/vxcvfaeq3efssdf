@@ -5,8 +5,8 @@ import { useBoardContext } from '@/features/board/board-context';
 import { ROOT_NODE_NAME } from '@/features/board/constants';
 import { colorPresetsStore } from '@/features/board/store/color-presets';
 import { nodesStore } from '@/features/board/store/nodes';
-import { BOARD_TOKENS } from '@/features/board/tokens';
 import { DEFAULT_RECT } from '@/features/board/utils/geometry';
+import { TOKENS } from '@/shared/tokens';
 import { ContainerLabel } from '../container-label';
 import type { NodeProps } from '../node-props';
 import type Konva from 'konva';
@@ -37,7 +37,7 @@ export const Frame = React.memo(function Frame({
 		return null;
 	}
 
-	const strokeWidth = node.styles.fillColor === null ? BOARD_TOKENS.Frame.StrokeWidth : 0;
+	const strokeWidth = node.styles.fillColor === null ? TOKENS.StrokeWidth.Small : 0;
 
 	return (
 		<Group
@@ -76,13 +76,13 @@ export const Frame = React.memo(function Frame({
 					scaleX: 1,
 					scaleY: 1,
 					clipWidth: node.width,
-					clipHeight: node.height
-				})
+					clipHeight: node.height,
+				});
 				labelRef.current?.scale({ x: 1, y: 1 });
 				borderRef.current?.setAttrs({
 					width: node.width - strokeWidth,
-					height: node.height - strokeWidth
-				})
+					height: node.height - strokeWidth,
+				});
 			}}
 			{...otherProps}
 		>
@@ -101,7 +101,7 @@ export const Frame = React.memo(function Frame({
 						width={node.width - strokeWidth}
 						height={node.height - strokeWidth}
 						strokeWidth={strokeWidth}
-						stroke={BOARD_TOKENS.Frame.Stroke}
+						stroke={TOKENS.Colors.Neutral_400}
 						listening={false}
 					/>
 				)}

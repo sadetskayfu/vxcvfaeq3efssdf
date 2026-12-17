@@ -1,13 +1,13 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { useTheme } from '@/shared/lib/theme';
+import { TOKENS } from '@/shared/tokens';
 import { useBoardContext } from '../../board-context';
 import { nodesStore } from '../../store/nodes';
 import { selectionStore } from '../../store/selection';
-import { BOARD_TOKENS } from '../../tokens';
 import { getLineTension, isNodeSupportsRotation } from '../../utils/nodes';
+import { SelectionBoxOverlay } from './selection-box-overlay';
 import { SelectionLineOverlay } from './selection-line-overlay';
-import { SelectionOverlay } from './selection-overlay';
 
 export const SelectionOverlayList = React.memo(function SelectionOverlayList() {
 	const tree = useAtomValue(nodesStore.nodeTreeAtom);
@@ -19,10 +19,7 @@ export const SelectionOverlayList = React.memo(function SelectionOverlayList() {
 	const { setNodeSelectionOverlayRef } = useBoardContext();
 	const { theme } = useTheme();
 
-	const strokeColor =
-		theme === 'dark'
-			? BOARD_TOKENS.SelectionOverlay.Stroke_Dark
-			: BOARD_TOKENS.SelectionOverlay.Stroke_Light;
+	const strokeColor = theme === 'dark' ? TOKENS.Colors.Accent_500 : TOKENS.Colors.Accent_700;
 
 	return (
 		<React.Fragment>
@@ -39,7 +36,7 @@ export const SelectionOverlayList = React.memo(function SelectionOverlayList() {
 					case 'frame':
 					case 'image':
 						return (
-							<SelectionOverlay
+							<SelectionBoxOverlay
 								key={node.id}
 								id={node.id}
 								x={node.x + offset.x}
@@ -48,7 +45,7 @@ export const SelectionOverlayList = React.memo(function SelectionOverlayList() {
 								height={node.height}
 								rotation={isNodeSupportsRotation(node) ? node.rotation : 0}
 								strokeColor={strokeColor}
-								strokeWidth={BOARD_TOKENS.SelectionOverlay.StrokeWidth}
+								strokeWidth={TOKENS.StrokeWidth.Base}
 								setRef={setNodeSelectionOverlayRef}
 							/>
 						);
@@ -61,7 +58,7 @@ export const SelectionOverlayList = React.memo(function SelectionOverlayList() {
 								x={offset.x}
 								y={offset.y}
 								strokeColor={strokeColor}
-								strokeWidth={BOARD_TOKENS.SelectionOverlay.StrokeWidth}
+								strokeWidth={TOKENS.StrokeWidth.Base}
 								tension={getLineTension(node)}
 								closed={node.styles.closed}
 								setRef={setNodeSelectionOverlayRef}

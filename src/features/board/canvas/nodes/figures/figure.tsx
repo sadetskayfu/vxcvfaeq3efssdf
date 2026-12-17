@@ -50,8 +50,8 @@ export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProp
 			listening={!isHidden && !isLocked}
 			onTransform={event => {
 				const target = event.target;
-				const scaleX = Math.abs(target.scaleX())
-				const scaleY = Math.abs(target.scaleY())
+				const scaleX = Math.abs(target.scaleX());
+				const scaleY = Math.abs(target.scaleY());
 
 				contentRef.current?.setAttrs({
 					scaleX: 1 / scaleX,
@@ -70,7 +70,12 @@ export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProp
 			}}
 			{...otherProps}
 		>
-			<Group x={node.flippedX ? node.width : 0} y={node.flippedY ? node.height : 0} scaleX={node.flippedX ? -1 : 1} scaleY={node.flippedY ? -1 : 1}>
+			<Group
+				x={node.flippedX ? node.width : 0}
+				y={node.flippedY ? node.height : 0}
+				scaleX={node.flippedX ? -1 : 1}
+				scaleY={node.flippedY ? -1 : 1}
+			>
 				<KonvaShape
 					ref={contentRef}
 					width={node.width}

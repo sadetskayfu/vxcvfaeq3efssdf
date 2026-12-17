@@ -40,10 +40,10 @@ export function DrawerPopup(props: DrawerPopup.Props) {
                         `,
 						{
 							'transform-[translateX(var(--drawer-swipe-movement-x))]':
-								(side === 'left' || side === 'right'),
+								side === 'left' || side === 'right',
 							'transform-[translateY(var(--drawer-swipe-movement-y))]':
-								(side === 'top' || side === 'bottom'),
-							'data-ending-style:transform-[translateX(calc(100%+var(--viewport-padding)))] data-starting-style:transform-[translateX(calc(100%+var(--viewport-padding)))]':
+								side === 'top' || side === 'bottom',
+							'data-ending-style:transform-[translateX(calc(100%+1.5rem+var(--viewport-padding)))] data-starting-style:transform-[translateX(calc(100%+1.5rem+var(--viewport-padding)))]':
 								side === 'right',
 							'data-ending-style:transform-[translateX(calc((100%+var(--viewport-padding))*-1))] data-starting-style:transform-[translateX(calc((100%+var(--viewport-padding))*-1))]':
 								side === 'left',

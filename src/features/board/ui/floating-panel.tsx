@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from 'tailwind-variants';
+import { DisabledContainer } from './disabled-container';
 
 export function FloatingPanel({
 	className,
@@ -15,12 +16,13 @@ export function FloatingPanel({
 			ref={containerRef}
 			role="presentation"
 			className={cn(
-				'w-fit pointer-events-auto rounded-lg bg-white p-3 shadow-xl shadow-neutral-300 dark:bg-neutral-800 dark:shadow-neutral-950',
-				className
+				'pointer-events-auto w-fit rounded-lg bg-white p-3 shadow-xl shadow-neutral-300 dark:bg-neutral-800 dark:shadow-neutral-950'
 			)}
 			{...otherProps}
 		>
-			{typeof children === 'function' ? children(containerRef) : children}
+			<DisabledContainer className={className}>
+				{typeof children === 'function' ? children(containerRef) : children}
+			</DisabledContainer>
 		</div>
 	);
 }

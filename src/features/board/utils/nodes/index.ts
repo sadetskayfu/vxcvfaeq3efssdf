@@ -1,5 +1,4 @@
 export * from './get-node-rect';
-export * from './commit-drag';
 export * from './node-tree-options';
 export * from './translate-node';
 export * from './is-node';

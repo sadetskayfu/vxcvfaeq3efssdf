@@ -12,10 +12,15 @@ export const SwitchListItem = React.forwardRef(function SwitchListItem(
 		<ListItem ref={forwardedRef} className={cn('group', className)} {...otherProps}>
 			{children}
 			<span
-				className={`flex h-5 w-9 shrink-0 border border-neutral-700 p-0.5 transition-colors duration-150 ease-out group-data-checked:border-green-400`}
+				className={`
+					flex h-5 w-10 shrink-0 rounded-full p-0.5 bg-neutral-300 dark:bg-neutral-900
+					transition-colors duration-150 ease-out `}
 			>
 				<span
-					className={`size-3.5 bg-neutral-700 transition-[translate,background-color] duration-150 ease-out group-data-checked:translate-x-4 group-data-checked:bg-green-400`}
+					className={`
+						rounded-full size-4 bg-white dark:bg-neutral-800 
+						transition-[translate,background-color] duration-150 ease-out 
+						group-data-checked:translate-x-5 group-data-checked:bg-accent-700 dark:group-data-checked:bg-accent-500`}
 				/>
 			</span>
 		</ListItem>

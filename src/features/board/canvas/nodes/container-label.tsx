@@ -2,10 +2,10 @@ import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { Group, Rect, Text } from 'react-konva';
 import { useTheme } from '@/shared/lib/theme';
+import { TOKENS } from '@/shared/tokens';
 import { CONTAINER_LABEL_NAME } from '../../constants';
 import { nodesStore } from '../../store/nodes';
 import { stageStore } from '../../store/stage';
-import { BOARD_TOKENS } from '../../tokens';
 import type { Dimensions } from '../../types';
 import type Konva from 'konva';
 
@@ -47,7 +47,7 @@ export function ContainerLabel({
 
 		if (text) {
 			setTextSize({
-				height: (BOARD_TOKENS.ContainerLabel.FontSize + BOARD_TOKENS.ContainerLabel.Gap) * scale,
+				height: (TOKENS.FontSize.Base + 10) * scale,
 				width: (textRef.current ? textRef.current.width() : 1) * scale,
 			});
 		}
@@ -60,14 +60,14 @@ export function ContainerLabel({
 				y={-textSize.height}
 				ref={textRef}
 				text={text}
-				fontSize={BOARD_TOKENS.ContainerLabel.FontSize}
-				fontFamily={BOARD_TOKENS.ContainerLabel.FontFamily}
+				fontSize={TOKENS.FontSize.Base}
+				fontFamily={TOKENS.FontFamily.Base}
 				fill={
 					isSelected
 						? theme === 'dark'
-							? BOARD_TOKENS.SelectionOverlay.Stroke_Dark
-							: BOARD_TOKENS.SelectionOverlay.Stroke_Light
-						: BOARD_TOKENS.ContainerLabel.Color
+							? TOKENS.Colors.Accent_500
+							: TOKENS.Colors.Accent_700
+						: TOKENS.Colors.Neutral_400
 				}
 				scaleX={scale}
 				scaleY={scale}

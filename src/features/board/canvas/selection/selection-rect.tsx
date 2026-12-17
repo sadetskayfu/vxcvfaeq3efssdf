@@ -24,7 +24,7 @@ export const SelectionRect = React.memo(function SelectionRect() {
 			strokeScaleEnabled={false}
 			fill={theme === 'dark' ? TOKENS.Colors.Accent_500_10 : TOKENS.Colors.Accent_700_10}
 			stroke={theme === 'dark' ? TOKENS.Colors.Accent_500 : TOKENS.Colors.Accent_700}
-			strokeWidth={2}
+			strokeWidth={TOKENS.StrokeWidth.Base}
 		/>
 	);
 });

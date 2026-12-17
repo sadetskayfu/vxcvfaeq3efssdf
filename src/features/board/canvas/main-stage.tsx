@@ -90,7 +90,7 @@ export function MainStage() {
 					scale={zoom}
 					x={stagePosition.x}
 					y={stagePosition.y}
-					cornerRadius={4}
+					cornerRadius={TOKENS.CornerRadius.Sm}
 					fillColor={TOKENS.Colors.Accent_500}
 					textColor={TOKENS.Colors.Neutral_950}
 					fontFamily={TOKENS.FontFamily.Base}

@@ -5,17 +5,17 @@ import { useTheme } from '@/shared/lib/theme';
 import { TOKENS } from '@/shared/tokens';
 import { nodesStore } from '../../store/nodes';
 import { stageStore } from '../../store/stage';
+import { transformerStore } from '../../store/transformer';
 import { BOARD_TOKENS } from '../../tokens';
 import { expandPoints } from '../../utils/geometry/points';
 import { getLineTension, isLineNode } from '../../utils/nodes';
 import { useLinePointPointer } from './use-line-point-pointer';
 import { useLinePointsEditorHotkeys } from './use-line-points-editor-hotkeys';
-import { dragStore } from '../../store/drag';
 
 function LinePointHandles({ nodeId }: { nodeId: string }) {
 	const node = useAtomValue(nodesStore.getNodeById(nodeId));
 	const parentOrigin = useAtomValue(nodesStore.nodeTreeAtom).originOf(nodeId);
-	const isNodesDragging = useAtomValue(dragStore.isNodesDraggingAtom)
+	const isNodesDragging = useAtomValue(transformerStore.isNodesDraggingAtom);
 	const zoom = useAtomValue(stageStore.zoomAtom);
 	const selectedPoint = useAtomValue(nodesStore.selectedLinePointAtom);
 	const draggedPoint = useAtomValue(nodesStore.draggedLinePointAtom);
@@ -48,8 +48,8 @@ function LinePointHandles({ nodeId }: { nodeId: string }) {
 	const secondaryColor =
 		theme === 'dark' ? BOARD_TOKENS.Grid.Fill_Dark : BOARD_TOKENS.Grid.Fill_Light;
 	const minDistance = 20 / zoom;
-	const radius = BOARD_TOKENS.Transformer.AnchorSize / 2 / zoom
-	const largeRadius = (BOARD_TOKENS.Transformer.AnchorSize + 4) / 2 / zoom
+	const radius = BOARD_TOKENS.Transformer.AnchorSize / 2 / zoom;
+	const largeRadius = (BOARD_TOKENS.Transformer.AnchorSize + 4) / 2 / zoom;
 
 	return (
 		<Group x={parentOrigin.x} y={parentOrigin.y}>

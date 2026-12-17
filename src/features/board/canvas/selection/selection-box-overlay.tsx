@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { Rect } from 'react-konva';
-import type { Node, NodeConfig } from 'konva/lib/Node';
+import type Konva from 'konva';
 
-export const SelectionOverlay = React.memo(function SelectionOverlay({
+export const SelectionBoxOverlay = React.memo(function SelectionBoxOverlay({
 	id,
 	setRef,
 	x,
@@ -21,7 +21,7 @@ export const SelectionOverlay = React.memo(function SelectionOverlay({
 	rotation: number;
 	strokeColor: string;
 	strokeWidth: number;
-	setRef: (nodeId: string, node: Node<NodeConfig> | null) => void;
+	setRef: (nodeId: string, node: Konva.Node | null) => void;
 }) {
 	return (
 		<Rect

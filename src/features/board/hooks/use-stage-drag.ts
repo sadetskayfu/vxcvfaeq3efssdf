@@ -3,7 +3,6 @@ import { animate, useMotionValue } from 'framer-motion';
 import { useStore } from 'jotai';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { boardStore } from '../store/board';
-import { dragStore } from '../store/drag';
 import { nodeCreationStore } from '../store/node-creation';
 import { selectionStore } from '../store/selection';
 import { stageStore } from '../store/stage';
@@ -32,7 +31,7 @@ export function useStageDrag() {
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
 		if (
-			store.get(dragStore.isNodesDraggingAtom) ||
+			store.get(transformerStore.isNodesDraggingAtom) ||
 			store.get(transformerStore.isNodesTransformingAtom) ||
 			store.get(nodeCreationStore.isNodeCreatingFromRect) ||
 			store.get(selectionStore.isSelectingAtom) ||

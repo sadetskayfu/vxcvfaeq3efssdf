@@ -1,18 +1,30 @@
 import * as React from 'react';
 import { useSetAtom, useStore } from 'jotai';
+import { isEqual } from 'lodash';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
+import { roundTo } from '@/shared/utils';
 import { useBoardContext } from '../../board-context';
 import { useBoardHandlersContext } from '../../board-handlers-context';
-import { dragStore } from '../../store/drag';
+import { ROUNDING_DECIMALS } from '../../constants';
+import { dropNodes, Tree } from '../../modules/tree';
 import { nodesStore } from '../../store/nodes';
-import { commitDrag } from '../../utils/nodes/commit-drag';
+import { transformerStore } from '../../store/transformer';
+import { roundPoint } from '../../utils/geometry/points';
+import {
+	getKonvaLine,
+	isKonvaLine,
+	isLineNode,
+	nodeTreeOptions,
+	translateNode,
+} from '../../utils/nodes';
+import type { MyNode } from '../../model/nodes';
 import type Konva from 'konva';
 
 export function useTransformerDrag() {
 	const store = useStore();
 	const updateNodes = useSetAtom(nodesStore.updateNodes);
-	const setIsNodesDragging = useSetAtom(dragStore.isNodesDraggingAtom);
-	const setNodeIdsWhileDragging = useSetAtom(dragStore.nodeIdsWhileDraggingAtom);
+	const setIsNodesDragging = useSetAtom(transformerStore.isNodesDraggingAtom);
+	const setNodeIdsWhileDragging = useSetAtom(transformerStore.nodeIdsWhileDraggingAtom);
 	const isDraggingRef = React.useRef(false);
 
 	const { transformerRef, stageRef, nodeSelectionOverlayRefs } = useBoardContext();
@@ -55,7 +67,7 @@ export function useTransformerDrag() {
 			return;
 		}
 
-		snappingController.init()
+		snappingController.init();
 
 		const nodeIds = new Set<string>();
 
@@ -65,7 +77,6 @@ export function useTransformerDrag() {
 			nodeIds.add(id);
 		});
 
-		store.set(dragStore.beginDrag, [...nodeIds]);
 		snappingController.drag.start([...nodeIds], event.evt);
 
 		const syncOverlays = () => {
@@ -102,10 +113,10 @@ export function useTransformerDrag() {
 			return;
 		}
 
-		const nodeIdsWhileDragging = store.get(dragStore.nodeIdsWhileDraggingAtom);
+		const nodeIdsWhileDragging = store.get(transformerStore.nodeIdsWhileDraggingAtom);
 
 		snappingController.drag.move([...nodeIdsWhileDragging], event.evt);
-		store.set(dragStore.updateDropTarget, [...nodeIdsWhileDragging], pointerWorld());
+		store.set(transformerStore.updateDropTarget, [...nodeIdsWhileDragging], pointerWorld());
 
 		transformer.nodes().forEach(node => {
 			const overlayRef = nodeSelectionOverlayRefs.current.get(node.id());
@@ -137,18 +148,75 @@ export function useTransformerDrag() {
 			return;
 		}
 
-		const updatedNodes = commitDrag({
-			nodes: store.get(nodesStore.nodesAtom),
-			nodeRefs: transformer.nodes(),
-			overlayRefsMap: nodeSelectionOverlayRefs.current,
-			pointerWorld: pointerWorld(),
+		const nodeRefs: Map<string, Konva.Node> = new Map();
+
+		transformer.nodes().forEach(node => {
+			nodeRefs.set(node.id(), node);
 		});
 
-		if (updatedNodes) {
-			updateNodes({ nodes: updatedNodes, historyDelay: 0 });
+		let hasChanged = false;
+
+		const updatedNodes = store.get(nodesStore.nodesAtom).map(node => {
+			const nodeRef = nodeRefs.get(node.id);
+
+			if (!nodeRef) {
+				return node;
+			}
+
+			const overlayRef = nodeSelectionOverlayRefs.current.get(node.id);
+			const x = nodeRef.x();
+			const y = nodeRef.y();
+
+			if (isLineNode(node)) {
+				const newPoints = node.points.map(p => roundPoint({ x: p.x + x, y: p.y + y }));
+				const flatPoints = newPoints.flatMap(p => [p.x, p.y]);
+
+				const lineRef = getKonvaLine(nodeRef);
+
+				lineRef?.points(flatPoints);
+				nodeRef.setAttrs({ x: 0, y: 0 });
+
+				if (isKonvaLine(overlayRef)) {
+					overlayRef.points(flatPoints);
+					overlayRef.absolutePosition(nodeRef.absolutePosition());
+				}
+
+				if (isEqual(node.points, newPoints)) {
+					return node;
+				}
+
+				hasChanged = true;
+
+				return { ...node, points: newPoints };
+			}
+
+			const newX = roundTo(x, ROUNDING_DECIMALS);
+			const newY = roundTo(y, ROUNDING_DECIMALS);
+
+			nodeRef.setAttrs({ x: newX, y: newY });
+			overlayRef?.absolutePosition(nodeRef.absolutePosition());
+
+			if (node.x === newX && node.y === newY) {
+				return node;
+			}
+
+			hasChanged = true;
+
+			return { ...node, x: newX, y: newY };
+		});
+
+		const nodesAfterDrop = dropNodes(
+			new Tree<MyNode>(updatedNodes, nodeTreeOptions),
+			[...nodeRefs.keys()],
+			pointerWorld(),
+			translateNode
+		) as MyNode[];
+
+		if (updatedNodes !== nodesAfterDrop || hasChanged) {
+			updateNodes({ nodes: nodesAfterDrop, historyDelay: 0 });
 		}
 
-		store.set(dragStore.endDrag);
+		store.set(transformerStore.dropTargetIdAtom, null);
 
 		console.log('useTransformerDrag: handleDragEnd[finish]');
 	});

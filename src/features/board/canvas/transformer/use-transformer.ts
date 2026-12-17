@@ -4,12 +4,13 @@ import { useBoardContext } from '../../board-context';
 import { nodesStore } from '../../store/nodes';
 import { stageStore } from '../../store/stage';
 import { transformerStore } from '../../store/transformer';
-import { getEnabledAnchors } from './get-enabled-anchors';
+import { getTransformerOptions } from './get-transformer-options';
 import { getTransformerRect } from './get-transformer-rect';
 import type Konva from 'konva';
 
 export function useTransformer() {
-	const store = useStore()
+	const store = useStore();
+	const zoom = useAtomValue(stageStore.zoomAtom);
 	const selectedNodes = useAtomValue(nodesStore.getSelectedNodes);
 	const selectedNodeIds = useAtomValue(nodesStore.selectedNodeIdsAtom);
 	const isStageDragging = useAtomValue(stageStore.isStageDraggingAtom);
@@ -19,9 +20,9 @@ export function useTransformer() {
 
 	const { nodeRefs, transformerRef } = useBoardContext();
 
-	const enabledAnchors = React.useMemo(() => {
-		return getEnabledAnchors(selectedNodes)
-	}, [selectedNodes, selectedNodeIds])
+	const transformerOptinos = React.useMemo(() => {
+		return getTransformerOptions(selectedNodes, zoom);
+	}, [selectedNodes]);
 
 	React.useEffect(() => {
 		const transformer = transformerRef.current;
@@ -39,9 +40,9 @@ export function useTransformer() {
 
 			nodeRefs.current.forEach((node, nodeId) => {
 				if (selectedNodeIds.has(nodeId)) {
-					const isLockded = store.get(nodesStore.isNodeLocked(nodeId))
-					const isHidden = store.get(nodesStore.isNodeHidden(nodeId))
-					
+					const isLockded = store.get(nodesStore.isNodeLocked(nodeId));
+					const isHidden = store.get(nodesStore.isNodeHidden(nodeId));
+
 					if (!isLockded && !isHidden) {
 						nodes.push(node);
 					}
@@ -54,5 +55,5 @@ export function useTransformer() {
 		}
 	}, [selectedNodes, selectedNodeIds, isStageDragging, isStageDragAnimating]);
 
-	return { enabledAnchors };
+	return transformerOptinos;
 }

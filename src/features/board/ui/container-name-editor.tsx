@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useTranslation } from '@/shared/lib/translation';
+import { TOKENS } from '@/shared/tokens';
 import { nodesStore } from '../store/nodes';
 import { stageStore } from '../store/stage';
 import { validateNodeName } from '../utils/nodes/validate-node-name';
@@ -81,7 +82,7 @@ function ContainerNameEditorInput({ nodeId }: { nodeId: string }) {
 				transform: `translateX(${x}px) translateY(${y - 45}px)`,
 				width: 200,
 				height: 30,
-				fontSize: 16,
+				fontSize: TOKENS.FontSize.Base,
 			}}
 		/>
 	);
