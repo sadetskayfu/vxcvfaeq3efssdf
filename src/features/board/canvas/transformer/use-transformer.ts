@@ -14,13 +14,14 @@ export function useTransformer() {
 	const selectedNodeIds = useAtomValue(nodesStore.selectedNodeIdsAtom);
 	const isStageDragging = useAtomValue(stageStore.isStageDraggingAtom);
 	const isStageDragAnimating = useAtomValue(stageStore.isStageDragAnimatingAtom);
-	const editableLineId = useAtomValue(nodesStore.editableLineIdAtom)
 	const setIsTransformer = useSetAtom(transformerStore.isTransformerAtom);
 	const setTransformerRect = useSetAtom(transformerStore.setTransformerRect);
 
 	const { nodeRefs, transformerRef } = useBoardContext();
 
-	const enabledAnchors = React.useMemo(() => getEnabledAnchors(selectedNodes), [selectedNodes]);
+	const enabledAnchors = React.useMemo(() => {
+		return getEnabledAnchors(selectedNodes)
+	}, [selectedNodes, selectedNodeIds])
 
 	React.useEffect(() => {
 		const transformer = transformerRef.current;
@@ -29,7 +30,7 @@ export function useTransformer() {
 			return;
 		}
 
-		if (selectedNodes.length === 0 || isStageDragging || isStageDragAnimating || editableLineId) {
+		if (selectedNodes.length === 0 || isStageDragging || isStageDragAnimating) {
 			transformer.nodes([]);
 			setIsTransformer(false);
 			setTransformerRect(null);
@@ -51,7 +52,7 @@ export function useTransformer() {
 			setTransformerRect(getTransformerRect(transformer));
 			setIsTransformer(true);
 		}
-	}, [selectedNodes, selectedNodeIds, isStageDragging, isStageDragAnimating, editableLineId]);
+	}, [selectedNodes, selectedNodeIds, isStageDragging, isStageDragAnimating]);
 
 	return { enabledAnchors };
 }

@@ -1,7 +1,7 @@
 import { atom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import {
-	nodeIdWhileEditingAtom,
+	editableNodeAtom,
 	nodesByIdAtom,
 	nodesByParentAtom,
 	nodesByTypeAtom,
@@ -92,7 +92,7 @@ export const hasMixedSelectedNodeTypes = atom(get => {
 
 export const isNodeEditing = atomFamily((nodeId: string) =>
 	atom(get => {
-		return get(nodeIdWhileEditingAtom) === nodeId;
+		return get(editableNodeAtom)?.id === nodeId;
 	})
 );
 
@@ -116,11 +116,6 @@ export const isSelectedByParent = atomFamily((nodeId: string) =>
 		return false;
 	})
 );
-
-export const hasNodeWhileEditing = atom(get => {
-	return Boolean(get(nodeIdWhileEditingAtom));
-});
-
 
 export const isContainsKids = atomFamily((id: string) =>
 	atom(get => {

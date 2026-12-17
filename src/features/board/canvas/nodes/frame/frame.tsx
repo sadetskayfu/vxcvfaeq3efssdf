@@ -52,7 +52,7 @@ export const Frame = React.memo(function Frame({
 			name={`${node.type} ${ROOT_NODE_NAME}`}
 			x={node.x}
 			y={node.y}
-			draggable={true}
+			draggable={false}
 			listening={!isHidden && !isLocked}
 			onTransform={event => {
 				const group = event.target;
@@ -72,8 +72,17 @@ export const Frame = React.memo(function Frame({
 				});
 			}}
 			onTransformEnd={() => {
-				contentContainerRef.current?.scale({ x: 1, y: 1 });
+				contentContainerRef.current?.setAttrs({
+					scaleX: 1,
+					scaleY: 1,
+					clipWidth: node.width,
+					clipHeight: node.height
+				})
 				labelRef.current?.scale({ x: 1, y: 1 });
+				borderRef.current?.setAttrs({
+					width: node.width - strokeWidth,
+					height: node.height - strokeWidth
+				})
 			}}
 			{...otherProps}
 		>

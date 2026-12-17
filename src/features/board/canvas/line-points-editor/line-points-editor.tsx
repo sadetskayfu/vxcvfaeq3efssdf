@@ -2,20 +2,20 @@ import * as React from 'react';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { Circle, Group } from 'react-konva';
 import { useTheme } from '@/shared/lib/theme';
-import { dragStore } from '../../store/drag';
+import { TOKENS } from '@/shared/tokens';
 import { nodesStore } from '../../store/nodes';
 import { stageStore } from '../../store/stage';
+import { BOARD_TOKENS } from '../../tokens';
 import { expandPoints } from '../../utils/geometry/points';
 import { getLineTension, isLineNode } from '../../utils/nodes';
 import { useLinePointPointer } from './use-line-point-pointer';
 import { useLinePointsEditorHotkeys } from './use-line-points-editor-hotkeys';
-import { TOKENS } from '@/shared/tokens';
-import { BOARD_TOKENS } from '../../tokens';
+import { dragStore } from '../../store/drag';
 
 function LinePointHandles({ nodeId }: { nodeId: string }) {
 	const node = useAtomValue(nodesStore.getNodeById(nodeId));
-	const isNodesDragging = useAtomValue(dragStore.isNodesDraggingAtom);
 	const parentOrigin = useAtomValue(nodesStore.nodeTreeAtom).originOf(nodeId);
+	const isNodesDragging = useAtomValue(dragStore.isNodesDraggingAtom)
 	const zoom = useAtomValue(stageStore.zoomAtom);
 	const selectedPoint = useAtomValue(nodesStore.selectedLinePointAtom);
 	const draggedPoint = useAtomValue(nodesStore.draggedLinePointAtom);
@@ -45,8 +45,11 @@ function LinePointHandles({ nodeId }: { nodeId: string }) {
 	}
 
 	const accentColor = theme === 'dark' ? TOKENS.Colors.Accent_500 : TOKENS.Colors.Accent_700;
-	const secondaryColor = theme === 'dark' ? BOARD_TOKENS.Grid.Fill_Dark : BOARD_TOKENS.Grid.Fill_Light;
-	const minDistance = 20 / zoom
+	const secondaryColor =
+		theme === 'dark' ? BOARD_TOKENS.Grid.Fill_Dark : BOARD_TOKENS.Grid.Fill_Light;
+	const minDistance = 20 / zoom;
+	const radius = BOARD_TOKENS.Transformer.AnchorSize / 2 / zoom
+	const largeRadius = (BOARD_TOKENS.Transformer.AnchorSize + 4) / 2 / zoom
 
 	return (
 		<Group x={parentOrigin.x} y={parentOrigin.y}>
@@ -61,7 +64,7 @@ function LinePointHandles({ nodeId }: { nodeId: string }) {
 					const distToNext = Math.hypot(nextPoint.x - point.x, nextPoint.y - point.y);
 
 					if (distToPrev < minDistance || distToNext < minDistance) {
-						return null
+						return null;
 					}
 				}
 
@@ -70,7 +73,7 @@ function LinePointHandles({ nodeId }: { nodeId: string }) {
 						key={index}
 						x={point.x}
 						y={point.y}
-						radius={isDragging ? 8 / zoom : 6 / zoom}
+						radius={isDragging ? largeRadius : radius}
 						fill={
 							isSelected || isDragging ? accentColor : point.vertex ? secondaryColor : accentColor
 						}
@@ -89,15 +92,13 @@ function LinePointHandles({ nodeId }: { nodeId: string }) {
 }
 
 export const LinePointsEditor = React.memo(function LinePointsEditor() {
-	const editableLineId = useAtomValue(nodesStore.editableLineIdAtom);
+	const editableNode = useAtomValue(nodesStore.editableNodeAtom);
 
 	useLinePointsEditorHotkeys();
 
-	console.log('editor')
-
-	if (!editableLineId) {
+	if (!editableNode || editableNode.nodeType !== 'line') {
 		return null;
 	}
 
-	return <LinePointHandles nodeId={editableLineId} />;
+	return <LinePointHandles nodeId={editableNode.id} />;
 });

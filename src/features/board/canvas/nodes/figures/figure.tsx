@@ -17,10 +17,10 @@ import type { Shape } from 'konva/lib/Shape';
 export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProps) {
 	const contentRef = React.useRef<Shape>(null);
 	const node = useAtomValue(nodesStore.getNodeById(id));
-	const isHidden = useAtomValue(nodesStore.isNodeHidden(id))
-	const isLocked = useAtomValue(nodesStore.isNodeLocked(id))
+	const isHidden = useAtomValue(nodesStore.isNodeHidden(id));
+	const isLocked = useAtomValue(nodesStore.isNodeLocked(id));
 
-	const isFigure = node?.type === 'figure'
+	const isFigure = node?.type === 'figure';
 
 	const fillColor = useAtomValue(
 		colorPresetsStore.getColorCssStringByIndex(isFigure ? node.styles.fillColor : null)
@@ -46,12 +46,12 @@ export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProp
 			y={node.y}
 			rotation={node.rotation}
 			opacity={node.styles.opacity}
-			draggable={true}
+			draggable={false}
 			listening={!isHidden && !isLocked}
 			onTransform={event => {
 				const target = event.target;
-				const scaleX = target.scaleX();
-				const scaleY = target.scaleY();
+				const scaleX = Math.abs(target.scaleX())
+				const scaleY = Math.abs(target.scaleY())
 
 				contentRef.current?.setAttrs({
 					scaleX: 1 / scaleX,
@@ -61,31 +61,38 @@ export const Figure = React.memo(function Figure({ id, ...otherProps }: NodeProp
 				});
 			}}
 			onTransformEnd={() => {
-				contentRef.current?.setAttrs({ scaleX: 1, scaleY: 1 });
+				contentRef.current?.setAttrs({
+					scaleX: 1,
+					scaleY: 1,
+					width: node.width,
+					height: node.height,
+				});
 			}}
 			{...otherProps}
 		>
-			<KonvaShape
-				ref={contentRef}
-				width={node.width}
-				height={node.height}
-				sceneFunc={(context, shape) =>
-					figureSceneFunc(context, shape, pathBuilder, {
-						strokeEnabled: node.styles.strokeColor !== null,
-						strokeWidth: node.styles.strokeWidth,
-						strokeColor,
-						strokeStyle: node.styles.strokeStyle,
-						fillColor: node.styles.fillColor ? fillColor : undefined,
-						cornerRadius: isNodeSupportsRounding(node) ? node.styles.cornerRadius : undefined,
-					})
-				}
-				hitFunc={(context, shape) =>
-					figureHitFunc(context, shape, pathBuilder, {
-						cornerRadius: isNodeSupportsRounding(node) ? node.styles.cornerRadius : undefined,
-					})
-				}
-			/>
-			{isNotEmptyText(node.text) && <FigureText id={id} />}
+			<Group x={node.flippedX ? node.width : 0} y={node.flippedY ? node.height : 0} scaleX={node.flippedX ? -1 : 1} scaleY={node.flippedY ? -1 : 1}>
+				<KonvaShape
+					ref={contentRef}
+					width={node.width}
+					height={node.height}
+					sceneFunc={(context, shape) =>
+						figureSceneFunc(context, shape, pathBuilder, {
+							strokeEnabled: node.styles.strokeColor !== null,
+							strokeWidth: node.styles.strokeWidth,
+							strokeColor,
+							strokeStyle: node.styles.strokeStyle,
+							fillColor: node.styles.fillColor ? fillColor : undefined,
+							cornerRadius: isNodeSupportsRounding(node) ? node.styles.cornerRadius : undefined,
+						})
+					}
+					hitFunc={(context, shape) =>
+						figureHitFunc(context, shape, pathBuilder, {
+							cornerRadius: isNodeSupportsRounding(node) ? node.styles.cornerRadius : undefined,
+						})
+					}
+				/>
+				{isNotEmptyText(node.text) && <FigureText id={id} />}
+			</Group>
 		</Group>
 	);
 });

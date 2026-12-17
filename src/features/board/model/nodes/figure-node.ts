@@ -5,6 +5,7 @@ import {
 	NODE_TYPE,
 	NodeCornerRadiusSchema,
 	NodeDimensionsSchema,
+	NodeFlippedSchema,
 	NodeFontSchema,
 	NodeOpacitySchema,
 	NodeOptionalColorSchema,
@@ -116,6 +117,7 @@ export const FigureNodeSchema = z.object({
 	...BaseNodeSchema.shape,
 	...NodePositionSchema.shape,
 	...NodeDimensionsSchema.shape,
+	...NodeFlippedSchema.shape,
 	type: z.literal(NODE_TYPE.Figure).default('figure').catch('figure'),
 	subType: z
 		.union(FIGURE_TYPE_VALUES.map(value => z.literal(value)))

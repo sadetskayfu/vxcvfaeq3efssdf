@@ -137,6 +137,8 @@ export const createFigure = atom(
 			name: `Figure ${nodeCounter.figure}`,
 			type: 'figure',
 			rotation: 0,
+			flippedX: false,
+			flippedY: false,
 			locked: false,
 			hidden: false,
 			text: INITIAL_TEXT,
@@ -203,7 +205,6 @@ export const createText = atom(
 			historyDelay: 0,
 		});
 		set(nodesStore.selectedNodeIdsAtom, new Set([id]));
-		set(nodesStore.nodeIdWhileEditingAtom, id);
 		set(increaseNodeCounter, 'text');
 	}
 );

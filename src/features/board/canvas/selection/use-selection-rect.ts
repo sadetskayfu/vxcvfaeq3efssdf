@@ -11,7 +11,7 @@ import { nodesStore } from '../../store/nodes';
 import { selectionStore } from '../../store/selection';
 import { hasMinDragDistance } from '../../utils/geometry';
 import { findRootAncestor, isContainerNode } from '../../utils/nodes';
-import type { Position } from '../../types';
+import type { Position, Rect2 } from '../../types';
 
 export function useSelectionRect() {
 	const store = useStore();
@@ -21,11 +21,12 @@ export function useSelectionRect() {
 	const setIsSelecting = useSetAtom(selectionStore.isSelectingAtom);
 	const selectNodes = useSetAtom(nodesStore.selectNodes);
 	const clearSelectedNodes = useSetAtom(nodesStore.clearSelectedNodes);
+	const clearCandidateNodes = useSetAtom(selectionStore.clearCandidateNodes)
 
 	const { stageRef, invertPointToStage } = useBoardContext();
 
 	const [hasPointerDown, setHasPointerDown] = React.useState<boolean>(false);
-	const startWorldPositionRef = React.useRef<Position | null>(null);
+	const startViewportPositionRef = React.useRef<Position | null>(null);
 	const oldSelectedNodeIdsRef = React.useRef<Set<string> | null>(null);
 
 	const handlePointerDown = useStableCallback((event: Konva.KonvaEventObject<PointerEvent>) => {
@@ -39,91 +40,85 @@ export function useSelectionRect() {
 
 		const node = findRootAncestor(event.target);
 
-		if (
-			event.target !== stageRef.current &&
-			!(
-				isContainerNode(node) &&
-				store.get(nodesStore.isContainsKids(node.id())) &&
-				!store.get(nodesStore.isNodeSelected(node.id()))
-			)
-		) {
-			return;
+		const isStage = event.target === stageRef.current
+		const isContainer = isContainerNode(node) && store.get(nodesStore.isContainsKids(node.id())) && !store.get(nodesStore.isNodeSelected(node.id()))
+
+		if (!isStage && !isContainer) {
+			return
 		}
 
-		const position = stageRef.current.getPointerPosition();
+		const viewportPosition = stageRef.current.getPointerPosition();
 
-		if (position) {
-			startWorldPositionRef.current = stageRef.current.getRelativePointerPosition();
+		if (viewportPosition) {
+			startViewportPositionRef.current = viewportPosition;
 
-			setSelectionRect({
-				x1: position.x,
-				x2: position.x,
-				y1: position.y,
-				y2: position.y,
-			});
 			setHasPointerDown(true);
 		}
 	});
 
 	const handlePointerMove = useStableCallback((event: MouseEvent) => {
-		const selectionRect = store.get(selectionStore.selectionRectAtom);
-
-		if (!hasPointerDown || !selectionRect) {
+		if (!hasPointerDown) {
 			return;
 		}
 
-		const position = stageRef.current?.getPointerPosition();
-		const startWorldPosition = startWorldPositionRef.current;
+		const startViewportPosition = startViewportPositionRef.current;
+		const viewportPosition = stageRef.current?.getPointerPosition();
 
-		if (!position || !startWorldPosition) {
+		if (!viewportPosition || !startViewportPosition) {
 			return;
 		}
+
+		let isDrag = true;
 
 		if (!store.get(selectionStore.isSelectingAtom)) {
-			if (
-				hasMinDragDistance(
-					{ x: selectionRect.x1, y: selectionRect.y1 },
-					{ x: position.x, y: position.y }
-				)
-			) {
-				setSelectionRect({
-					...selectionRect,
-					x2: position.x,
-					y2: position.y,
-				});
+			isDrag = false;
+
+			if (hasMinDragDistance(startViewportPosition, viewportPosition)) {
 				setIsSelecting(true);
+				isDrag = true;
 
 				if (isMultiSelectionModifer(event)) {
 					const selectedNodeIds = store.get(nodesStore.selectedNodeIdsAtom);
 
 					if (selectedNodeIds.size > 0) {
 						oldSelectedNodeIdsRef.current = new Set(selectedNodeIds);
+						clearSelectedNodes();
 					}
 				}
-
-				clearSelectedNodes();
 			}
+		}
 
+		if (!isDrag) {
 			return;
 		}
 
-		const newSelectionRect = { ...selectionRect, x2: position.x, y2: position.y };
+		if (
+			!isMultiSelectionModifer(event) &&
+			oldSelectedNodeIdsRef.current?.size
+		) {
+			oldSelectedNodeIdsRef.current = null
+		}
 
-		setSelectionRect(newSelectionRect);
+		const selectionRect: Rect2 = {
+			x1: startViewportPosition.x,
+			y1: startViewportPosition.y,
+			x2: viewportPosition.x,
+			y2: viewportPosition.y,
+		};
 
 		const startPoint = invertPointToStage({
-			x: Math.min(newSelectionRect.x1, newSelectionRect.x2),
-			y: Math.min(newSelectionRect.y1, newSelectionRect.y2),
+			x: Math.min(selectionRect.x1, selectionRect.x2),
+			y: Math.min(selectionRect.y1, selectionRect.y2),
 		});
 		const endPoint = invertPointToStage({
-			x: Math.max(newSelectionRect.x1, newSelectionRect.x2),
-			y: Math.max(newSelectionRect.y1, newSelectionRect.y2),
+			x: Math.max(selectionRect.x1, selectionRect.x2),
+			y: Math.max(selectionRect.y1, selectionRect.y2),
 		});
 
 		const candidateIds = marqueeSelect(
 			store.get(nodesStore.nodeTreeAtom),
 			{ minX: startPoint.x, minY: startPoint.y, maxX: endPoint.x, maxY: endPoint.y },
-			startWorldPosition
+			startPoint
 		);
 
 		const selectedNodeIds = oldSelectedNodeIdsRef.current;
@@ -145,48 +140,61 @@ export function useSelectionRect() {
 		toRemove.forEach(id => withSelected.delete(id));
 
 		setCandidateNodeIds(withSelected);
+		setSelectionRect(selectionRect);
 	});
 
-	const handlePointerUp = useStableCallback(() => {
-		if (!hasPointerDown) {
-			return;
-		}
-
-		const candidateNodeIds = store.get(selectionStore.candidateNodeIdsAtom);
-
-		if (candidateNodeIds.size > 0) {
-			selectNodes(candidateNodeIds, 'replace');
-			setCandidateNodeIds(new Set());
-		}
-
-		startWorldPositionRef.current = null;
-		oldSelectedNodeIdsRef.current = null;
-		setSelectionRect(null);
-		setIsSelecting(false);
-		setHasPointerDown(false);
-	});
-
-	React.useEffect(() => {
-		if (hasPointerDown && boardMode !== 'selection') {
-			startWorldPositionRef.current = null;
+	const finishSelection = useStableCallback((shouldCommit: boolean) => {
+		if (hasPointerDown) {
+			startViewportPositionRef.current = null;
 			oldSelectedNodeIdsRef.current = null;
 			setSelectionRect(null);
 			setHasPointerDown(false);
 			setIsSelecting(false);
+
+			if (shouldCommit) {
+				const candidateNodeIds = store.get(selectionStore.candidateNodeIdsAtom);
+
+				if (candidateNodeIds.size > 0) {
+					selectNodes(candidateNodeIds, 'replace');
+				}
+			}
+
+			clearCandidateNodes()
 		}
-	}, [boardMode, hasPointerDown]);
+	})
+
+	const handlePointerUp = useStableCallback(() => {
+		finishSelection(true)
+	});
 
 	React.useEffect(() => {
+		if (boardMode !== 'selection') {
+			finishSelection(false)
+		}
+	}, [boardMode]);
+
+	React.useEffect(() => {
+		const onCancel = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+
+				finishSelection(false)
+			}
+		}
+
 		if (hasPointerDown) {
 			document.addEventListener('pointermove', handlePointerMove);
 			document.addEventListener('pointerup', handlePointerUp);
+			document.addEventListener('keydown', onCancel, { capture: true })
 
 			return () => {
 				document.removeEventListener('pointermove', handlePointerMove);
 				document.removeEventListener('pointerup', handlePointerUp);
+				document.removeEventListener('keydown', onCancel, { capture: true })
 			};
 		}
-	}, [hasPointerDown, handlePointerMove, handlePointerUp]);
+	}, [hasPointerDown, handlePointerMove, handlePointerUp, finishSelection]);
 
 	return {
 		handleSelectionRectPointerDown: handlePointerDown,

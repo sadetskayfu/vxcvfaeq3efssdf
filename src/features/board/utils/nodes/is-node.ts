@@ -24,10 +24,10 @@ export function isEditableNode(node: MyNode | Konva.Node | null | undefined) {
 	}
 
 	if (isKonvaNode(node)) {
-		return node.hasName(NODE_TYPE.Figure) || node.hasName(NODE_TYPE.Text);
+		return node.hasName(NODE_TYPE.Figure) || node.hasName(NODE_TYPE.Text) || node.hasName(NODE_TYPE.Line);
 	}
 
-	return node.type === 'figure' || node.type === 'text';
+	return node.type === 'figure' || node.type === 'text' || node.type === 'line';
 }
 
 export function isNodeSupportsText(node: MyNode) {

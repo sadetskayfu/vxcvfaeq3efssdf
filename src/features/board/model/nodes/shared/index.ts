@@ -11,6 +11,7 @@ export * from './node-position';
 export * from './node-rotation';
 export * from './node-scale';
 export * from './node-stroke';
+export * from './node-flipped'
 export * from './line-node-head';
 export * from './line-node-points';
 export * from './line-node-closed';

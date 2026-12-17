@@ -3,7 +3,7 @@ import { isEqual } from 'lodash';
 import { myBoardsStore } from '@/features/my-boards';
 import { myLocalStorage } from '@/shared/lib/local-storage';
 import { historyStore } from '../history';
-import { nodeIdWhileEditingAtom, nodesAtom, nodeTreeAtom, selectedNodeIdsAtom } from './state';
+import { editableNodeAtom, nodesAtom, nodeTreeAtom, selectedNodeIdsAtom } from './state';
 import type { MyNode } from '../../model/nodes';
 
 export const selectNodes = atom(
@@ -43,7 +43,7 @@ export const selectNodes = atom(
 
 		toRemove.forEach(id => newSelectedIds.delete(id));
 
-		set(nodeIdWhileEditingAtom, null);
+		set(editableNodeAtom, null);
 		set(selectedNodeIdsAtom, prev => {
 			if (isEqual(prev, newSelectedIds)) {
 				return prev;
@@ -58,7 +58,7 @@ export const clearSelectedNodes = atom(null, (get, set) => {
 	const selectedNodeIds = get(selectedNodeIdsAtom);
 
 	if (selectedNodeIds.size > 0) {
-		set(nodeIdWhileEditingAtom, null);
+		set(editableNodeAtom, null);
 		set(selectedNodeIdsAtom, new Set());
 	}
 });

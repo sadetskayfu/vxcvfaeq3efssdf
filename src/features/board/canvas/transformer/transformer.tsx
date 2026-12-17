@@ -13,8 +13,12 @@ import { useTransformerClick } from './use-transformer-click';
 import { useTransformerDrag } from './use-transformer-drag';
 import { useTransformerTransform } from './use-transformer-transform';
 import type { Rect } from 'konva/lib/shapes/Rect';
+import { MIN_BOX_NODE_SIZE } from '../../constants';
+import { useAtomValue } from 'jotai';
+import { stageStore } from '../../store/stage';
 
 export const Transformer = React.memo(function Transformer() {
+	const zoom = useAtomValue(stageStore.zoomAtom)
 	const { transformerRef } = useBoardContext();
 	const { snappingController } = useBoardHandlersContext();
 	const { theme } = useTheme();
@@ -56,11 +60,12 @@ export const Transformer = React.memo(function Transformer() {
 		<KonvaTransformer
 			ref={transformerRef}
 			draggable={true}
-			flipEnabled={false}
+			flipEnabled={true}
 			shouldOverdrawWholeArea={true}
 			rotationSnaps={isRotationSnapModifer(modiferKeys) ? ROTATION_SNAPS : [0, 90, 180, 270]}
 			rotationSnapTolerance={isRotationSnapModifer(modiferKeys) ? ROTATION_SNAP_TOLERANCE : 3}
-			borderStrokeWidth={BOARD_TOKENS.Transformer.StrokeWidth}
+			borderStrokeWidth={enabledAnchors.anchors.length > 0 ? BOARD_TOKENS.Transformer.StrokeWidth : 0}
+			padding={enabledAnchors.anchors.length > 0 ? 0 : Math.max(MIN_BOX_NODE_SIZE / 2 * zoom)}
 			borderStroke={strokeColor}
 			anchorSize={BOARD_TOKENS.Transformer.AnchorSize}
 			anchorStrokeWidth={BOARD_TOKENS.Transformer.StrokeWidth}
