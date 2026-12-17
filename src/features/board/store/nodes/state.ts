@@ -6,7 +6,7 @@ import type { MyNode, NodeType } from '../../model/nodes';
 export const nodesAtom = atom<MyNode[]>([]);
 export const nodeTreeAtom = atom(get => new Tree<MyNode>(get(nodesAtom), nodeTreeOptions));
 export const selectedNodeIdsAtom = atom(new Set<string>());
-export const nodeIdWhileEditingAtom = atom<string | null>(null);
+export const editableNodeAtom = atom<{ id: string; nodeType: NodeType } | null>(null);
 
 export const nodesByIdAtom = atom(get => {
 	const nodesById = new Map<string, MyNode>();

@@ -46,7 +46,6 @@ export function MainStage() {
 			scaleY={zoom}
 			onContextMenu={event => event.evt.preventDefault()}
 			onPointerDown={event => {
-				snappingController.init();
 				handleSelectionRectPointerDown(event);
 				handleStageDragPointerDown(event);
 				handleFigureCreationPointerDown(event);

@@ -1,10 +1,12 @@
 import * as React from 'react';
-import { useAtomValue, useSetAtom } from 'jotai';
-import { Group, Text } from 'react-konva';
+import { useAtomValue } from 'jotai';
+import { Group, Rect, Text } from 'react-konva';
 import { useTheme } from '@/shared/lib/theme';
+import { CONTAINER_LABEL_NAME } from '../../constants';
 import { nodesStore } from '../../store/nodes';
 import { stageStore } from '../../store/stage';
 import { BOARD_TOKENS } from '../../tokens';
+import type { Dimensions } from '../../types';
 import type Konva from 'konva';
 
 export function ContainerLabel({
@@ -20,13 +22,13 @@ export function ContainerLabel({
 }) {
 	const isSelected = useAtomValue(nodesStore.isNodeSelected(nodeId));
 	const isRenaiming = useAtomValue(nodesStore.isNodeRenaming(nodeId));
-	const startRenaiming = useSetAtom(nodesStore.startRenamingNode);
 	const zoom = useAtomValue(stageStore.zoomAtom);
 	const scale = 1 / zoom;
 
 	const textRef = React.useRef<Konva.Text>(null);
 
 	const [isVisible, setIsVisible] = React.useState<boolean>(true);
+	const [textSize, setTextSize] = React.useState<Dimensions>({ width: 0, height: 0 });
 
 	const { theme } = useTheme();
 
@@ -40,11 +42,22 @@ export function ContainerLabel({
 		}
 	}, [text, containerWidth, scale, isRenaiming]);
 
+	React.useEffect(() => {
+		const text = textRef.current;
+
+		if (text) {
+			setTextSize({
+				height: (BOARD_TOKENS.ContainerLabel.FontSize + BOARD_TOKENS.ContainerLabel.Gap) * scale,
+				width: (textRef.current ? textRef.current.width() : 1) * scale,
+			});
+		}
+	}, [text, scale]);
+
 	return (
 		<Group ref={ref} visible={isVisible}>
 			<Text
 				x={0}
-				y={-(BOARD_TOKENS.ContainerLabel.FontSize + BOARD_TOKENS.ContainerLabel.Gap) * scale}
+				y={-textSize.height}
 				ref={textRef}
 				text={text}
 				fontSize={BOARD_TOKENS.ContainerLabel.FontSize}
@@ -58,9 +71,12 @@ export function ContainerLabel({
 				}
 				scaleX={scale}
 				scaleY={scale}
-				onDblClick={() => {
-					startRenaiming(nodeId);
-				}}
+			/>
+			<Rect
+				name={CONTAINER_LABEL_NAME}
+				y={-textSize.height}
+				width={Math.max(textSize.width, textSize.height)}
+				height={textSize.height}
 			/>
 		</Group>
 	);

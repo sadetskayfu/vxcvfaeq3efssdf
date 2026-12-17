@@ -55,6 +55,8 @@ export function useTransformerDrag() {
 			return;
 		}
 
+		snappingController.init()
+
 		const nodeIds = new Set<string>();
 
 		transformer.nodes().forEach(node => {

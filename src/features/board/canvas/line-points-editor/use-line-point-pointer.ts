@@ -29,7 +29,7 @@ export function useLinePointPointer() {
 				return;
 			}
 
-			const nodeId = store.get(nodesStore.editableLineIdAtom);
+			const nodeId = store.get(nodesStore.editableNodeAtom)?.id ?? null;
 			const node = store.get(nodesStore.getNodeById(nodeId));
 
 			if (!nodeId || !node || !isLineNode(node)) {
@@ -37,6 +37,8 @@ export function useLinePointPointer() {
 			}
 
 			cleanupRef.current?.();
+
+			snappingController.init()
 
 			const startPisition: Position = { x: event.evt.clientX, y: event.evt.clientY };
 			const tension = getLineTension(node);

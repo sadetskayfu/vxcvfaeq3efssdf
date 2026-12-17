@@ -11,7 +11,7 @@ import type Konva from 'konva';
 
 export function useTransformerClick() {
 	const store = useStore();
-	const setNodeIdWhileEditing = useSetAtom(nodesStore.nodeIdWhileEditingAtom);
+	const setEditableNode = useSetAtom(nodesStore.editableNodeAtom);
 	const clearSelectedNodes = useSetAtom(nodesStore.clearSelectedNodes);
 	const selectNodes = useSetAtom(nodesStore.selectNodes);
 	const setBoardContextMenuContentType = useSetAtom(boardStore.boardContextMenuContetTypeAtom);
@@ -58,7 +58,11 @@ export function useTransformerClick() {
 
 		if (selectedNodeIds.size === 1 && selectedNodeIds.has(nodeId) && !isMultiSelection) {
 			if (isEditableNode(nodeRef)) {
-				setNodeIdWhileEditing(nodeId);
+				const nodeType = store.get(nodesStore.nodesByIdAtom).get(nodeId)?.type
+				
+				if (nodeType) {
+					setEditableNode({ id: nodeId, nodeType });
+				}
 			} else if (isContainerNode(nodeRef)) {
 				clearSelectedNodes();
 			}

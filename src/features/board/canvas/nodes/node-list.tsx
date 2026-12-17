@@ -3,21 +3,17 @@ import { useAtomValue } from 'jotai';
 import { nodesStore } from '../../store/nodes';
 import { NodeRenderer } from './node-renderer';
 import { useNodeClick } from './use-node-click';
-import { useNodeDrag } from './use-node-drag';
 import type { NodeProps } from './node-props';
 
 export const NodeList = React.memo(function NodeList() {
 	const rootNodes = useAtomValue(nodesStore.rootNodesAtom);
 
-	const { handleClick, handleDblClick, handlePointerUp } = useNodeClick();
-	const { handleDragStart, handleDragMove, handleDragEnd } = useNodeDrag();
+	const { handleDblClick, handlePointerDown, handlePointerUp, handleClick } = useNodeClick();
 
 	const nodeProps: Omit<NodeProps, 'id'> = {
-		onPointerClick: handleClick,
+		onClick: handleClick,
 		onPointerDblClick: handleDblClick,
-		onDragStart: handleDragStart,
-		onDragMove: handleDragMove,
-		onDragEnd: handleDragEnd,
+		onPointerDown: handlePointerDown,
 		onPointerUp: handlePointerUp,
 	};
 

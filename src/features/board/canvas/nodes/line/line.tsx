@@ -3,7 +3,7 @@ import { useAtomValue } from 'jotai';
 import Konva from 'konva';
 import { Arrow, Group } from 'react-konva';
 import { useBoardContext } from '@/features/board/board-context';
-import { ROOT_NODE_NAME } from '@/features/board/constants';
+import { MIN_LINE_STROKE_HIT, ROOT_NODE_NAME } from '@/features/board/constants';
 import { colorPresetsStore } from '@/features/board/store/color-presets';
 import { nodesStore } from '@/features/board/store/nodes';
 import { stageStore } from '@/features/board/store/stage';
@@ -37,7 +37,7 @@ export const Line = React.memo(function Line({ id, ...otherProps }: NodeProps) {
 	}
 
 	const strokeWidth = node.styles.strokeWidth * zoom;
-	const hitStrokeWidth = strokeWidth + 10;
+	const hitStrokeWidth = Math.max(strokeWidth, MIN_LINE_STROKE_HIT);
 	const tension = getLineTension(node);
 
 	return (
@@ -59,7 +59,7 @@ export const Line = React.memo(function Line({ id, ...otherProps }: NodeProps) {
 			}}
 			id={id}
 			name={`${node.type} ${ROOT_NODE_NAME}`}
-			draggable={true}
+			draggable={false}
 			listening={!isHidden && !isLocked}
 			onTransform={event => {
 				const group = event.target;

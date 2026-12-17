@@ -21,6 +21,7 @@ import {
 } from '../../utils/nodes';
 import { ROTATE_ANCHOR_NAME } from './anchor-names';
 import { getTransformerRect } from './get-transformer-rect';
+import { NormalizeTransformedBox } from './normalize-transformed-box';
 import type { MyNode } from '../../model/nodes';
 import type Konva from 'konva';
 import type { NodeConfig } from 'konva/lib/Node';
@@ -205,24 +206,24 @@ export function useTransformerTransform() {
 			}
 
 			if (node.type === 'figure') {
-				const newX = roundTo(x, ROUNDING_DECIMALS);
-				const newY = roundTo(y, ROUNDING_DECIMALS);
-				const newWidth = roundTo(
-					Math.max(node.width * scaleX, MIN_BOX_NODE_SIZE),
-					ROUNDING_DECIMALS
-				);
-				const newHeight = roundTo(
-					Math.max(node.height * scaleY, MIN_BOX_NODE_SIZE),
-					ROUNDING_DECIMALS
-				);
-				const newRotation = roundTo(rotation, 1);
+				const normalizedBox = NormalizeTransformedBox({
+					x,
+					y,
+					width: node.width,
+					height: node.height,
+					scaleX,
+					scaleY,
+					rotation,
+					oldflippedX: node.flippedX,
+					oldflippedY: node.flippedY,
+				});
 
 				const newAttrs: NodeConfig = {
-					x: newX,
-					y: newY,
-					width: newWidth,
-					height: newHeight,
-					rotation: newRotation,
+					x: normalizedBox.x,
+					y: normalizedBox.y,
+					width: normalizedBox.width,
+					height: normalizedBox.height,
+					rotation: normalizedBox.rotation,
 					scaleX: 1,
 					scaleY: 1,
 				};
@@ -232,11 +233,13 @@ export function useTransformerTransform() {
 				overlayRef?.absolutePosition(nodeRef.absolutePosition());
 
 				if (
-					node.x === newX &&
-					node.y === newY &&
-					node.width === newWidth &&
-					node.height === newHeight &&
-					node.rotation === newRotation
+					node.x === normalizedBox.x &&
+					node.y === normalizedBox.y &&
+					node.width === normalizedBox.width &&
+					node.height === normalizedBox.height &&
+					node.rotation === normalizedBox.rotation &&
+					node.flippedX === normalizedBox.flippedX &&
+					node.flippedY === normalizedBox.flippedY
 				) {
 					return node;
 				}
@@ -245,11 +248,7 @@ export function useTransformerTransform() {
 
 				return {
 					...node,
-					x: newX,
-					y: newY,
-					width: newWidth,
-					height: newHeight,
-					rotation: newRotation,
+					...normalizedBox
 				};
 			}
 
