@@ -38,7 +38,7 @@ export function getTransformerOptions(nodes: MyNode[], zoom: number): Transforme
 	const nodeRects: Rect[] = [];
 
 	if (nodes.length === 1 && nodes[0].type === 'line') {
-		return INITIAL_TRANSFORMER_OPTIONS;
+		return { ...INITIAL_TRANSFORMER_OPTIONS, padding: (MIN_BOX_NODE_SIZE / 2) * zoom };
 	}
 
 	for (const node of nodes) {
@@ -70,7 +70,7 @@ export function getTransformerOptions(nodes: MyNode[], zoom: number): Transforme
 	const rectBounds = getRectsBounds(nodeRects);
 
 	if (!rectBounds || rectBounds.width < 0.01 || rectBounds.height < 0.01) {
-		return INITIAL_TRANSFORMER_OPTIONS;
+		return { ...INITIAL_TRANSFORMER_OPTIONS, padding: (MIN_BOX_NODE_SIZE / 2) * zoom };
 	}
 
 	const anchors = [
@@ -88,6 +88,6 @@ export function getTransformerOptions(nodes: MyNode[], zoom: number): Transforme
 		rotateEnabled,
 		flipEnabled,
 		borderEnabled: anchors.length > 0,
-		padding: anchors.length > 0 ? 0 : MIN_BOX_NODE_SIZE / 2 * zoom,
+		padding: anchors.length > 0 ? 0 : (MIN_BOX_NODE_SIZE / 2) * zoom,
 	};
 }
