@@ -2,14 +2,11 @@ import * as React from 'react';
 import { useSetAtom, useStore } from 'jotai';
 import { isEqual } from 'lodash';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { roundTo } from '@/shared/utils';
 import { useBoardContext } from '../../board-context';
 import { useBoardHandlersContext } from '../../board-handlers-context';
-import { ROUNDING_DECIMALS } from '../../constants';
 import { dropNodes, Tree } from '../../modules/tree';
 import { nodesStore } from '../../store/nodes';
 import { transformerStore } from '../../store/transformer';
-import { roundPoint } from '../../utils/geometry/points';
 import {
 	getKonvaLine,
 	isKonvaLine,
@@ -19,6 +16,8 @@ import {
 } from '../../utils/nodes';
 import type { MyNode } from '../../model/nodes';
 import type Konva from 'konva';
+import { boardStore } from '../../store/board';
+import { round, roundPoint } from '../../utils/geometry';
 
 export function useTransformerDrag() {
 	const store = useStore();
@@ -148,6 +147,7 @@ export function useTransformerDrag() {
 			return;
 		}
 
+		const { snapToPixel } = store.get(boardStore.boardSettingsAtom)
 		const nodeRefs: Map<string, Konva.Node> = new Map();
 
 		transformer.nodes().forEach(node => {
@@ -168,7 +168,7 @@ export function useTransformerDrag() {
 			const y = nodeRef.y();
 
 			if (isLineNode(node)) {
-				const newPoints = node.points.map(p => roundPoint({ x: p.x + x, y: p.y + y }));
+				const newPoints = node.points.map(p => roundPoint({ x: p.x + x, y: p.y + y }, snapToPixel));
 				const flatPoints = newPoints.flatMap(p => [p.x, p.y]);
 
 				const lineRef = getKonvaLine(nodeRef);
@@ -190,8 +190,8 @@ export function useTransformerDrag() {
 				return { ...node, points: newPoints };
 			}
 
-			const newX = roundTo(x, ROUNDING_DECIMALS);
-			const newY = roundTo(y, ROUNDING_DECIMALS);
+			const newX = round(x, snapToPixel);
+			const newY = round(y, snapToPixel);
 
 			nodeRef.setAttrs({ x: newX, y: newY });
 			overlayRef?.absolutePosition(nodeRef.absolutePosition());
@@ -209,7 +209,8 @@ export function useTransformerDrag() {
 			new Tree<MyNode>(updatedNodes, nodeTreeOptions),
 			[...nodeRefs.keys()],
 			pointerWorld(),
-			translateNode
+			translateNode,
+			snapToPixel,
 		) as MyNode[];
 
 		if (updatedNodes !== nodesAfterDrop || hasChanged) {

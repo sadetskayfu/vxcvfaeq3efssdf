@@ -5,9 +5,10 @@ import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { isLeftClick } from '@/shared/utils';
 import { useBoardContext } from '../../board-context';
 import { useBoardHandlersContext } from '../../board-handlers-context';
+import { boardStore } from '../../store/board';
 import { nodesStore } from '../../store/nodes';
-import { hasMinDragDistance } from '../../utils/geometry';
-import { expandPoints, getVertices, roundPoint } from '../../utils/geometry/points';
+import { hasMinDragDistance, roundPoint } from '../../utils/geometry';
+import { expandPoints, getVertices } from '../../utils/geometry/points';
 import { getKonvaLine, getLineTension, isKonvaLine, isLineNode } from '../../utils/nodes';
 import type { Point, Position } from '../../types';
 import type Konva from 'konva';
@@ -38,7 +39,7 @@ export function useLinePointPointer() {
 
 			cleanupRef.current?.();
 
-			snappingController.init()
+			snappingController.init();
 
 			const startPisition: Position = { x: event.evt.clientX, y: event.evt.clientY };
 			const tension = getLineTension(node);
@@ -149,7 +150,10 @@ export function useLinePointPointer() {
 				if (shouldCommit) {
 					const nodes = store.get(nodesStore.nodesAtom);
 					const newPoints = store.get(nodesStore.editableLinePointsAtom);
-					const newVertices = getVertices(newPoints ?? []).map(point => roundPoint(point));
+					const { snapToPixel } = store.get(boardStore.boardSettingsAtom);
+					const newVertices = getVertices(newPoints ?? []).map(point =>
+						roundPoint(point, snapToPixel)
+					);
 
 					let hasChanged = false;
 

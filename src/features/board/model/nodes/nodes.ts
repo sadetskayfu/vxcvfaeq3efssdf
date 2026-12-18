@@ -25,3 +25,4 @@ export const NodesArraySchema = z.array(NodeSchema);
 export type MyNode = z.infer<typeof NodeSchema>;
 export type NodeByType<T extends NodeType> = Extract<MyNode, { type: T }>;
 export type NodesById = ReadonlyMap<string, MyNode>;
+

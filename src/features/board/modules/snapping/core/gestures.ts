@@ -1,5 +1,6 @@
-import { SNAP_PX, UNMEASURED_SNAP_PX } from './constants';
+import { UNMEASURED_SNAP_PX } from './constants';
 import { apply, invert, isAxisAligned, round } from './geometry';
+import { getSnapThreshold } from './get-snap-threshold';
 import { worldTransform } from './scene';
 import { snapGuide } from './targets';
 import type { Affine, Point } from './geometry';
@@ -18,34 +19,23 @@ export type Modifiers = {
 export type SnapSettings = {
 	snapObjects: boolean;
 	snapPixel: boolean;
-	/** Привязка к сетке; пока включена, заменяет пиксельную. */
 	snapToGrid: boolean;
-	/** Шаг сетки в координатах страницы. */
-	gridStep(zoom: number): number;
-	/** Shift при перемещении: зафиксированная ось не сдвигается совсем. false — как в figcraft. */
 	strictAxisLock: boolean;
 };
-
-/** Шаг base·2ⁿ, при котором клетка на экране не меньше minScreenPx. */
-export function adaptiveGridStep(zoom: number, base = 8, minScreenPx = 8): number {
-	return base * 2 ** Math.ceil(Math.log2(minScreenPx / (base * Math.max(zoom, 1e-6))));
-}
 
 export const DEFAULT_SETTINGS: SnapSettings = {
 	snapObjects: true,
 	snapPixel: true,
 	snapToGrid: false,
-	gridStep: zoom => adaptiveGridStep(zoom),
 	strictAxisLock: true,
 };
 
 /** Действующий шаг сетки или 0, если сетка выключена. */
 export function activeGridStep(settings: SnapSettings, zoom: number): number {
-	const step = settings.snapToGrid ? settings.gridStep(zoom) : 0;
+	const step = settings.snapToGrid ? getSnapThreshold(zoom) : 0;
 	return Number.isFinite(step) && step > 0 ? step : 0;
 }
 
-const threshold = (zoom: number) => SNAP_PX / Math.max(zoom, 1e-6);
 const roundPoint = (p: Point): Point => ({ x: round(p.x), y: round(p.y) });
 const objectsOn = (s: SnapSettings, m: Modifiers) => s.snapObjects && !m.cmd && !m.ctrl;
 
@@ -74,7 +64,7 @@ export function snapMoveGesture(input: MoveInput): { delta: Point; guides: Guide
 	let guides: Guide[] = [];
 	let snapped = { x: false, y: false };
 	if (objects) {
-		const s = targets.snapMove(d, threshold(zoom));
+		const s = targets.snapMove(d, getSnapThreshold(zoom));
 		d = { x: d.x + s.correction.x, y: d.y + s.correction.y };
 		guides = s.guides;
 		snapped = s.snapped;
@@ -126,7 +116,7 @@ function snapToObjectsAndGrid(targets: Targets | null, point: Point, zoom: numbe
 			guides: [] as Guide[],
 		};
 	}
-	const s = targets.snapPoint(point, threshold(zoom));
+	const s = targets.snapPoint(point, getSnapThreshold(zoom));
 	const p = targets.roundPoint({ x: point.x + s.dx, y: point.y + s.dy }, grid, s.snapped);
 	return { point: p, guides: targets.snapPoint(p, 0).guides };
 }
@@ -154,7 +144,7 @@ export function snapResizePoint(input: ResizeInput): { point: Point; guides: Gui
 	} else {
 		if (boards || (!scaleTool && settings.snapPixel && upright)) p = roundPoint(p);
 		if (objects) {
-			const s = objects.snapPoint(p, threshold(zoom));
+			const s = objects.snapPoint(p, getSnapThreshold(zoom));
 			p = { x: p.x + s.dx, y: p.y + s.dy };
 			guides = s.guides;
 		}
@@ -225,7 +215,7 @@ export function snapDrawPoint(input: DrawInput): { point: Point; guides: Guide[]
 	} else {
 		if (board || settings.snapPixel) p = roundPoint(p);
 		if (objects) {
-			const s = objects.snapPoint(p, threshold(zoom));
+			const s = objects.snapPoint(p, getSnapThreshold(zoom));
 			p = { x: p.x + s.dx, y: p.y + s.dy };
 			guides = s.guides;
 		}

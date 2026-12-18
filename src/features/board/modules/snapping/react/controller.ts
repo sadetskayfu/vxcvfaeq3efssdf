@@ -1,4 +1,3 @@
-import { SNAP_PX } from '../core/constants';
 import { applyLinear, invert, isAxisAligned, offsetRect, unionRect } from '../core/geometry';
 import {
 	activeGridStep,
@@ -18,6 +17,7 @@ import { createGuideStore } from './guide-store';
 import type { Affine, Point } from '../core/geometry';
 import type { Modifiers, SnapSettings } from '../core/gestures';
 import type { Scene } from '../core/scene';
+import { getSnapThreshold } from '../core/get-snap-threshold';
 
 /* Минимальные структурные типы Konva — контроллер не зависит от библиотеки. */
 export type KonvaNodeLike = {
@@ -320,7 +320,7 @@ export function createSnappingController(options: () => SnappingOptions) {
 		const result = resize.targets.snapAlongRay(
 			toPage.point(local.point(pivot)),
 			toPage.point(local.point(onDiagonal)),
-			objects ? SNAP_PX / Math.max(zoom, 1e-6) : 0,
+			objects ? getSnapThreshold(zoom) : 0,
 			grid
 		);
 		guideStore.set(result.guides);
@@ -415,7 +415,7 @@ export function createSnappingController(options: () => SnappingOptions) {
 			const result = targets.snapAlongRay(
 				toPage(start),
 				toPage(constrain(point)),
-				objects ? SNAP_PX / Math.max(zoom, 1e-6) : 0,
+				objects ? getSnapThreshold(zoom) : 0,
 				activeGridStep(config, zoom) || (board || config.snapPixel ? 1 : 0)
 			);
 			guideStore.set(result.guides);

@@ -5,5 +5,8 @@ export * from './is-node';
 export * from './is-konva-node';
 export * from './find-root-ancestor';
 export * from './place-new-nodes';
-export * from './get-line-tension'
-export * from './get-konva-line'
+export * from './get-line-tension';
+export * from './get-konva-line';
+export * from './mirror-box-node';
+export * from './mirror-line-node';
+export * from './get-nodes-bounds';

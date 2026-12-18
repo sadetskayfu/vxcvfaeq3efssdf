@@ -1,12 +1,11 @@
 import { atom } from 'jotai';
 import { v4 } from 'uuid';
-import { getRectCenter, getRectsBounds } from '@/features/board/utils/geometry';
-import { getNodeRect, translateNode } from '@/features/board/utils/nodes';
+import { getBoxCenter, getNodesBounds, translateNode } from '@/features/board/utils/nodes';
 import { boardStore } from '../../board';
 import { selectNodes, updateNodes } from '../actions';
 import { nodesAtom, nodeTreeAtom, selectedNodeIdsAtom } from '../state';
 import type { MyNode } from '@/features/board/model/nodes';
-import type { Position, Rect } from '@/features/board/types';
+import type { Position } from '@/features/board/types';
 import type Konva from 'konva';
 
 export const copiedNodesAtom = atom<MyNode[]>([]);
@@ -36,22 +35,8 @@ export const copyNodes = atom(
 		});
 
 		const copiedNodes = tree.nodes.filter(node => withDescendants.has(node.id));
-		const nodeRects: Rect[] = [];
-
-		copiedNodes.forEach(node => {
-			const nodeRef = nodeRefs.get(node.id);
-
-			if (nodeRef) {
-				const nodeRect = getNodeRect(nodeRef, 'stage');
-
-				if (nodeRect) {
-					nodeRects.push(nodeRect);
-				}
-			}
-		});
-
-		const rectsBounds = getRectsBounds(nodeRects);
-		const rectCenter = rectsBounds ? getRectCenter(rectsBounds) : { x: 0, y: 0 };
+		const nodesBounds = getNodesBounds(copiedNodes.map((node) => node.id), nodeRefs, 'stage')
+		const rectCenter = getBoxCenter(nodesBounds)
 
 		set(copiedNodesAtom, copiedNodes);
 		set(copiedNodesCenterAtom, rectCenter);
@@ -69,6 +54,7 @@ export const pasteNodes = atom(null, (get, set, positionToPaste: Position) => {
 	const nodes = get(nodesAtom);
 	const copiedNodes = get(copiedNodesAtom);
 	const copiedNodesCenter = get(copiedNodesCenterAtom);
+	const boardSettings = get(boardStore.boardSettingsAtom);
 
 	if (copiedNodes.length === 0) {
 		return;
@@ -90,7 +76,7 @@ export const pasteNodes = atom(null, (get, set, positionToPaste: Position) => {
 		const id = v4();
 		selectedNodeIds.add(id);
 
-		return { ...translateNode(node, offset.x, offset.y), id };
+		return { ...translateNode(node, offset.x, offset.y, boardSettings.snapToPixel), id };
 	});
 
 	set(updateNodes, { nodes: [...nodes, ...nodesToPaste], historyDelay: 0 });

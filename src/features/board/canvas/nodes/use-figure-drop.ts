@@ -1,12 +1,12 @@
 import * as React from 'react';
 import { useSetAtom, useStore } from 'jotai';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
-import { roundTo } from '@/shared/utils';
 import { useBoardContext } from '../../board-context';
-import { MIN_BOX_NODE_SIZE, ROUNDING_DECIMALS } from '../../constants';
+import { MIN_BOX_NODE_SIZE } from '../../constants';
 import { boardStore } from '../../store/board';
 import { nodeCreationStore } from '../../store/node-creation';
 import { stageStore } from '../../store/stage';
+import { round } from '../../utils/geometry';
 import type { Dimensions, Position } from '../../types';
 
 export function useFigureDrop() {
@@ -19,6 +19,7 @@ export function useFigureDrop() {
 
 	const handleDrop = useStableCallback((event: React.DragEvent) => {
 		const draggableFigureType = store.get(nodeCreationStore.draggableFigureTypeAtom);
+		const { snapToPixel } = store.get(boardStore.boardSettingsAtom);
 
 		if (draggableFigureType === null) {
 			return;
@@ -49,10 +50,10 @@ export function useFigureDrop() {
 		nodePosition.y = position.y - nodeDimensions.height / 2;
 
 		createFigure({
-			x: roundTo(nodePosition.x, ROUNDING_DECIMALS),
-			y: roundTo(nodePosition.y, ROUNDING_DECIMALS),
-			width: roundTo(Math.max(nodeDimensions.width, MIN_BOX_NODE_SIZE), ROUNDING_DECIMALS),
-			height: roundTo(Math.max(nodeDimensions.height, MIN_BOX_NODE_SIZE), ROUNDING_DECIMALS),
+			x: round(nodePosition.x, snapToPixel),
+			y: round(nodePosition.y, snapToPixel),
+			width: round(Math.max(nodeDimensions.width, MIN_BOX_NODE_SIZE), snapToPixel),
+			height: round(Math.max(nodeDimensions.height, MIN_BOX_NODE_SIZE), snapToPixel),
 			subType: draggableFigureType,
 		});
 

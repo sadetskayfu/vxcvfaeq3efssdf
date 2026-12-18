@@ -1,9 +1,10 @@
 import { atom } from 'jotai';
-import { collapsedLayerRowIdsAtom, draggedLayerRowIdsAtom, dropTargetAtom } from './state';
-import { nodesStore } from '../nodes';
 import { applyPatches, HierarchyError, reparent } from '../../modules/tree';
 import { translateNode } from '../../utils/nodes';
+import { boardStore } from '../board';
+import { nodesStore } from '../nodes';
 import { updateNodes } from '../nodes/actions';
+import { collapsedLayerRowIdsAtom, draggedLayerRowIdsAtom, dropTargetAtom } from './state';
 
 export const clearDraggedLayerRowIds = atom(null, (_, set) => {
 	set(draggedLayerRowIdsAtom, prev => (prev.size > 0 ? new Set() : prev));
@@ -23,6 +24,7 @@ export const toggleLayerRowCollapsed = atom(null, (get, set, id: string) => {
 export const moveNodesInLayers = atom(null, (get, set) => {
 	const draggedIds = get(draggedLayerRowIdsAtom);
 	const dropTarget = get(dropTargetAtom);
+	const { snapToPixel } = get(boardStore.boardSettingsAtom);
 
 	if (draggedIds.size === 0 || dropTarget === null) {
 		return;
@@ -40,7 +42,9 @@ export const moveNodesInLayers = atom(null, (get, set) => {
 	try {
 		const patches = reparent(tree, movingRootIds, newParentId);
 		const reparentedNodes =
-			patches.length > 0 ? applyPatches(tree.nodes, patches, translateNode) : [...tree.nodes];
+			patches.length > 0
+				? applyPatches(tree.nodes, patches, translateNode, snapToPixel)
+				: [...tree.nodes];
 
 		if (dropTarget.position === 'inside') {
 			// узлы, перенесённые патчами, уже оказались в конце массива, то есть наверху контейнера

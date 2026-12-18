@@ -4,14 +4,14 @@ import { isEqual } from 'lodash';
 import { roundTo } from '@/shared/utils';
 import { useBoardContext } from '../../board-context';
 import { useBoardHandlersContext } from '../../board-handlers-context';
-import { MIN_BOX_NODE_SIZE, ROUNDING_DECIMALS } from '../../constants';
+import { MIN_BOX_NODE_SIZE } from '../../constants';
 import { applyPatches, ejectNodesOutsideParent, Tree } from '../../modules/tree';
+import { boardStore } from '../../store/board';
 import { nodesStore } from '../../store/nodes';
 import { getNodeById } from '../../store/nodes/selectors';
 import { stageStore } from '../../store/stage';
 import { transformerStore } from '../../store/transformer';
-import { normalizeAngle } from '../../utils/geometry';
-import { roundPoint } from '../../utils/geometry/points';
+import { normalizeAngle, round, roundPoint } from '../../utils/geometry';
 import {
 	getKonvaLine,
 	isKonvaLine,
@@ -20,8 +20,8 @@ import {
 	translateNode,
 } from '../../utils/nodes';
 import { ROTATE_ANCHOR_NAME } from './anchor-names';
+import { applyFlipToBox } from './apply-flip-to-box';
 import { getTransformerRect } from './get-transformer-rect';
-import { NormalizeTransformedBox } from './normalize-transformed-box';
 import type { MyNode } from '../../model/nodes';
 import type Konva from 'konva';
 import type { NodeConfig } from 'konva/lib/Node';
@@ -138,6 +138,7 @@ export function useTransformerTransform() {
 			return;
 		}
 
+		const { snapToPixel } = store.get(boardStore.boardSettingsAtom);
 		const nodeRefs: Record<string, Konva.Node> = {};
 
 		transformer.nodes().forEach(node => {
@@ -161,16 +162,10 @@ export function useTransformerTransform() {
 			const scaleY = nodeRef.scaleY();
 
 			if (node.type === 'section' || node.type === 'frame') {
-				const newX = roundTo(x, ROUNDING_DECIMALS);
-				const newY = roundTo(y, ROUNDING_DECIMALS);
-				const newWidth = roundTo(
-					Math.max(node.width * scaleX, MIN_BOX_NODE_SIZE),
-					ROUNDING_DECIMALS
-				);
-				const newHeight = roundTo(
-					Math.max(node.height * scaleY, MIN_BOX_NODE_SIZE),
-					ROUNDING_DECIMALS
-				);
+				const newX = round(x, snapToPixel);
+				const newY = round(y, snapToPixel);
+				const newWidth = round(Math.max(node.width * scaleX, MIN_BOX_NODE_SIZE), snapToPixel);
+				const newHeight = round(Math.max(node.height * scaleY, MIN_BOX_NODE_SIZE), snapToPixel);
 
 				const newAttrs: NodeConfig = {
 					x: newX,
@@ -206,24 +201,26 @@ export function useTransformerTransform() {
 			}
 
 			if (node.type === 'figure') {
-				const normalizedBox = NormalizeTransformedBox({
-					x,
-					y,
-					width: node.width,
-					height: node.height,
-					scaleX,
-					scaleY,
-					rotation,
-					oldflippedX: node.flippedX,
-					oldflippedY: node.flippedY,
-				});
+				const flippedBox = applyFlipToBox(
+					{
+						x,
+						y,
+						width: node.width,
+						height: node.height,
+						scaleX,
+						scaleY,
+						rotation,
+					},
+					{ flippedX: node.flippedX, flippedY: node.flippedY },
+					snapToPixel
+				);
 
 				const newAttrs: NodeConfig = {
-					x: normalizedBox.x,
-					y: normalizedBox.y,
-					width: normalizedBox.width,
-					height: normalizedBox.height,
-					rotation: normalizedBox.rotation,
+					x: flippedBox.x,
+					y: flippedBox.y,
+					width: flippedBox.width,
+					height: flippedBox.height,
+					rotation: flippedBox.rotation,
 					scaleX: 1,
 					scaleY: 1,
 				};
@@ -233,13 +230,13 @@ export function useTransformerTransform() {
 				overlayRef?.absolutePosition(nodeRef.absolutePosition());
 
 				if (
-					node.x === normalizedBox.x &&
-					node.y === normalizedBox.y &&
-					node.width === normalizedBox.width &&
-					node.height === normalizedBox.height &&
-					node.rotation === normalizedBox.rotation &&
-					node.flippedX === normalizedBox.flippedX &&
-					node.flippedY === normalizedBox.flippedY
+					node.x === flippedBox.x &&
+					node.y === flippedBox.y &&
+					node.width === flippedBox.width &&
+					node.height === flippedBox.height &&
+					node.rotation === flippedBox.rotation &&
+					node.flippedX === flippedBox.flippedX &&
+					node.flippedY === flippedBox.flippedY
 				) {
 					return node;
 				}
@@ -248,13 +245,13 @@ export function useTransformerTransform() {
 
 				return {
 					...node,
-					...normalizedBox
+					...flippedBox,
 				};
 			}
 
 			if (isLineNode(node)) {
 				const transform = nodeRef.getTransform();
-				const newPoints = node.points.map(point => roundPoint(transform.point(point)));
+				const newPoints = node.points.map(point => roundPoint(transform.point(point), snapToPixel));
 
 				const flatPoints = newPoints.flatMap(point => [point.x, point.y]);
 				const newAttrs: Konva.NodeConfig = {
@@ -292,8 +289,6 @@ export function useTransformerTransform() {
 			return node;
 		});
 
-		// Узлы, оказавшиеся ПОЛНОСТЬЮ за пределами родителя после ресайза, выбрасываются из него:
-		// после ресайза фрейма проверяются его дети, после ресайза фигуры или линии — она сама.
 		const nodesToCheckIds: string[] = [];
 		const treeAfterResize = new Tree<MyNode>(updatedNodes, nodeTreeOptions);
 
@@ -310,7 +305,7 @@ export function useTransformerTransform() {
 		const ejectionPatches = ejectNodesOutsideParent(treeAfterResize, nodesToCheckIds);
 		const nodesAfterEjection =
 			ejectionPatches.length > 0
-				? applyPatches(updatedNodes, ejectionPatches, translateNode)
+				? applyPatches(updatedNodes, ejectionPatches, translateNode, snapToPixel)
 				: updatedNodes;
 
 		if (hasChanged || ejectionPatches.length > 0) {

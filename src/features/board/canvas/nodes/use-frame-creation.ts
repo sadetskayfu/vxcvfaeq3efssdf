@@ -4,7 +4,7 @@ import { useBoardContext } from '@/features/board/board-context';
 import { FRAME_PRESETS_BY_KEYS } from '../../model/frame-presets';
 import { boardStore } from '../../store/board';
 import { nodeCreationStore } from '../../store/node-creation';
-import { cmToPx } from '../../utils/geometry';
+import { cmToPx, round } from '../../utils/geometry';
 import type Konva from 'konva';
 
 export function useFrameCreation() {
@@ -18,6 +18,7 @@ export function useFrameCreation() {
 			}
 
 			const boardMode = store.get(boardStore.boardModeAtom);
+			const { snapToPixel } = store.get(boardStore.boardSettingsAtom);
 
 			if (boardMode !== 'frame-creation') {
 				return;
@@ -38,7 +39,12 @@ export function useFrameCreation() {
 			const x = position.x - width / 2;
 			const y = position.y - height / 2;
 
-			store.set(nodeCreationStore.createFrame, { x, y, width, height, presetKey });
+			store.set(nodeCreationStore.createFrame, {
+				x: round(x, snapToPixel),
+				y: round(y, snapToPixel),
+				width: round(width, snapToPixel),
+				height: round(height, snapToPixel),
+			});
 			store.set(boardStore.boardModeAtom, 'selection');
 		},
 		[]

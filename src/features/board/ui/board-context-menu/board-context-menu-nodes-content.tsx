@@ -11,6 +11,7 @@ export function BoardContextMenuNodesContent() {
 	const deleteNodes = useSetAtom(nodesStore.deleteSelectedNodes);
 	const copyStyles = useSetAtom(nodesStore.copyStyles);
 	const pasteStyles = useSetAtom(nodesStore.pasteStyles);
+	const mirrorNodes = useSetAtom(nodesStore.mirrorSelectedNodes);
 	const isPasteStylesEnabled = useAtomValue(nodesStore.isPasteStylesEnabled);
 
 	const { nodeRefs } = useBoardContext();
@@ -35,10 +36,18 @@ export function BoardContextMenuNodesContent() {
 				disabled={!isPasteStylesEnabled}
 			/>
 			<BoardContextMenuItem
+				label={t('Reflect horizontally')}
+				onClick={() => mirrorNodes('horizontal', nodeRefs.current)}
+			/>
+			<BoardContextMenuItem
+				label={t('Reflect vertically')}
+				onClick={() => mirrorNodes('vertical', nodeRefs.current)}
+			/>
+			<BoardContextMenuItem
 				label={t('Delete')}
 				shortcuts={BOARD_SHORTCUTS['delete-nodes'].displayKeyshortcuts}
 				onClick={deleteNodes}
-				className='text-red-400'
+				className="text-red-400"
 			/>
 		</React.Fragment>
 	);

@@ -24,7 +24,9 @@ export function isEditableNode(node: MyNode | Konva.Node | null | undefined) {
 	}
 
 	if (isKonvaNode(node)) {
-		return node.hasName(NODE_TYPE.Figure) || node.hasName(NODE_TYPE.Text) || node.hasName(NODE_TYPE.Line);
+		return (
+			node.hasName(NODE_TYPE.Figure) || node.hasName(NODE_TYPE.Text) || node.hasName(NODE_TYPE.Line)
+		);
 	}
 
 	return node.type === 'figure' || node.type === 'text' || node.type === 'line';
@@ -46,8 +48,10 @@ export function isLineNode(node: MyNode) {
 	return 'points' in node;
 }
 
-export function isBoxNode(node: MyNode): node is MyNode & { width: number; height: number } {
-	return 'width' in node && 'height' in node;
+export function isBoxNode(
+	node: MyNode
+): node is MyNode & { width: number; height: number; x: number; y: number } {
+	return 'width' in node && 'height' in node && 'x' in node && 'y' in node;
 }
 
 export function isNodeSupportsScale(

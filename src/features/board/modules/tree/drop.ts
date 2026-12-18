@@ -84,7 +84,8 @@ export function reparent(tree: Tree, ids: readonly string[], newParentId: string
 export function applyPatches<NodeType extends { id: string; parentId: string | null }>(
 	nodes: readonly NodeType[],
 	patches: readonly Patch[],
-	translateNode: (node: NodeType, deltaX: number, deltaY: number) => NodeType
+	translateNode: (node: NodeType, deltaX: number, deltaY: number, snapToPixel: boolean) => NodeType,
+	snapToPixel: boolean
 ): NodeType[] {
 	const patchesById = new Map(patches.map(patch => [patch.id, patch]));
 	const stayingNodes: NodeType[] = [];
@@ -99,7 +100,9 @@ export function applyPatches<NodeType extends { id: string; parentId: string | n
 		}
 
 		const shiftedNode =
-			patch.deltaX || patch.deltaY ? translateNode(node, patch.deltaX, patch.deltaY) : node;
+			patch.deltaX || patch.deltaY
+				? translateNode(node, patch.deltaX, patch.deltaY, snapToPixel)
+				: node;
 
 		if (patch.parentId === undefined) {
 			stayingNodes.push(shiftedNode);
@@ -120,9 +123,12 @@ export function dropNodes<NodeType extends { id: string; parentId: string | null
 	tree: Tree<NodeType>,
 	ids: readonly string[],
 	point: Point,
-	translateNode: (node: NodeType, deltaX: number, deltaY: number) => NodeType
+	translateNode: (node: NodeType, deltaX: number, deltaY: number, snapToPixel: boolean) => NodeType,
+	snanpToPixel: boolean
 ): readonly NodeType[] {
 	const patches = reparent(tree, ids, dropParent(tree, point, ids));
 
-	return patches.length > 0 ? applyPatches(tree.nodes, patches, translateNode) : tree.nodes;
+	return patches.length > 0
+		? applyPatches(tree.nodes, patches, translateNode, snanpToPixel)
+		: tree.nodes;
 }

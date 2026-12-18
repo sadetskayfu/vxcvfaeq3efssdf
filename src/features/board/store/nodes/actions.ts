@@ -2,9 +2,13 @@ import { atom } from 'jotai';
 import { isEqual } from 'lodash';
 import { myBoardsStore } from '@/features/my-boards';
 import { myLocalStorage } from '@/shared/lib/local-storage';
+import { getNodesBounds, isLineNode, mirrorBoxNode, mirrorLineNode } from '../../utils/nodes';
+import { boardStore } from '../board';
 import { historyStore } from '../history';
 import { editableNodeAtom, nodesAtom, nodeTreeAtom, selectedNodeIdsAtom } from './state';
 import type { MyNode } from '../../model/nodes';
+import type { Direction } from '../../types';
+import type Konva from 'konva';
 
 export const selectNodes = atom(
 	null,
@@ -139,84 +143,71 @@ export const deleteSelectedNodes = atom(null, (get, set) => {
 	set(deleteNodes, selectedNodeIds);
 });
 
-// export const setFigureType = atom(null, (get, set, figureType: FigureType) => {
-// 	const nodes = get(nodesAtom);
-// 	const selectedFigureIds = get(getSelectedNodeIdsByType('figure'));
+export const mirrorSelectedNodes = atom(
+	null,
+	(get, set, direction: Direction, nodeRefs: Map<string, Konva.Node>) => {
+		const tree = get(nodeTreeAtom);
+		const selectedNodeIds = get(selectedNodeIdsAtom);
+		const boardSettings = get(boardStore.boardSettingsAtom);
 
-// 	if (selectedFigureIds.size === 0) {
-// 		return;
-// 	}
+		if (selectedNodeIds.size === 0) {
+			return;
+		}
 
-// 	let hasChanged: boolean = false;
+		const nodesBounds = getNodesBounds(selectedNodeIds, nodeRefs, 'stage');
 
-// 	const updatedNodes = nodes.map(node => {
-// 		if (selectedFigureIds.has(node.id) && isFigureNode(node) && node.subType !== figureType) {
-// 			hasChanged = true;
+		const worldAxis =
+			direction === 'horizontal'
+				? (nodesBounds.x + nodesBounds.x + nodesBounds.width) / 2
+				: (nodesBounds.y + nodesBounds.y + nodesBounds.height) / 2;
 
-// 			return { ...node, subType: figureType };
-// 		}
+		let hasChanged = false;
 
-// 		return node;
-// 	});
+		const updatedNodes = tree.nodes.map(node => {
+			if (selectedNodeIds.has(node.id)) {
+				const parentOrigin = tree.originOf(node.id);
 
-// 	if (hasChanged) {
-// 		set(updateNodes, { nodes: updatedNodes, historyDelay: 0 });
-// 	}
-// });
+				const axisInParentSpace =
+					direction === 'horizontal' ? worldAxis - parentOrigin.x : worldAxis - parentOrigin.y;
 
-// type SetNodeStylesParams = {
-// 	[K in NodeType]: { nodeType: K; styles: Partial<NodeStylesMap[K]> };
-// }[NodeType];
+				if (isLineNode(node)) {
+					const mirroredNode = mirrorLineNode(
+						node,
+						direction,
+						axisInParentSpace,
+						boardSettings.snapToPixel
+					);
 
-// export const setNodeStyles = atom(null, (get, set, { nodeType, styles }: SetNodeStylesParams) => {
-// 	const nodes = get(nodesAtom);
-// 	const selectedNodeIds = get(getSelectedNodeIdsByType(nodeType));
-// 	const defaultNodeStyles = get(defaultNodeStylesAtom);
+					if (isEqual(node, mirroredNode)) {
+						return node;
+					}
 
-// 	if (selectedNodeIds.size === 0) {
-// 		return;
-// 	}
+					hasChanged = true;
 
-// 	let hasChanged: boolean = false;
+					return mirroredNode;
+				}
 
-// 	const updatedNodes = nodes.map(node => {
-// 		if (!selectedNodeIds.has(node.id) || node.type !== nodeType) {
-// 			return node;
-// 		}
+				const mirroredNode = mirrorBoxNode(
+					node,
+					direction,
+					axisInParentSpace,
+					boardSettings.snapToPixel
+				);
 
-// 		const newStyles = { ...node.styles, ...styles };
+				if (isEqual(node, mirroredNode)) {
+					return node;
+				}
 
-// 		if (isEqual(node.styles, newStyles)) {
-// 			return node;
-// 		}
+				hasChanged = true;
 
-// 		hasChanged = true;
+				return mirroredNode;
+			}
 
-// 		return { ...node, styles: newStyles } as MyNode;
-// 	});
+			return node;
+		});
 
-// 	if (hasChanged) {
-// 		set(updateNodes, {
-// 			nodes: updatedNodes,
-// 			compareBeforeHistoryPush: true,
-// 		});
-
-// 		if (nodeType !== 'image' && nodeType !== 'drawnLine') {
-// 			const newDefaultNodeStyles: DefaultNodeStyles = {
-// 				...defaultNodeStyles,
-// 				[nodeType]: { ...defaultNodeStyles[nodeType], ...styles },
-// 			};
-
-// 			set(defaultNodeStylesAtom, newDefaultNodeStyles);
-
-// 			const activeBoardId = get(myBoardsStore.activeBoardIdAtom);
-
-// 			if (activeBoardId) {
-// 				myLocalStorage.setItem({
-// 					item: newDefaultNodeStyles,
-// 					key: myLocalStorage.getKey([myLocalStorage.keys.DefaultNodeStyles, activeBoardId]),
-// 				});
-// 			}
-// 		}
-// 	}
-// });
+		if (hasChanged) {
+			set(updateNodes, { nodes: updatedNodes, historyDelay: 0 });
+		}
+	}
+);

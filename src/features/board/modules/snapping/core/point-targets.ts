@@ -1,10 +1,10 @@
-import { SNAP_PX } from './constants';
 import { apply, IDENTITY, round } from './geometry';
 import { worldTransform } from './scene';
 import { Targets } from './targets';
 import type { Point } from './geometry';
 import type { Guide } from './guide';
 import type { Scene } from './scene';
+import { getSnapThreshold } from './get-snap-threshold';
 
 const MAX_POINTS = 20_000;
 const MAX_NODES = 200_000;
@@ -91,7 +91,7 @@ export function snapVertices(
 	const { zoom, objects, pixel, grab, lock = null, step = 1 } = options;
 	const pts = points.slice(0, MAX_MOVING);
 	const found = objects
-		? t.snapPoints(pts, SNAP_PX / Math.max(zoom, 1e-6))
+		? t.snapPoints(pts, getSnapThreshold(zoom))
 		: { dx: null, dy: null };
 	const delta = { x: found.dx ?? 0, y: found.dy ?? 0 };
 

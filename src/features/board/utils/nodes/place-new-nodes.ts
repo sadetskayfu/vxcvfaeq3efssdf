@@ -11,7 +11,7 @@ import type { MyNode } from '../../model/nodes';
  *    у которых внутри него не меньше 80% площади. Узел, уже лежащий в другом контейнере, не отбирается:
  *    у него другой родитель.
  */
-export function placeNewNode(existingNodes: MyNode[], newNodeInWorldCoordinates: MyNode): MyNode[] {
+export function placeNewNode(existingNodes: MyNode[], newNodeInWorldCoordinates: MyNode, snapToPixel: boolean): MyNode[] {
 	const treeBeforeInsert = new Tree<MyNode>(existingNodes, nodeTreeOptions);
 	const worldBox = nodeTreeOptions.getLocalBox(newNodeInWorldCoordinates);
 
@@ -19,7 +19,7 @@ export function placeNewNode(existingNodes: MyNode[], newNodeInWorldCoordinates:
 	const parentOrigin = treeBeforeInsert.contentOrigin(parentId);
 
 	const placedNode: MyNode = {
-		...translateNode(newNodeInWorldCoordinates, -parentOrigin.x, -parentOrigin.y),
+		...translateNode(newNodeInWorldCoordinates, -parentOrigin.x, -parentOrigin.y, snapToPixel),
 		parentId,
 	};
 
@@ -33,6 +33,6 @@ export function placeNewNode(existingNodes: MyNode[], newNodeInWorldCoordinates:
 	const takeOverPatches = takeOverlappedSiblings(treeAfterInsert, placedNode.id);
 
 	return takeOverPatches.length > 0
-		? applyPatches(nodesWithPlacedNode, takeOverPatches, translateNode)
+		? applyPatches(nodesWithPlacedNode, takeOverPatches, translateNode, snapToPixel)
 		: nodesWithPlacedNode;
 }

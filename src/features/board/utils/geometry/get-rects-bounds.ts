@@ -1,7 +1,8 @@
+import { DEFAULT_RECT } from './default-rect';
 import { isFiniteRect } from './is-finite-rect';
 import type { Rect } from '../../types';
 
-export function getRectsBounds(rects: Rect[]): Rect | null {
+export function getRectsBounds(rects: Rect[]): Rect {
 	let minX = Infinity;
 	let minY = Infinity;
 	let maxX = -Infinity;
@@ -10,7 +11,7 @@ export function getRectsBounds(rects: Rect[]): Rect | null {
 
 	rects.forEach(rect => {
 		if (!isFiniteRect(rect)) {
-			return;
+			return DEFAULT_RECT;
 		}
 
 		hasRect = true;
@@ -22,7 +23,7 @@ export function getRectsBounds(rects: Rect[]): Rect | null {
 	});
 
 	if (!hasRect) {
-		return null;
+		return DEFAULT_RECT;
 	}
 
 	return {

@@ -5,10 +5,10 @@ import { myBoardsStore } from '@/features/my-boards';
 import { myLocalStorage } from '@/shared/lib/local-storage';
 import { INITIAL_TEXT } from '@/shared/ui/editable';
 import { placeNewNode } from '../../utils/nodes';
+import { boardStore } from '../board';
 import { drawingPresetsStore } from '../drawing-presets';
 import { nodesStore } from '../nodes';
 import { nodeCounterAtom } from './state';
-import type { FramePresetKey } from '../../model/frame-presets';
 import type {
 	DrawnLineNode,
 	FigureNode,
@@ -52,13 +52,10 @@ export const increaseNodeCounter = atom(null, (_, set, nodeType: NodeType) => {
 
 export const createFrame = atom(
 	null,
-	(
-		get,
-		set,
-		params: { x: number; y: number; width: number; height: number; presetKey: FramePresetKey }
-	) => {
+	(get, set, params: { x: number; y: number; width: number; height: number }) => {
 		const nodeCounter = get(nodeCounterAtom);
 		const defaultStyles = get(nodesStore.defaultNodeStylesAtom).frame;
+		const { snapToPixel } = get(boardStore.boardSettingsAtom);
 
 		const frame: FrameNode = {
 			id: v4(),
@@ -72,7 +69,7 @@ export const createFrame = atom(
 		};
 
 		set(nodesStore.updateNodes, {
-			nodes: previousNodes => placeNewNode(previousNodes, frame),
+			nodes: previousNodes => placeNewNode(previousNodes, frame, snapToPixel),
 			historyDelay: 0,
 		});
 		set(increaseNodeCounter, 'frame');
@@ -93,6 +90,7 @@ export const createImage = atom(
 			src: string | null;
 		}
 	) => {
+		const { snapToPixel } = get(boardStore.boardSettingsAtom);
 		const nodeCounter = get(nodeCounterAtom);
 		const defaultStyles = get(nodesStore.defaultNodeStylesAtom).image;
 		const id = v4();
@@ -112,7 +110,7 @@ export const createImage = atom(
 		};
 
 		set(nodesStore.updateNodes, {
-			nodes: previousNodes => [...previousNodes, image],
+			nodes: previousNodes => placeNewNode(previousNodes, image, snapToPixel),
 			historyDelay: 0,
 		});
 		set(nodesStore.selectNodes, new Set([id]), 'replace');
@@ -127,6 +125,7 @@ export const createFigure = atom(
 		set,
 		params: { x: number; y: number; width: number; height: number; subType: FigureType }
 	) => {
+		const { snapToPixel } = get(boardStore.boardSettingsAtom);
 		const defaultStyles = get(nodesStore.defaultNodeStylesAtom).figure;
 		const nodeCounter = get(nodeCounterAtom);
 		const id = v4();
@@ -147,7 +146,7 @@ export const createFigure = atom(
 		};
 
 		set(nodesStore.updateNodes, {
-			nodes: previousNodes => placeNewNode(previousNodes, figure),
+			nodes: previousNodes => placeNewNode(previousNodes, figure, snapToPixel),
 			historyDelay: 0,
 		});
 		set(nodesStore.selectNodes, new Set([id]), 'replace');
@@ -156,6 +155,7 @@ export const createFigure = atom(
 );
 
 export const createLine = atom(null, (get, set, points: Point[]) => {
+	const { snapToPixel } = get(boardStore.boardSettingsAtom);
 	const defaultStyles = get(nodesStore.defaultNodeStylesAtom).line;
 	const nodeCounter = get(nodeCounterAtom);
 	const id = v4();
@@ -172,7 +172,7 @@ export const createLine = atom(null, (get, set, points: Point[]) => {
 	};
 
 	set(nodesStore.updateNodes, {
-		nodes: previousNodes => placeNewNode(previousNodes, line),
+		nodes: previousNodes => placeNewNode(previousNodes, line, snapToPixel),
 		historyDelay: 0,
 	});
 	set(nodesStore.selectNodes, new Set([id]), 'replace');
@@ -182,6 +182,7 @@ export const createLine = atom(null, (get, set, points: Point[]) => {
 export const createText = atom(
 	null,
 	(get, set, params: { x: number; y: number; width: number }) => {
+		const { snapToPixel } = get(boardStore.boardSettingsAtom);
 		const defaultStyles = get(nodesStore.defaultNodeStylesAtom).text;
 		const nodeCounter = get(nodeCounterAtom);
 		const id = v4();
@@ -201,7 +202,7 @@ export const createText = atom(
 		};
 
 		set(nodesStore.updateNodes, {
-			nodes: previousNodes => placeNewNode(previousNodes, text),
+			nodes: previousNodes => placeNewNode(previousNodes, text, snapToPixel),
 			historyDelay: 0,
 		});
 		set(nodesStore.selectedNodeIdsAtom, new Set([id]));
@@ -210,6 +211,7 @@ export const createText = atom(
 );
 
 export const createDrawnLine = atom(null, (get, set, points: Point[]) => {
+	const { snapToPixel } = get(boardStore.boardSettingsAtom);
 	const nodeCounter = get(nodeCounterAtom);
 	const preset = get(drawingPresetsStore.getActiveDrawingPreset);
 	const id = v4();
@@ -231,7 +233,7 @@ export const createDrawnLine = atom(null, (get, set, points: Point[]) => {
 	};
 
 	set(nodesStore.updateNodes, {
-		nodes: previousNodes => placeNewNode(previousNodes, drawnLine),
+		nodes: previousNodes => placeNewNode(previousNodes, drawnLine, snapToPixel),
 		historyDelay: 0,
 	});
 });

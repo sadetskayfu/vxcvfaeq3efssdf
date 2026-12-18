@@ -6,8 +6,8 @@ import { useBoardHandlersContext } from '../../board-handlers-context';
 import { constrainTo45 } from '../../modules/snapping';
 import { boardStore } from '../../store/board';
 import { nodeCreationStore } from '../../store/node-creation';
+import { roundPoint } from '../../utils/geometry';
 import { hasMinDragDistance } from '../../utils/geometry/has-min-drag-distance';
-import { applyMinDistanceBetweenPoints, roundPoint } from '../../utils/geometry/points';
 import type { Point } from '../../types';
 import type Konva from 'konva';
 
@@ -85,16 +85,23 @@ export function useLineCreation() {
 
 	const handlePointerUp = useStableCallback(() => {
 		const creationRect = store.get(nodeCreationStore.creationRectAtom);
+		const { snapToPixel } = store.get(boardStore.boardSettingsAtom);
 
 		if (!isCreating || !creationRect) {
 			return;
 		}
 
-		const startPoint = roundPoint(invertPointToStage({ x: creationRect.x1, y: creationRect.y1 }));
-		const endPoint = roundPoint(invertPointToStage({ x: creationRect.x2, y: creationRect.y2 }));
+		const startPoint = roundPoint(
+			invertPointToStage({ x: creationRect.x1, y: creationRect.y1 }),
+			snapToPixel
+		);
+		const endPoint = roundPoint(
+			invertPointToStage({ x: creationRect.x2, y: creationRect.y2 }),
+			snapToPixel
+		);
 
 		snappingController.point.end();
-		createLine(applyMinDistanceBetweenPoints(startPoint, endPoint));
+		createLine([startPoint, endPoint]);
 		setIsCreating(false);
 		setIsLineCreatingFromRect(false);
 		setCreationRect(null);

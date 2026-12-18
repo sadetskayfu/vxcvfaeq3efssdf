@@ -26,3 +26,5 @@ export type Rect2 = {
 	y1: number;
 	y2: number;
 };
+
+export type Direction = 'horizontal' | 'vertical';
