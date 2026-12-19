@@ -2,7 +2,13 @@ import { atom } from 'jotai';
 import { isEqual } from 'lodash';
 import { myBoardsStore } from '@/features/my-boards';
 import { myLocalStorage } from '@/shared/lib/local-storage';
-import { getNodesBounds, isLineNode, mirrorBoxNode, mirrorLineNode } from '../../utils/nodes';
+import {
+	getNodesBounds,
+	isLineNode,
+	mirrorBoxNode,
+	mirrorDrawnLineNode,
+	mirrorLineNode,
+} from '../../utils/nodes';
 import { boardStore } from '../board';
 import { historyStore } from '../history';
 import { editableNodeAtom, nodesAtom, nodeTreeAtom, selectedNodeIdsAtom } from './state';
@@ -169,6 +175,23 @@ export const mirrorSelectedNodes = atom(
 
 				const axisInParentSpace =
 					direction === 'horizontal' ? worldAxis - parentOrigin.x : worldAxis - parentOrigin.y;
+
+				if (node.type === 'drawnLine') {
+					const mirroredNode = mirrorDrawnLineNode(
+						node,
+						direction,
+						axisInParentSpace,
+						boardSettings.snapToPixel
+					);
+
+					if (isEqual(node, mirroredNode)) {
+						return node;
+					}
+
+					hasChanged = true;
+
+					return mirroredNode;
+				}
 
 				if (isLineNode(node)) {
 					const mirroredNode = mirrorLineNode(

@@ -8,6 +8,7 @@ import { TooltipGroup } from '@/shared/ui/tooltip';
 import { FloatingPanel } from '../../floating-panel';
 import { BoardToolbarHistoryButtons } from '../shared/board-toolbar-history-buttons';
 import { BoardToolbarToggleButton } from '../shared/board-toolbar-toggle-button';
+import { DesktopBoardToolbarDrawingPopover } from './desktop-board-toolbar-drawing-popover';
 import { DesktopBoardToolbarFiguresPopover } from './desktop-board-toolbar-figures-popover';
 import { DesktopBoardToolbarFramesPopover } from './desktop-board-toolbar-frames-popover';
 
@@ -50,6 +51,7 @@ export function DesktopBoardToolbar() {
 					>
 						<Icon.MoveUpRight />
 					</BoardToolbarToggleButton>
+					<DesktopBoardToolbarDrawingPopover anchorRef={toolbarRef} />
 					<DesktopBoardToolbarFramesPopover anchorRef={toolbarRef} />
 				</TooltipGroup>
 			</FloatingPanel>

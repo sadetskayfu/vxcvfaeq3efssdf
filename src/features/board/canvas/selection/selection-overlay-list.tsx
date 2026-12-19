@@ -5,7 +5,7 @@ import { TOKENS } from '@/shared/tokens';
 import { useBoardContext } from '../../board-context';
 import { nodesStore } from '../../store/nodes';
 import { selectionStore } from '../../store/selection';
-import { getLineTension, isNodeSupportsRotation } from '../../utils/nodes';
+import { getDrawnLineLocalBounds, getLineTension, isNodeSupportsRotation } from '../../utils/nodes';
 import { SelectionBoxOverlay } from './selection-box-overlay';
 import { SelectionLineOverlay } from './selection-line-overlay';
 
@@ -49,6 +49,31 @@ export const SelectionOverlayList = React.memo(function SelectionOverlayList() {
 								setRef={setNodeSelectionOverlayRef}
 							/>
 						);
+					case 'drawnLine': {
+						// Рамка того же вида, что у фигур. Трансформ — как у группы штриха (габарит точек
+						// сдвинут через offset), поэтому во время трансформа ей достаточно скопировать
+						// масштаб, поворот и позицию узла.
+						const bounds = getDrawnLineLocalBounds(node);
+
+						return (
+							<SelectionBoxOverlay
+								key={node.id}
+								id={node.id}
+								x={node.x + offset.x}
+								y={node.y + offset.y}
+								width={bounds.width}
+								height={bounds.height}
+								offsetX={-bounds.x}
+								offsetY={-bounds.y}
+								rotation={node.rotation}
+								scaleX={node.scaleX}
+								scaleY={node.scaleY}
+								strokeColor={strokeColor}
+								strokeWidth={TOKENS.StrokeWidth.Base}
+								setRef={setNodeSelectionOverlayRef}
+							/>
+						);
+					}
 					case 'line':
 						return (
 							<SelectionLineOverlay

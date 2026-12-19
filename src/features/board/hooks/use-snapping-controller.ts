@@ -5,7 +5,13 @@ import { boardStore } from '../store/board';
 import { nodesStore } from '../store/nodes';
 import { stageStore } from '../store/stage';
 import { isRectsIntersect } from '../utils/geometry';
-import { getNodeRect, isContainerNode, isLineNode, isNodeSupportsRotation } from '../utils/nodes';
+import {
+	getDrawnLineBox,
+	getNodeRect,
+	isContainerNode,
+	isLineNode,
+	isNodeSupportsRotation,
+} from '../utils/nodes';
 
 export function useSnappingController() {
 	const store = useStore();
@@ -26,6 +32,17 @@ export function useSnappingController() {
 							id: node.id,
 							parentId: node.parentId,
 							points: node.points,
+							visible: !node.hidden && nodeInViewport,
+						});
+					}
+
+					if (node.type === 'drawnLine') {
+						// штрих трансформируется как фигура: снаппинг по его повёрнутому габариту
+						return boxNode({
+							id: node.id,
+							parentId: node.parentId,
+							type: 'layer',
+							...getDrawnLineBox(node),
 							visible: !node.hidden && nodeInViewport,
 						});
 					}

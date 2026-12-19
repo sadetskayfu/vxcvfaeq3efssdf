@@ -3,6 +3,7 @@ import { useTranslation } from '@/shared/lib/translation';
 import { useBoardContext } from './board-context';
 import { BoardHandlersContext } from './board-handlers-context';
 import { MainStage, UnzoomedStage } from './canvas';
+import { useDrawingHotkeys } from './canvas/drawing';
 import { useFigureDrop } from './canvas/nodes';
 import { useBoardCursor } from './hooks/use-board-cursor';
 import { useSnappingController } from './hooks/use-snapping-controller';
@@ -15,6 +16,7 @@ export const Board = React.memo(function Board() {
 	const { t } = useTranslation();
 
 	useBoardCursor();
+	useDrawingHotkeys();
 	useStageSize();
 	const { handleFigureDrop } = useFigureDrop();
 

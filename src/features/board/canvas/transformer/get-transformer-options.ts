@@ -3,6 +3,7 @@ import { MIN_BOX_NODE_SIZE } from '../../constants';
 import { getRect, getRectsBounds, isAxisAlignedAngle, normalizeAngle } from '../../utils/geometry';
 import { getPointsBounds } from '../../utils/geometry/points';
 import {
+	getDrawnLineBox,
 	getLineTension,
 	isContainerNode,
 	isLineNode,
@@ -42,9 +43,12 @@ export function getTransformerOptions(nodes: MyNode[], zoom: number): Transforme
 	}
 
 	for (const node of nodes) {
-		const nodeRect = isLineNode(node)
-			? getPointsBounds(node.points, getLineTension(node))
-			: getRect({ ...node, rotation: isNodeSupportsRotation(node) ? node.rotation : 0 });
+		const nodeRect =
+			node.type === 'drawnLine'
+				? getRect(getDrawnLineBox(node))
+				: isLineNode(node)
+					? getPointsBounds(node.points, getLineTension(node))
+					: getRect({ ...node, rotation: isNodeSupportsRotation(node) ? node.rotation : 0 });
 
 		nodeRects.push(nodeRect);
 

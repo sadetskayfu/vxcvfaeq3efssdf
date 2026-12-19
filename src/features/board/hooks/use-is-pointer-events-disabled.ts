@@ -1,4 +1,5 @@
 import { useAtomValue } from 'jotai';
+import { drawingStore } from '../store/drawing';
 import { nodeCreationStore } from '../store/node-creation';
 import { nodesStore } from '../store/nodes';
 import { selectionStore } from '../store/selection';
@@ -12,6 +13,8 @@ export function useIsPointerEventsDisabled() {
 	const isNodeCreatingFromRect = useAtomValue(nodeCreationStore.isNodeCreatingFromRect);
 	const isStageDragging = useAtomValue(stageStore.isStageDraggingAtom);
 	const isLinePointDragging = useAtomValue(nodesStore.isLinePointDragging);
+	const isDrawing = useAtomValue(drawingStore.isDrawingAtom);
+	const isErasing = useAtomValue(drawingStore.isErasingAtom);
 
 	return (
 		isNodesDragging ||
@@ -19,6 +22,8 @@ export function useIsPointerEventsDisabled() {
 		isNodeCreatingFromRect ||
 		isSelecting ||
 		isStageDragging ||
-		isLinePointDragging
+		isLinePointDragging ||
+		isDrawing ||
+		isErasing
 	);
 }

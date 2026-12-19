@@ -1,5 +1,5 @@
 import { NODE_TYPE } from '../../model/nodes';
-import type { MyNode } from '../../model/nodes';
+import type { DrawnLineNode, MyNode } from '../../model/nodes';
 import type Konva from 'konva';
 
 function isKonvaNode(node: unknown): node is Konva.Node {
@@ -44,8 +44,15 @@ export function isNodeSupportsRotation(node: MyNode) {
 	return 'rotation' in node;
 }
 
-export function isLineNode(node: MyNode) {
-	return 'points' in node;
+/**
+ * Линия с редактируемыми точками в координатах родителя (`line`, `connectionLine`).
+ * Штрих от руки (`drawnLine`) сюда не входит: у него свои x/y/поворот/масштаб, и он трансформируется
+ * как обычная фигура.
+ */
+export function isLineNode(
+	node: MyNode
+): node is Exclude<Extract<MyNode, { points: unknown }>, DrawnLineNode> {
+	return 'points' in node && node.type !== 'drawnLine';
 }
 
 export function isBoxNode(

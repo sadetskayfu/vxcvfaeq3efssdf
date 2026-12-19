@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useAtomValue } from 'jotai';
 import { nodesStore } from '../../store/nodes';
+import { DrawnLine } from './drawn-line';
 import { Figure } from './figures';
 import { Frame } from './frame';
 import { Line } from './line';
@@ -34,6 +35,9 @@ export const NodeRenderer = React.memo(function NodeRenderer({
 
 		case 'line':
 			return <Line id={id} {...otherProps} />;
+
+		case 'drawnLine':
+			return <DrawnLine id={id} {...otherProps} />;
 
 		default:
 			return null;

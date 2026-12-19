@@ -1,6 +1,6 @@
 import { MinimapRecord } from '../../modules/minimap';
 import { flattenCurve } from '../../utils/geometry/points';
-import { getLineTension } from '../../utils/nodes';
+import { getLineTension, transformDrawnLinePoint } from '../../utils/nodes';
 import type { MyNode } from '../../model/nodes';
 import type { Point, Tree } from '../../modules/tree';
 
@@ -56,6 +56,18 @@ export function encodeMinimapNodes(
 		const origin = tree.originOf(node.id);
 
 		switch (node.type) {
+			case 'drawnLine': {
+				// точки штриха — в его собственной системе (x/y/поворот/масштаб узла)
+				pushPath(
+					node.points.map(point => {
+						const parentPoint = transformDrawnLinePoint(node, point);
+
+						return { x: parentPoint.x + origin.x, y: parentPoint.y + origin.y };
+					})
+				);
+				break;
+			}
+
 			case 'line':
 			case 'connectionLine': {
 				// точки линии — в координатах родителя
@@ -63,26 +75,6 @@ export function encodeMinimapNodes(
 				const points = tension === 0 ? node.points : flattenCurve(node.points, tension, CURVE_STEPS);
 
 				pushPath(points.map(point => ({ x: point.x + origin.x, y: point.y + origin.y })));
-				break;
-			}
-
-			case 'drawnLine': {
-				// Konva.Line: масштаб, затем поворот вокруг (x, y), затем сдвиг на (x, y)
-				const angle = node.rotation * DEG_TO_RAD;
-				const cos = Math.cos(angle);
-				const sin = Math.sin(angle);
-
-				pushPath(
-					node.points.map(point => {
-						const scaledX = point.x * node.scaleX;
-						const scaledY = point.y * node.scaleY;
-
-						return {
-							x: origin.x + node.x + scaledX * cos - scaledY * sin,
-							y: origin.y + node.y + scaledX * sin + scaledY * cos,
-						};
-					})
-				);
 				break;
 			}
 

@@ -10,7 +10,7 @@ import { useCursorSvgDataUrls } from './use-cursor-svg-data-urls';
 
 export function useBoardCursor() {
 	const boardMode = useAtomValue(boardStore.boardModeAtom);
-	const drawingMode = useAtomValue(drawingStore.drawingModeAtom);
+	const drawingTool = useAtomValue(drawingStore.drawingToolAtom);
 	const isStageDragging = useAtomValue(stageStore.isStageDraggingAtom);
 
 	const { theme } = useTheme();
@@ -35,12 +35,9 @@ export function useBoardCursor() {
 				container.style.cursor = `url(${cursorDataUrls['hand-grab']}) 12 12, auto`;
 			} else if (boardMode === 'idle') {
 				container.style.cursor = `url(${cursorDataUrls.hand}) 12 12, auto`;
-			} else if (boardMode === 'drawing' && drawingMode === 'pen') {
+			} else if (boardMode === 'drawing' && drawingTool === 'pen') {
 				container.style.cursor = `url(${cursorDataUrls.pen}) 2 30, auto`;
-			} else if (
-				boardMode === 'drawing' &&
-				(drawingMode === 'eraser' || drawingMode === 'precision-eraser')
-			) {
+			} else if (boardMode === 'drawing' && drawingTool === 'eraser') {
 				container.style.cursor = `url(${cursorDataUrls.eraser}) 2 30, auto`;
 			} else if (boardMode === 'frame-creation') {
 				container.style.cursor = `url(${cursorDataUrls.frame}) 12 12, auto`;
@@ -56,5 +53,5 @@ export function useBoardCursor() {
 		return () => {
 			container.style.cursor = '';
 		};
-	}, [boardMode, drawingMode, isStageDragging, cursorDataUrls]);
+	}, [boardMode, drawingTool, isStageDragging, cursorDataUrls]);
 }

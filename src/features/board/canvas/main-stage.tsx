@@ -7,6 +7,7 @@ import { boardStore } from '../store/board';
 import { boardModeAtom } from '../store/board/state';
 import { nodesStore } from '../store/nodes';
 import { stageStore } from '../store/stage';
+import { DrawingPreview, EraserTrail, useEraser, usePen } from './drawing';
 import { DropHighlight } from './drop-highlight';
 import { Grid } from './grid';
 import { LinePointsEditor } from './line-points-editor';
@@ -31,6 +32,8 @@ export function MainStage() {
 	const { handleLineCreationPointerDown } = useLineCreation();
 	const { handleFrameCreationPointerClick } = useFrameCreation();
 	const { handleSelectionRectPointerDown } = useSelectionRect();
+	const { handlePenPointerDown, penPreview } = usePen();
+	const { handleEraserPointerDown, eraserTrail } = useEraser();
 
 	const { theme } = useTheme()
 
@@ -51,6 +54,8 @@ export function MainStage() {
 				handleFigureCreationPointerDown(event);
 				handleLineCreationPointerDown(event);
 				handleFrameCreationPointerClick(event);
+				handlePenPointerDown(event);
+				handleEraserPointerDown(event);
 
 				if (
 					event.evt.button === 0 &&
@@ -85,6 +90,8 @@ export function MainStage() {
 				<TransformerSizeBadge />
 				<TransformerRotationBadge />
 				<LinePointsEditor />
+				<DrawingPreview preview={penPreview} />
+				<EraserTrail trail={eraserTrail} />
 				<SnapGuides
 					store={snappingController.guideStore}
 					scale={zoom}

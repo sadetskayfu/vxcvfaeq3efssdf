@@ -10,3 +10,5 @@ export * from './get-konva-line';
 export * from './mirror-box-node';
 export * from './mirror-line-node';
 export * from './get-nodes-bounds';
+export * from './drawn-line-transform';
+export * from './drawn-line-geometry';

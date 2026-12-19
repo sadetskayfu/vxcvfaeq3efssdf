@@ -249,6 +249,30 @@ export function useTransformerTransform() {
 				};
 			}
 
+			if (node.type === 'drawnLine') {
+				// Штрих масштабируется как обычная фигура: трансформ группы Konva сохраняется как есть,
+				// точки не пересчитываются (толщина штриха растёт вместе с ним).
+				const newRotation = round(normalizeAngle(rotation), snapToPixel);
+
+				nodeRef.rotation(newRotation);
+				overlayRef?.setAttrs({ scaleX, scaleY, rotation: newRotation });
+				overlayRef?.absolutePosition(nodeRef.absolutePosition());
+
+				if (
+					node.x === x &&
+					node.y === y &&
+					node.rotation === newRotation &&
+					node.scaleX === scaleX &&
+					node.scaleY === scaleY
+				) {
+					return node;
+				}
+
+				hasChanged = true;
+
+				return { ...node, x, y, rotation: newRotation, scaleX, scaleY };
+			}
+
 			if (isLineNode(node)) {
 				const transform = nodeRef.getTransform();
 				const newPoints = node.points.map(point => roundPoint(transform.point(point), snapToPixel));

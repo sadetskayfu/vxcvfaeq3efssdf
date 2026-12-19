@@ -10,6 +10,10 @@ export const SelectionBoxOverlay = React.memo(function SelectionBoxOverlay({
 	width,
 	height,
 	rotation,
+	scaleX = 1,
+	scaleY = 1,
+	offsetX = 0,
+	offsetY = 0,
 	strokeColor,
 	strokeWidth,
 }: {
@@ -19,6 +23,11 @@ export const SelectionBoxOverlay = React.memo(function SelectionBoxOverlay({
 	width: number;
 	height: number;
 	rotation: number;
+	/** Масштаб и смещение — у узлов, которые хранят трансформ, а не размеры (штрих от руки). */
+	scaleX?: number;
+	scaleY?: number;
+	offsetX?: number;
+	offsetY?: number;
 	strokeColor: string;
 	strokeWidth: number;
 	setRef: (nodeId: string, node: Konva.Node | null) => void;
@@ -31,6 +40,10 @@ export const SelectionBoxOverlay = React.memo(function SelectionBoxOverlay({
 			width={width}
 			height={height}
 			rotation={rotation}
+			scaleX={scaleX}
+			scaleY={scaleY}
+			offsetX={offsetX}
+			offsetY={offsetY}
 			strokeWidth={strokeWidth}
 			stroke={strokeColor}
 			strokeScaleEnabled={false}

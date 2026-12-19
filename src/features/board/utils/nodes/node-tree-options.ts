@@ -1,5 +1,6 @@
 import { getRect, isLineIntersectsRect, isRectsIntersect } from '../geometry';
 import { flattenCurve, getPointsBounds } from '../geometry/points';
+import { getDrawnLineBox, getDrawnLineParentPoints } from './drawn-line-transform';
 import { getLineTension } from './get-line-tension';
 import { isContainerNode, isLineNode, isNodeSupportsRotation } from './is-node';
 import type { MyNode } from '../../model/nodes';
@@ -22,6 +23,10 @@ function transformBoxToRect(box: Box): Rect {
 export const nodeTreeOptions: TreeOptions<MyNode> = {
 	getKind: node => (isContainerNode(node) ? 'section' : 'leaf'),
 	getLocalBox: node => {
+		if (node.type === 'drawnLine') {
+			return transformRectToBox(getRect(getDrawnLineBox(node)));
+		}
+
 		if (isLineNode(node)) {
 			return transformRectToBox(getPointsBounds(node.points, getLineTension(node)));
 		}
@@ -37,6 +42,18 @@ export const nodeTreeOptions: TreeOptions<MyNode> = {
 		);
 	},
 	intersectsLocalBox: (node, localBox, nodeLocalBox) => {
+		if (node.type === 'drawnLine') {
+			const points = getDrawnLineParentPoints(node);
+
+			// точка (штрих без движения) — по габариту
+			return points.length < 2
+				? isRectsIntersect(transformBoxToRect(localBox), transformBoxToRect(nodeLocalBox))
+				: isLineIntersectsRect(
+						points.flatMap(point => [point.x, point.y]),
+						transformBoxToRect(localBox)
+					);
+		}
+
 		if (isLineNode(node)) {
 			const tension = getLineTension(node);
 			const points = tension === 0 ? node.points : flattenCurve(node.points, tension, 24);

@@ -1,11 +1,17 @@
 import { atom } from 'jotai';
 
-export const drawingModeAtom = atom<'pen' | 'eraser' | 'precision-eraser'>('pen');
+export type DrawingTool = 'pen' | 'eraser';
 
+/** Какой инструмент работает в режиме доски `drawing`. */
+export const drawingToolAtom = atom<DrawingTool>('pen');
+
+/**
+ * Режим ластика: `false` — стирает любые узлы (фреймы и секции — только если след задел их рамку),
+ * `true` — только нарисованные от руки (`drawnLine`).
+ */
+export const eraseOnlyDrawnAtom = atom<boolean>(false);
+
+/** Идёт штрих ручкой. */
 export const isDrawingAtom = atom<boolean>(false);
-export const drawingPointsAtom = atom<number[]>([]);
-
+/** Идёт жест ластика. */
 export const isErasingAtom = atom<boolean>(false);
-export const isPrecisionErasingAtom = atom<boolean>(false);
-export const eraserSizeAtom = atom<number>(5);
-export const eraserTrailPointsAtom = atom<{ x: number; y: number; time: number }[]>([]);

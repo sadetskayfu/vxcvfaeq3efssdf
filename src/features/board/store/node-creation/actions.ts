@@ -210,30 +210,66 @@ export const createText = atom(
 	}
 );
 
-export const createDrawnLine = atom(null, (get, set, points: Point[]) => {
-	const { snapToPixel } = get(boardStore.boardSettingsAtom);
-	const nodeCounter = get(nodeCounterAtom);
-	const preset = get(drawingPresetsStore.getActiveDrawingPreset);
-	const id = v4();
+/**
+ * Новый штрих ручки из сырых точек указателя в МИРОВЫХ координатах (`pressure` — давление пера или
+ * `null` у мыши). Стиль — из активного пресета. Замыкающая точка не добавляется: замкнутость —
+ * стиль (`closed`), её дорисовывает рендер.
+ * Узел встаёт в левый верхний угол габарита, точки хранятся относительно него.
+ * Выделение не меняется: штрихи рисуют один за другим.
+ */
+export const createDrawnLine = atom(
+	null,
+	(get, set, rawPoints: readonly (Point & { pressure: number | null })[]) => {
+		if (rawPoints.length === 0) {
+			return;
+		}
 
-	const drawnLine: DrawnLineNode = {
-		id: id,
-		parentId: null,
-		type: 'drawnLine',
-		name: `Drawn line ${nodeCounter.drawnLine}`,
-		hidden: false,
-		locked: false,
-		x: 0,
-		y: 0,
-		scaleX: 1,
-		scaleY: 1,
-		rotation: 0,
-		points: points,
-		styles: { ...preset },
-	};
+		const nodeCounter = get(nodeCounterAtom);
+		const preset = get(drawingPresetsStore.getActiveDrawingPreset);
 
-	set(nodesStore.updateNodes, {
-		nodes: previousNodes => placeNewNode(previousNodes, drawnLine, snapToPixel),
-		historyDelay: 0,
-	});
-});
+		const points = rawPoints;
+
+		const hasPenPressure = points.some(point => point.pressure !== null);
+		const pressure = !preset.pressure ? 'constant' : hasPenPressure ? 'pen' : 'simulated';
+
+		let originX = Infinity;
+		let originY = Infinity;
+
+		points.forEach(point => {
+			originX = Math.min(originX, point.x);
+			originY = Math.min(originY, point.y);
+		});
+
+		const drawnLine: DrawnLineNode = {
+			id: v4(),
+			parentId: null,
+			type: 'drawnLine',
+			name: `Drawn line ${nodeCounter.drawnLine}`,
+			hidden: false,
+			locked: false,
+			x: originX,
+			y: originY,
+			rotation: 0,
+			scaleX: 1,
+			scaleY: 1,
+			points: points.map(point => ({ x: point.x - originX, y: point.y - originY })),
+			pressure,
+			pressures: pressure === 'pen' ? points.map(point => point.pressure ?? 0.5) : [],
+			styles: {
+				fillColor: preset.fillColor,
+				strokeColor: preset.strokeColor,
+				strokeSize: preset.strokeSize,
+				strokeWidth: preset.strokeWidth,
+				closed: preset.closed,
+				opacity: preset.opacity,
+			},
+		};
+
+		set(nodesStore.updateNodes, {
+			// без округления до пикселя: оно бы сдвинуло штрих относительно того, где его нарисовали
+			nodes: previousNodes => placeNewNode(previousNodes, drawnLine, false),
+			historyDelay: 0,
+		});
+		set(increaseNodeCounter, 'drawnLine');
+	}
+);

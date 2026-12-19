@@ -21,5 +21,5 @@ export type BoardMode =
 	| 'frame-creation'
 	| 'drawing';
 
-export type BoardToolbarPopoverType = 'figures' | 'frames';
+export type BoardToolbarPopoverType = 'figures' | 'frames' | 'drawing';
 export type BoardContextMenuContentType = 'board' | 'nodes';
