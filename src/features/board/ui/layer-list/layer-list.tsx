@@ -9,6 +9,7 @@ import { useElementRefs } from '@/shared/hooks/use-element-refs';
 import { useLayersDrag } from '../../hooks/use-layers-drag';
 import { cn } from 'tailwind-variants';
 import { DropIndicator } from './drop-indicator';
+import { LayerDragBadge } from './layer-drag-badge';
 
 export function LayerList() {
 	const rows = useAtomValue(layersStore.layerRowsAtom);
@@ -17,7 +18,10 @@ export function LayerList() {
 
 	const { t } = useTranslation();
 	const { elementRefs, setElementRef } = useElementRefs<HTMLDivElement>();
-	const { handlePointerDown } = useLayersDrag({ layerRowRefs: elementRefs });
+	const { handlePointerDown } = useLayersDrag({
+		layerRowRefs: elementRefs,
+		scrollContainer: viewportEl,
+	});
 
 	return (
 		<ScrollArea.Root
@@ -47,6 +51,7 @@ export function LayerList() {
 			</ScrollArea.Viewport>
 			<ScrollArea.Scrollbar />
 			<DropIndicator rowRefs={elementRefs} />
+			<LayerDragBadge />
 		</ScrollArea.Root>
 	);
 }

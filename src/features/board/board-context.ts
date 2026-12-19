@@ -20,6 +20,8 @@ export type BoardContext = {
 	zoomOut: () => void;
 	zoomReset: () => void;
 	handleStageDragPointerDown: (event: Konva.KonvaEventObject<PointerEvent>) => void;
+	/** Остановить инерцию холста после панорамы (например, когда камеру двигает мини-карта). */
+	stopStageDragAnimate: () => void;
 };
 
 export const BoardContext = React.createContext<BoardContext | undefined>(undefined);

@@ -14,7 +14,6 @@ export function FloatingPanel({
 	return (
 		<div
 			ref={containerRef}
-			role="presentation"
 			className={cn(
 				'pointer-events-auto w-fit rounded-lg bg-white p-3 shadow-xl shadow-neutral-300 dark:bg-neutral-800 dark:shadow-neutral-950'
 			)}

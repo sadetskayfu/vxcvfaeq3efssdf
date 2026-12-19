@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useAutoScroll } from '@/shared/hooks/use-auto-scroll';
 import { useDrag } from '@/shared/hooks/use-drag';
 import { useStableCallback } from '@/shared/hooks/use-stable-callback';
 import { useStore } from 'jotai';
@@ -24,32 +25,56 @@ function getDropPosition(offset: number, container: boolean): layersStore.DropPo
 
 export function useLayersDrag({
 	layerRowRefs,
+	scrollContainer,
 }: {
 	layerRowRefs: React.RefObject<Map<string, HTMLDivElement>>;
+	/** Прокручиваемый viewport списка: за его пределами строки не принимают drop, а список прокручивается. */
+	scrollContainer: HTMLElement | null;
 }) {
 	const store = useStore();
 	const disabledIdsRef = React.useRef<Set<string>>(null);
 
-	const onStart = React.useCallback(() => {
+	const autoScroll = useAutoScroll(() => scrollContainer);
+
+	const resetDrag = () => {
+		autoScroll.stop();
+		disabledIdsRef.current = null;
+		store.set(layersStore.isLayerRowsDraggingAtom, false);
+		store.set(layersStore.clearDraggedLayerRowIds);
+		store.set(layersStore.dropTargetAtom, null);
+		store.set(layersStore.layerRowsDragPointerAtom, null);
+	};
+
+	const onStart = useStableCallback((event: useDrag.DragEvent) => {
 		store.set(layersStore.isLayerRowsDraggingAtom, true);
-	}, []);
+		store.set(layersStore.layerRowsDragPointerAtom, { x: event.clientX, y: event.clientY });
+	});
 
-	const onCancel = React.useCallback(() => {
-		disabledIdsRef.current = null;
-		store.set(layersStore.isLayerRowsDraggingAtom, false);
-		store.set(layersStore.clearDraggedLayerRowIds);
-		store.set(layersStore.dropTargetAtom, null);
-	}, [])
+	const onCancel = useStableCallback(() => {
+		resetDrag();
+	});
 
-	const onFinish = React.useCallback(() => {
-		disabledIdsRef.current = null;
+	const onFinish = useStableCallback(() => {
 		store.set(layersStore.moveNodesInLayers);
-		store.set(layersStore.isLayerRowsDraggingAtom, false);
-		store.set(layersStore.clearDraggedLayerRowIds);
-		store.set(layersStore.dropTargetAtom, null);
-	}, []);
+		resetDrag();
+	});
 
-	const handleDragMove = React.useCallback((event: useDrag.DragData) => {
+	const handleDragMove = useStableCallback((event: useDrag.DragData) => {
+		const pointer = event.currentPosition;
+
+		store.set(layersStore.layerRowsDragPointerAtom, pointer);
+		autoScroll.update(pointer);
+
+		// Строки, ушедшие за край viewport, остаются в DOM (обрезаны или в overscan Virtuoso):
+		// без этой проверки курсор над заголовком панели попадал бы в невидимую строку.
+		const viewportRect = scrollContainer?.getBoundingClientRect();
+
+		if (viewportRect && !isRectContainsPoint(viewportRect, pointer)) {
+			store.set(layersStore.dropTargetAtom, null);
+
+			return;
+		}
+
 		const tree = store.get(nodesStore.nodeTreeAtom);
 		const rows = layerRowRefs.current;
 
@@ -62,8 +87,8 @@ export function useLayersDrag({
 
 			const rect = row.getBoundingClientRect();
 
-			if (isRectContainsPoint(rect, event.currentPosition)) {
-				const relativeOffset = (event.currentPosition.y - rect.top) / rect.height;
+			if (isRectContainsPoint(rect, pointer)) {
+				const relativeOffset = (pointer.y - rect.top) / rect.height;
 
 				dropTarget = {
 					id,
@@ -75,7 +100,7 @@ export function useLayersDrag({
 		}
 
 		store.set(layersStore.dropTargetAtom, dropTarget);
-	}, []);
+	});
 
 	const { hasPointerDown, dragStart, dragMove, dragEnd } = useDrag({
 		onDragStart: onStart,

@@ -8,7 +8,7 @@ import { BoardContextMenuItem } from './board-context-menu-item';
 import { BoardContextMenuSwitchItem } from './board-context-menu-switch-item';
 
 export function BoardContextMenuBoardContent() {
-	const { gridVariant, snapToGrid, snapToObject, snapToPixel } = useAtomValue(
+	const { gridVariant, snapToGrid, snapToObject, snapToPixel, showMap } = useAtomValue(
 		boardStore.boardSettingsAtom
 	);
 	const setBoardSettings = useSetAtom(boardStore.setBoardSettings);
@@ -27,6 +27,11 @@ export function BoardContextMenuBoardContent() {
 				label={t('Show grid')}
 				checked={gridVariant === 'lines'}
 				onCheckedChange={checked => setBoardSettings({ gridVariant: checked ? 'lines' : 'hidden' })}
+			/>
+			<BoardContextMenuSwitchItem
+				label={t('Show map')}
+				checked={showMap}
+				onCheckedChange={checked => setBoardSettings({ showMap: checked })}
 			/>
 			<BoardContextMenuSwitchItem
 				label={t('Snap to grid')}

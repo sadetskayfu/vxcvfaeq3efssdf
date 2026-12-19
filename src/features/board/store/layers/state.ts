@@ -19,6 +19,15 @@ export const collapsedLayerRowIdsAtom = atom(new Set<string>());
 export const draggedLayerRowIdsAtom = atom(new Set<string>());
 export const isLayerRowsDraggingAtom = atom<boolean>(false);
 export const dropTargetAtom = atom<DropTarget | null>(null)
+/** Позиция курсора (клиентские координаты) во время перетаскивания строк; null — не тащим. */
+export const layerRowsDragPointerAtom = atom<{ x: number; y: number } | null>(null);
+
+/** Верхние из перетаскиваемых узлов: без потомков, которые тащатся вместе с родителем. */
+export const draggedRootLayerIdsAtom = atom(get => {
+	const tree = get(nodeTreeAtom);
+
+	return tree.roots([...get(draggedLayerRowIdsAtom)]).filter(id => tree.has(id));
+});
 
 export const isLayerRowDragging = atomFamily((id: string) => atom((get) => {
 	return get(isLayerRowsDraggingAtom) && get(draggedLayerRowIdsAtom).has(id)

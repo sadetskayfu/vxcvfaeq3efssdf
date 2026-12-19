@@ -78,6 +78,7 @@ export function BoardProvider({ children }: { children: React.ReactNode }) {
 			invertPointToViewport,
 			invertRectToStage,
 			handleStageDragPointerDown,
+			stopStageDragAnimate,
 			zoomIn,
 			zoomOut,
 			zoomReset,
@@ -90,6 +91,7 @@ export function BoardProvider({ children }: { children: React.ReactNode }) {
 			zoomOut,
 			zoomReset,
 			handleStageDragPointerDown,
+			stopStageDragAnimate,
 		]
 	);
 

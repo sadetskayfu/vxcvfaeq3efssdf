@@ -25,6 +25,7 @@ export const TOKENS = {
 		Neutral_950: '#0a0a0a',
 		Neutral_900: '#171717',
 		Neutral_800: '#262626',
+		Neutral_600: '#525252',
 		Neutral_400: '#a1a1a1',
 		Neutral_300: '#d4d4d4',
 		Neutral_100: '#f5f5f5',

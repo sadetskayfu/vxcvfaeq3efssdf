@@ -5,3 +5,4 @@ export { LayersDrawer } from './layers-drawer';
 export { ContainerNameEditor } from './container-name-editor'
 export { DisabledContainer } from './disabled-container'
 export { FloatingPanel } from './floating-panel'
+export { BoardMinimap } from './board-minimap'

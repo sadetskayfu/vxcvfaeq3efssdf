@@ -69,6 +69,7 @@
 	"Paste": "Вставить",
 	"Unlock all": "Разблокировать всё",
 	"Show grid": "Показать сетку",
+	"Show map": "Показать карту",
 	"Snap to grid": "Привязка к сетке",
 	"Snap to objects": "Привязка к объектам",
 	"Show guidelines": "Показывать вспомогательные линии",
@@ -108,5 +109,6 @@
 	"Couldn't insert the image": "Не удалось вставить изображение",
 	"Export as PDF": "Экспорт в PDF",
 	"Export as SVG": "Экспорт в SVG",
-	"Export as image": "Экспорт в изображение"
+	"Export as image": "Экспорт в изображение",
+	"Layers": "Слои"
 }
